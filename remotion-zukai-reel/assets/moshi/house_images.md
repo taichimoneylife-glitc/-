@@ -66,3 +66,5 @@
 - 済：14 mh_family_trip／8 mh_dad_shock（ソファ・書類）／12 mh_univ_saving／1 mh_house_big／5 mh_family_4
 - 残り11枚：2・3・4・6・7・9・10・11・13・15・16
 - 7（余裕）は 8 を添付して「同じ構図で余裕の笑顔に」と頼む。2 は 1 を添付して「同じ絵柄でひとまわり小さく」
+- 2回目（11/29）：3 mh_banker_ok／15 mh_house_costs／11 mh_kid_lesson／9 mh_couple_tight／大きい家が届いたので、1回目の家を 2 mh_house_small に回し、新しい方を 1 mh_house_big にした
+- 残り5枚：4 mh_banker_magnifier・6 mh_family_house_front・7 mh_dad_relax・10 mh_couple_relief・13 mh_retire_couple・16 mh_family_happy_home（6と16は無くても作れる）
