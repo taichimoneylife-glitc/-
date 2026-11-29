@@ -20,20 +20,25 @@ const ORG = "#F2A35E", GRN = BND, BLUE = "#4A8FD6";
 
 // ── 器の形 ──
 const VX = 90, VW = 520, BOT = 1170, FULL = 640; // 額面＝640px（100%）
-const PX = FULL / 700; // 1万円あたりの高さ（額面の器で）
+const PX = FULL / 700; // 1万円（年）あたりの高さ
 const capAt = (f: number) => FULL * interpolate(f, [F(21.46), F(21.46) + 14], [1, 540 / 700], { ...clamp, easing: Easing.inOut(Easing.cubic) });
-// 層（下から）：[色, 年の金額(万円), 落ちる秒, 消える秒, ラベル]
-const LAYERS: [string, number, number, number, string][] = [
-  [RED, 192, 14.28, 34.96, "ローン 年192万円"],
-  [RED, 122, 34.96, 99, "ローン 年122万円"],
-  [ORG, 8, 26.46, 99, "火災保険"],
-  [ORG, 8, 27.42, 99, "固定資産税"],
-  [ORG, 8, 28.5, 99, "修繕費"],
-  [GRN, 17.5, 38.86, 99, "習い事"],
-  [GRN, 17.5, 40.5, 99, "大学"],
-  [GRN, 17.5, 42.1, 99, "老後資金"],
-  [GRN, 17.5, 44.66, 99, "旅行"],
+const GRAY2 = "#8F98AA", PUR = "#8C6BD9", TEAL = "#2BB3A3";
+// 層（下から）：[色, 年の金額(万円), 落ちる秒, 名前, ✓が付く秒]
+// ※ローン以外の金額は「イメージ」（画面に※）。5,500万だと110%であふれ、3,500万だと97%で収まる
+type L = { c: string; amt: number; at: number; label: string; ok?: number };
+const LAYERS: L[] = [
+  { c: RED, amt: 192, at: 14.28, label: "ローン" },
+  { c: ORG, amt: 8, at: 26.46, label: "火災保険" },
+  { c: ORG, amt: 8, at: 27.42, label: "固定資産税" },
+  { c: ORG, amt: 8, at: 28.5, label: "修繕費" },
+  { c: GRAY2, amt: 270, at: 28.95, label: "生活費（食費・光熱費など）" },
+  { c: PUR, amt: 48, at: 29.45, label: "教育費（習い事・大学）", ok: 38.86 },
+  { c: BLUE, amt: 36, at: 29.95, label: "老後資金", ok: 41.84 },
+  { c: TEAL, amt: 24, at: 30.4, label: "家族旅行", ok: 43.46 },
 ];
+const loanAmt = (f: number) => interpolate(f, [F(34.96), F(34.96) + 12], [192, 122], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+const totalAt = (f: number) => { const t = tt(f); return LAYERS.reduce((n, l, i) => n + (t >= l.at ? (i === 0 ? loanAmt(f) : l.amt) : 0), 0); };
+const OVER = (f: number) => tt(f) >= 30.6 && tt(f) < 35.4;
 const Vessel: React.FC = () => {
   const f = useCurrentFrame();
   const t = tt(f);
@@ -41,42 +46,52 @@ const Vessel: React.FC = () => {
   const draw = interpolate(f, [F(12.9), F(12.9) + 14], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   const cap = capAt(f);
   const top = BOT - cap, roof = top - 150;
-  const dim = t >= 45.52 && t < 49.9 ? 1 : 1;
-  // 積み上げ
+  const over = OVER(f);
+  const shake = over && f < F(30.6) + 16 ? Math.sin(f * 2.5) * 9 * (1 - (f - F(30.6)) / 16) : 0;
   let y = BOT;
   const blocks: React.ReactNode[] = [];
-  LAYERS.forEach(([c, amt, at, until, label], i) => {
-    if (t < at) return;
-    // 192 → 122 の切り替え：上の赤は消え、下の赤が残る
-    const out = interpolate(t, [until, until + 0.35], [1, 0], clamp);
-    if (out <= 0) return;
-    const h = amt * PX;
-    const fall = interpolate(f - F(at), [0, 9], [-380, 0], { ...clamp, easing: Easing.in(Easing.quad) });
-    const bounce = interpolate(f - F(at) - 9, [0, 3, 6], [0, -8, 0], clamp);
+  LAYERS.forEach((l, i) => {
+    if (t < l.at) return;
+    const h = (i === 0 ? loanAmt(f) : l.amt) * PX;
+    const fall = interpolate(f - F(l.at), [0, 8], [-420, 0], { ...clamp, easing: Easing.in(Easing.quad) });
+    const bounce = interpolate(f - F(l.at) - 8, [0, 3, 6], [0, -8, 0], clamp);
     const yy = y - h;
-    const glow = c === GRN && t >= 44.8 && t < 45.6 ? 0.5 + 0.5 * Math.sin(f / 3) : 0;
+    const spill = over && yy < top; // 器からはみ出した層
+    const okP = l.ok !== undefined ? interpolate(f - F(l.ok), [0, 4, 8], [0, 1.3, 1], clamp) : 0;
+    // 教育・老後・旅行は、あふれると器から押し出されて右へ落ちる（できない）→ 3,500万にすると戻って収まる
+    const k2 = l.ok !== undefined ? LAYERS.filter((q) => q.ok !== undefined).indexOf(l) : -1;
+    const outP = k2 >= 0 ? interpolate(f - F(30.75 + k2 * 0.18), [0, 14], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }) * (1 - interpolate(f - F(35.5 + k2 * 0.12), [0, 12], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) })) : 0;
+    const ox = outP * (720 - VX - 14) + Math.sin(outP * Math.PI) * 40, oy = outP * (990 + k2 * 60 - yy);
+    const ow = (VW - 28) + outP * (300 - (VW - 28)), oh = h + outP * (54 - h);
     blocks.push(
-      <div key={i} style={{ position: "absolute", left: VX + 14, top: yy + fall + bounce, width: VW - 28, height: h * (i === 0 ? out : 1), background: c, opacity: i === 0 ? out : 1, borderTop: "3px solid rgba(255,255,255,0.6)", boxShadow: glow ? `0 0 ${18 * glow}px ${GRN}` : undefined, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: h > 60 ? 38 : 22, color: "#fff", overflow: "hidden", whiteSpace: "nowrap" }}>{h > 14 ? label : ""}</div>
+      <div key={i} style={{ position: "absolute", left: VX + 14 + ox, top: yy + fall + bounce + oy, width: ow, height: oh, borderRadius: outP * 14, transform: `translateX(${spill && outP === 0 ? shake * 1.6 : 0}px) rotate(${Math.sin(outP * Math.PI) * 14}deg)`, zIndex: outP > 0 ? 5 : 1, background: l.c, borderTop: "3px solid rgba(255,255,255,0.7)", outline: spill ? `4px dashed ${RED}` : undefined, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, ...K, fontSize: h > 120 ? 36 : h > 40 ? 28 : 22, color: "#fff", overflow: "hidden", whiteSpace: "nowrap" }}>
+        {outP > 0.4 ? l.label.split("（")[0] : l.label}{outP > 0.6 ? <span style={{ color: "#fff", background: RED, borderRadius: 999, padding: "0 10px", fontSize: 24 }}>✕ できない</span> : null}{okP > 0 ? <span style={{ display: "inline-block", background: "#fff", color: GRN, borderRadius: 999, padding: "0 10px", fontSize: Math.min(26, h - 6), transform: `scale(${okP})` }}>✓ できる</span> : null}
+      </div>
     );
-    if (i !== 0 || t < 34.96) y = yy;
-    if (i === 0 && t >= 34.96) y = y; // 192は消える
+    if (outP < 0.5) y = yy;
   });
-  // 5.8万円の空き（3,500万にした時）
-  const gapOn = t >= 35.98 && t < 38.86;
-  const gapTop = BOT - (122 + 24) * PX - 70 * PX, gapH = 70 * PX;
+  // あふれたしずく
+  const drops = over ? Array.from({ length: 10 }).map((_, k) => {
+    const d = (f - F(30.6) + k * 5) % 30;
+    const side = k % 2 ? 1 : -1;
+    const x0 = side > 0 ? VX + VW + 10 : VX - 10;
+    return <div key={k} style={{ position: "absolute", left: x0 + side * d * 3, top: top - 10 + d * d * 0.6, width: 16, height: 20, borderRadius: "50% 50% 50% 50% / 60% 60% 40% 40%", background: RED, opacity: 1 - d / 30 }} />;
+  }) : null;
   return (
-    <div style={{ position: "absolute", inset: 0, opacity: dim }}>
-      {/* 器（屋根＋壁） */}
+    <div style={{ position: "absolute", inset: 0, transform: `translateX(${shake}px)` }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <path d={`M${VX} ${top} L${VX} ${BOT} L${VX + VW} ${BOT} L${VX + VW} ${top}`} fill="#fff" stroke={INK} strokeWidth={8} strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
-        <path d={`M${VX - 30} ${top + 4} L${VX + VW / 2} ${roof} L${VX + VW + 30} ${top + 4}`} fill="none" stroke={INK} strokeWidth={10} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
+        <path d={`M${VX} ${top} L${VX} ${BOT} L${VX + VW} ${BOT} L${VX + VW} ${top}`} fill="#fff" stroke={over ? RED : INK} strokeWidth={8} strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
       </svg>
       {blocks}
-      {gapOn ? <div style={{ position: "absolute", left: VX + 14, top: gapTop, width: VW - 28, height: gapH, border: `5px dashed ${GRN}`, background: `rgba(46,158,107,${0.15 + 0.15 * Math.sin(f / 4)})`, boxSizing: "border-box" }} /> : null}
-      {/* 器の名前（屋根の中） */}
-      <div style={{ position: "absolute", left: VX, width: VW, top: roof + 70, textAlign: "center", ...K, fontSize: 34, color: INK, opacity: draw }}>
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+        <path d={`M${VX - 30} ${top + 4} L${VX + VW / 2} ${roof} L${VX + VW + 30} ${top + 4}`} fill="none" stroke={over ? RED : INK} strokeWidth={10} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
+        <line x1={VX} x2={VX + VW} y1={top} y2={top} stroke={over ? RED : INK} strokeWidth={5} strokeDasharray="14 10" opacity={draw} />
+      </svg>
+      {drops}
+      <div style={{ position: "absolute", left: VX, width: VW, top: roof - 58, textAlign: "center", ...K, fontSize: 32, color: INK, opacity: draw, whiteSpace: "nowrap" }}>
         {t < 21.06 ? <>額面 <span style={{ ...SER, fontSize: 44 }}>年700万円</span></> : <>手取り <span style={{ ...SER, fontSize: 44, color: BLUE }}>年約540万円</span></>}
       </div>
+      {over ? <div style={{ position: "absolute", left: VX + 10, top: roof + 52, zIndex: 6, ...K, fontSize: 44, color: "#fff", background: RED, border: `5px solid ${INK}`, borderRadius: 16, padding: "0 22px", transform: `rotate(-5deg) scale(${interpolate(f - F(30.6), [0, 3, 6], [2, 0.9, 1], clamp)})`, whiteSpace: "nowrap" }}>手取りから あふれる！</div> : null}
     </div>
   );
 };
@@ -89,29 +104,25 @@ const Gauge: React.FC = () => {
   if (t < 13.2) return null;
   const cap = capAt(f);
   const top = BOT - cap;
-  const fs = Math.floor(f / 3) * 3;
-  let pct = 0;
-  if (t < 21.06) pct = interpolate(fs, [F(14.4), F(14.4) + 14], [0, 27.4], clamp);
-  else if (t < 24.26) pct = 27.4 + (192 / 540 * 100 - 27.4) * interpolate(f, [F(21.46), F(21.46) + 14], [0, 1], clamp);
-  else if (t < 34.96) pct = 35.6;
-  else pct = interpolate(fs, [F(34.96), F(34.96) + 12], [35.6, 22.6], clamp);
-  const red = t < 34.96 ? 192 : 122;
-  const org = (t >= 26.46 ? 8 : 0) + (t >= 27.42 ? 8 : 0) + (t >= 28.5 ? 8 : 0);
-  const grn = [38.86, 40.5, 42.1, 44.66].filter((a) => t >= a).length * 17.5;
-  const scale = cap / 100; // 1%あたりの高さ
-  const rH = pct * scale, oH = org / (t < 21.46 ? 700 : 540) * 100 * scale, gH = grn / 540 * 100 * scale;
-  const bad = t >= 24.26 && t < 34.96;
-  const sh = bad && f < F(24.26) + 14 ? Math.sin(f * 2.4) * 8 * (1 - (f - F(24.26)) / 14) : 0;
+  const fs = Math.floor(f / 2) * 2;
+  const stackPx = totalAt(fs) * PX;
+  const pct = stackPx / cap * 100;
+  const fills: React.ReactNode[] = [];
+  let acc = 0;
+  LAYERS.forEach((l, i) => {
+    if (t < l.at) return;
+    const h = Math.min((i === 0 ? loanAmt(f) : l.amt) * PX, Math.max(0, cap - acc));
+    fills.push(<div key={i} style={{ position: "absolute", left: 0, right: 0, bottom: acc, height: h, background: l.c }} />);
+    acc += h;
+  });
+  const bad = pct >= 35 && t < 35.4;
+  const over = pct > 100;
   const k = interpolate(f - F(13.2), [0, 8], [0, 1], { ...clamp, easing: OUTE });
-  const label = t >= 26.46 && t < 34.96 ? "35.6%＋α" : `${t >= 21.06 && t < 34.96 ? pct.toFixed(1) : Math.round(pct)}%`;
+  const label = t < 21.06 ? `${Math.round(pct)}%` : t >= 26.46 && t < 30.6 && !over ? `${pct.toFixed(0)}%` : `${pct.toFixed(t >= 21.06 && t < 26.46 ? 1 : 0)}%`;
   return (
-    <div style={{ position: "absolute", inset: 0, opacity: k, transform: `translateX(${sh}px)` }}>
-      <div style={{ position: "absolute", left: GX, top, width: GW, height: cap, border: `6px solid ${INK}`, borderRadius: 999, background: "#fff", overflow: "hidden", boxSizing: "border-box" }}>
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: rH, background: RED }} />
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: rH, height: oH, background: ORG }} />
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: rH + oH, height: gH, background: GRN }} />
-      </div>
-      <div style={{ position: "absolute", left: GX - 70, width: GW + 140, top: top - 78, textAlign: "center", ...SER, fontSize: bad ? 60 : 54, color: bad ? RED : t >= 34.96 ? GRN : INK, whiteSpace: "nowrap" }}>{label}</div>
+    <div style={{ position: "absolute", inset: 0, opacity: k }}>
+      <div style={{ position: "absolute", left: GX, top, width: GW, height: cap, border: `6px solid ${over ? RED : INK}`, borderRadius: 999, background: "#fff", overflow: "hidden", boxSizing: "border-box" }}>{fills}</div>
+      <div style={{ position: "absolute", left: GX - 80, width: GW + 160, top: top - 80, textAlign: "center", ...SER, fontSize: over ? 70 : bad ? 60 : 54, color: over || bad ? RED : t >= 35.4 ? GRN : INK, whiteSpace: "nowrap" }}>{label}</div>
     </div>
   );
 };
@@ -166,33 +177,34 @@ const Body: React.FC = () => {
       <Swap x={720} y={760} s={300} seq={[[20.08, "mh_dad_relax"], [24.26, "mh_dad_shock"]]} until={25.6} />
       <At at={20.08} until={21.0} x={740} y={1080} mode="pop"><Tag c={GRN} size={30}>あと73%…余裕？</Tag></At>
       <Alarm at={24.26} until={25.9} x={880} y={240} />
+      <Alarm at={30.6} until={32.6} x={880} y={240} />
       <Crack at={24.3} until={25.9} x={680} y={520} s={0.9} />
       <HandCircle at={24.5} until={25.9} x={GX + GW / 2} y={BOT - 640 * 540 / 700 - 50} r={110} ry={52} />
       {/* 家の費用 */}
-      <At at={25.9} until={29.4} x={130} y={760} mode="spring"><Img n="mh_house_costs" s={420} /></At>
+      <At at={25.9} until={28.9} x={130} y={760} mode="spring"><Img n="mh_house_costs" s={420} /></At>
       <At at={26.46} until={29.4} x={730} y={690} mode="drop"><Tag c={ORG} size={28}>火災保険</Tag></At>
       <At at={27.42} until={29.4} x={730} y={745} mode="drop"><Tag c={ORG} size={28}>固定資産税</Tag></At>
       <At at={28.5} until={29.4} x={730} y={800} mode="drop"><Tag c={ORG} size={28}>修繕費</Tag></At>
       <Swap x={710} y={880} s={270} seq={[[26.2, "mh_couple_tight"]]} until={29.4} />
       {/* 5〜6倍・3,500万 */}
-      {t < 33.1 ? <Flip at={30.82} x={140} y={760}><div style={{ background: "#fff", border: `5px solid ${GRN}`, borderRadius: 18, padding: "8px 18px", boxShadow: `5px 7px 0 ${INK}`, textAlign: "center", whiteSpace: "nowrap" }}><div style={{ ...K, fontSize: 26 }}>年収700万円 × 5〜6倍</div><div style={{ ...SER, fontSize: 44, color: GRN }}>3,500〜4,200万円</div></div></Flip> : null}
-      <At at={33.18} until={36.0} x={220} y={720} mode="spring"><Img n="mh_house_small" s={240} /></At>
-      {t >= 33.18 && t < 36.0 ? <div style={{ position: "absolute", left: 195, width: 290, top: 960, textAlign: "center" }}><span style={{ display: "inline-block", background: "#fff", border: `5px solid ${GRN}`, borderRadius: 16, padding: "0 18px", ...SER, fontSize: 48, color: GRN }}>{price.toLocaleString("ja-JP")}<span style={{ ...K, fontSize: 24 }}>万円</span></span></div> : null}
-      <At at={34.96} until={45.4} x={720} y={1000} mode="drop"><Tag c={RED} size={28}>毎月 約10万円</Tag></At>
+      {t < 33.1 ? <Flip at={31.2} x={700} y={700}><div style={{ background: "#fff", border: `5px solid ${GRN}`, borderRadius: 18, padding: "8px 18px", boxShadow: `5px 7px 0 ${INK}`, textAlign: "center", whiteSpace: "nowrap" }}><div style={{ ...K, fontSize: 26 }}>年収700万円 × 5〜6倍</div><div style={{ ...SER, fontSize: 44, color: GRN }}>3,500〜4,200万円</div></div></Flip> : null}
+      <At at={33.18} until={38.7} x={730} y={660} mode="spring"><Img n="mh_house_small" s={240} /></At>
+      {t >= 33.18 && t < 38.7 ? <div style={{ position: "absolute", left: 705, width: 290, top: 900, textAlign: "center" }}><span style={{ display: "inline-block", background: "#fff", border: `5px solid ${GRN}`, borderRadius: 16, padding: "0 18px", ...SER, fontSize: 48, color: GRN }}>{price.toLocaleString("ja-JP")}<span style={{ ...K, fontSize: 24 }}>万円</span></span></div> : null}
+      <At at={34.96} until={38.7} x={740} y={980} mode="drop"><Tag c={RED} size={28}>毎月 約10万円</Tag></At>
       {/* 5.8万円 */}
-      <Rays at={36.54} until={38.4} cx={VX + VW / 2} cy={BOT - 200} />
-      <At at={36.54} until={38.8} x={VX + 60} y={BOT - (146 + 70) * (640 / 700) - 110} mode="slam"><Big bg={GRN} fg="#fff" size={50}>毎月 5.8万円の空き</Big></At>
-      <Ripple at={36.54} x={VX + VW / 2} y={BOT - 190} c={GRN} />
+      <Rays at={36.54} until={38.4} cx={VX + VW / 2} cy={700} />
+      <At at={36.54} until={38.8} x={VX - 20} y={600} mode="slam"><Big bg={GRN} fg="#fff" size={46}>毎月5.8万円で 全部収まる</Big></At>
+      <Ripple at={36.54} x={VX + VW / 2} y={700} c={GRN} />
       {/* 叶うこと */}
-      <Swap x={150} y={700} s={300} seq={[[38.86, "mh_kid_lesson"], [40.5, "mh_univ_saving"], [42.1, "kn_coin_stack"], [43.46, "mh_family_trip"]]} until={45.4} />
-      {[["習い事", 38.86], ["大学のお金", 40.5], ["老後資金", 42.1], ["家族で旅行", 43.46]].map(([l, a], i) => <At key={i} at={a as number} until={49.9} x={730} y={720 + i * 64} mode="drop"><Tag c={GRN} size={30}>✓ {l}</Tag></At>)}
+      <Swap x={720} y={640} s={280} seq={[[38.86, "mh_kid_lesson"], [40.5, "mh_univ_saving"], [42.1, "kn_coin_stack"], [43.46, "mh_family_trip"]]} until={45.4} />
+      {[["習い事", 38.86], ["大学のお金", 40.5], ["老後資金", 42.1], ["家族で旅行", 43.46]].map(([l, a], i) => <At key={i} at={a as number} until={49.9} x={730} y={930 + i * 60} mode="drop"><Tag c={GRN} size={30}>✓ {l}</Tag></At>)}
       {/* 銀行は返ってくるかだけ */}
-      <At at={45.52} until={49.9} x={200} y={700} mode="spring"><Img n="mh_banker_ok" s={260} /></At>
-      {t >= 46.64 && t < 49.9 ? <div style={{ position: "absolute", left: VX - 10, top: BOT - 122 * (640 / 700) - 14, width: VW + 20, height: 122 * (640 / 700) + 24, border: `7px solid ${BLUE}`, borderRadius: 16, opacity: interpolate(f - F(46.64), [0, 6], [0, 1], clamp) }} /> : null}
-      <At at={47.54} until={49.9} x={720} y={1000} mode="drop"><Tag c={BLUE} size={30}>見ているのは 返済だけ</Tag></At>
-      {t >= 48.46 && t < 49.9 ? <div style={{ position: "absolute", left: VX + VW / 2 - 50, top: BOT - 300, ...K, fontSize: 120, color: RED, transform: `scale(${interpolate(f - F(48.46), [0, 3, 6], [2, 0.9, 1], clamp)})` }}>✕</div> : null}
-      <At at={48.46} until={49.9} x={720} y={1060} mode="drop"><Tag c={RED} size={30}>家族の暮らしは 見ていない</Tag></At>
-      {t >= 13.0 && t < 49.9 ? <div style={{ position: "absolute", left: 80, width: 900, top: 1210, ...B, fontSize: 24, color: SUB, textAlign: "center" }}>※金利1.2%（全期間同じと仮定）・35年・ボーナス払いなし。手取りは年約540万円の目安。5〜6倍は目安の1つ</div> : null}
+      <At at={45.52} until={49.9} x={730} y={640} mode="spring"><Img n="mh_banker_ok" s={240} /></At>
+      {t >= 46.64 && t < 49.9 ? <div style={{ position: "absolute", left: VX - 10, top: BOT - 122 * PX - 14, width: VW + 20, height: 122 * PX + 24, border: `7px solid ${BLUE}`, borderRadius: 16, opacity: interpolate(f - F(46.64), [0, 6], [0, 1], clamp) }} /> : null}
+      <At at={47.54} until={49.9} x={720} y={1180} mode="drop"><Tag c={BLUE} size={30}>見ているのは 返済だけ</Tag></At>
+      {t >= 48.46 && t < 49.9 ? <div style={{ position: "absolute", left: VX + VW / 2 - 50, top: BOT - 460, ...K, fontSize: 120, color: RED, transform: `scale(${interpolate(f - F(48.46), [0, 3, 6], [2, 0.9, 1], clamp)})` }}>✕</div> : null}
+      <At at={48.46} until={49.9} x={720} y={1235} mode="drop"><Tag c={RED} size={30}>家族の暮らしは 見ていない</Tag></At>
+      {t >= 13.0 && t < 49.9 ? <div style={{ position: "absolute", left: 80, width: 900, top: 1210, ...B, fontSize: 24, color: SUB, textAlign: "center" }}>※金利1.2%と仮定・35年・ボーナス払いなし。手取りは年約540万円の目安。ローン以外の金額はイメージで、家庭によって違います</div> : null}
       {/* 締め */}
       {t >= 49.96 ? <div style={{ position: "absolute", left: 0, top: 380, width: 1080, height: 850, background: `rgba(251,246,216,${0.9 * interpolate(f - F(49.96), [0, 8], [0, 1], clamp)})` }} /> : null}
       <At at={51.14} x={180} y={460} mode="slam"><div style={{ position: "relative", background: "#F1EEE6", border: `5px solid ${SUB}`, borderRadius: 20, padding: "8px 30px", ...K, fontSize: 52, color: SUB }}>借りられる額<div style={{ position: "absolute", left: -10, top: "48%", height: 8, width: `${interpolate(f - F(51.7), [0, 6], [0, 108], clamp)}%`, background: RED, borderRadius: 4 }} /></div></At>
@@ -221,19 +233,19 @@ const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, 
 const CUES = [
   sf("u02s", 2.1), sf("u02s", 4.06), sf("u05s", 5.06, 0.18), sf("u02s", 5.46), sf("u02s", 9.52), sf("u05s", 11.64),
   sf("u03s", 12.9, 0.18), sf("u05", 14.6, 0.17), sf("u02s", 20.08), sf("u03s", 21.06, 0.18), sf("u10", 24.26, 0.18),
-  sf("u02s", 26.46), sf("u02s", 27.42), sf("u02s", 28.5), sf("u05s", 30.82), sf("u03s", 33.18), sf("u04", 36.54, 0.16),
+  sf("u02s", 26.46), sf("u02s", 27.42), sf("u02s", 28.5), sf("u02s", 28.95), sf("u02s", 29.45), sf("u02s", 29.95), sf("u10", 30.6, 0.18), sf("u05s", 31.2), sf("u03s", 33.18), sf("u04", 36.54, 0.16),
   sf("u05s", 38.86), sf("u05s", 40.5), sf("u05s", 42.1), sf("u05s", 44.66), sf("u03s", 45.52), sf("u03s", 48.46),
   sf("u02s", 51.14), sf("u02s", 52.46), sf("u04", 54.8, 0.16),
 ];
 
-const CAM: [number, number][] = [[0, 1], [24.26, 1.04], [25.4, 1], [36.54, 1.04], [37.6, 1], [54.8, 1.03]];
+const CAM: [number, number][] = [[0, 1], [24.26, 1.04], [25.4, 1], [30.6, 1.05], [31.8, 1], [36.54, 1.04], [37.6, 1], [54.8, 1.03]];
 const Cam: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const f = useCurrentFrame();
   let s = 1;
   for (const [t, v] of CAM) { const A = F(t); if (f < A) break; s = s + (v - s) * interpolate(f, [A, A + 8], [0, 1], { ...clamp, easing: OUTE }); }
   return <AbsoluteFill style={{ transform: `scale(${s * (1 + 0.015 * f / F(END))})`, transformOrigin: "50% 48%" }}>{children}</AbsoluteFill>;
 };
-const APPEAR: [number, number, string][] = [[24.26, 26.0, "taichi_scared"], [36.54, 38.6, "taichi_thumbs_up"], [48.46, 49.9, "taichi_worry"]];
+const APPEAR: [number, number, string][] = [[24.26, 26.0, "taichi_scared"], [30.6, 32.6, "taichi_scared"], [36.54, 38.6, "taichi_thumbs_up"], [48.46, 49.9, "taichi_worry"]];
 const Chara: React.FC = () => {
   const f = useCurrentFrame();
   const a = APPEAR.find(([s0, e]) => f >= F(s0) - 2 && f < F(e) + 8);
