@@ -16,7 +16,7 @@ kh_man_60（父・考える）／kh_man_70（父・不安）／kh_elderly_couple
 「ペア」の2枚は、同じ構図・同じ服・同じ大きさ・同じ位置で、表情と手だけを変えてください。
 ```
 
-## 作ってほしい画像（10枚）
+## 作ってほしい画像（12枚）
 ```
 【冒頭・前提】
 1.  kr_couple_60        → 父と母が並んで立つ、おだやかな笑顔、全身（60歳くらい・元気そう）
@@ -33,6 +33,10 @@ kh_man_60（父・考える）／kh_man_70（父・不安）／kh_elderly_couple
 8.  kr_dad_cane         → 父が杖をついて、少しつらそうな顔、全身（重くなりすぎない、やさしい雰囲気）
 9.  kr_mom_choose       → 母が左右の手に白い封筒を1つずつ持ち、どちらにするか困っている顔、上半身
 10. kr_mom_photo        → 母が父の写真立てをそっと胸に抱いている、少しさみしそうな顔、上半身（暗くしすぎない）
+
+【追加（音声版に合わせて 12/1）】
+11. kr_couple_hobby     → 父と母が家庭菜園で野菜を収穫して笑っている、全身（元気な60代）
+12. kr_family_talk      → 30代の息子（紺のニット）が実家のテーブルで、両親にスマホの画面を見せて話している、3人とも上半身、なごやかな雰囲気（スマホの画面は無地）
 ```
 
 ## 使う場所
@@ -40,11 +44,15 @@ kh_man_60（父・考える）／kh_man_70（父・不安）／kh_elderly_couple
 |---|---|
 | もしも、父が60歳で〜／前提カード | kr_couple_60 → kr_dad_retire |
 | まずはメリット／152万円に | kr_dad_pension_happy |
-| 5年間で約760万円 | kr_couple_travel・kr_dad_invest_phone（旅行・運用の絵） |
+| 5年間で約760万円 | kabe_nenkin_kokuho_paper＋積み上がるブロック |
+| 元気な60代のうちに旅行や趣味に使える | kr_couple_travel → kr_couple_hobby |
+| 資産運用に回して | kr_dad_invest_phone |
+| 65歳まで待っていたら0円 | kh_hourglass（横棒2本の横） |
 | 64歳で亡くなっても／0円 | kr_mom_photo（横棒2本の横に小さく） |
 | 1つ目 取り消せません | kr_dad_regret（3→6 の差し替え） |
 | 2つ目 失業手当 | kr_dad_jobcenter |
 | 3つ目 障害年金 | kh_hospital_worry → kr_dad_cane |
 | 4つ目 遺族厚生年金 | kr_mom_choose |
 | 5つ目 増やす方法 | kn_piggy_locked |
-| 締め | kr_couple_60 |
+| ほかの保障にも影響します | kh_umbrella_gone（傘＝保障が小さくなる） |
+| このことは覚えておいてください | kr_family_talk |
