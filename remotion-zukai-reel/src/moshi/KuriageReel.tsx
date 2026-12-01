@@ -65,8 +65,7 @@ const Cover: React.FC = () => {
         <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 56, background: RED, borderRight: `6px solid ${INK}` }} />
         <div style={{ position: "absolute", left: 56, right: 0, top: 0, bottom: 0, backgroundImage: "radial-gradient(rgba(176,146,60,0.12) 1.5px, transparent 1.5px)", backgroundSize: "18px 18px" }} />
       </div>
-      <div style={{ position: "absolute", left: 56, right: 0, top: 50, textAlign: "center" }}><span style={{ display: "inline-block", background: "#FFE58A", ...K, fontSize: 36, color: INK, padding: "6px 26px", transform: "rotate(-3deg)", boxShadow: "3px 6px 12px rgba(90,70,20,0.2)" }}>もしもシリーズ ②</span></div>
-      <div style={{ position: "absolute", left: 56, right: 0, top: 160, textAlign: "center", ...K, fontSize: 80, lineHeight: 1.3, color: INK, whiteSpace: "nowrap" }}>
+      <div style={{ position: "absolute", left: 56, right: 0, top: 110, textAlign: "center", ...K, fontSize: 84, lineHeight: 1.3, color: INK, whiteSpace: "nowrap" }}>
         <div>{col(l1, n1, ["60歳"])}</div><div>{col(l2, n2, ["繰り上げたら"])}</div>
       </div>
       <div style={{ position: "absolute", left: 56 + (844 - 360) / 2, top: 400, transform: `scale(${interpolate(f, [F(0.5), F(0.5) + 10], [0, 1], { ...clamp, easing: Easing.out(Easing.back(1.5)) })})`, transformOrigin: "50% 100%" }}><Img n="kr_couple_60" s={360} /></div>
