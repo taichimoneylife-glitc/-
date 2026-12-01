@@ -32,7 +32,14 @@ const Swap: React.FC<{ x: number; y: number; s: number; seq: [number, string][];
   const out = interpolate(t, [until, until + 0.3], [0, 1], clamp);
   const pop = interpolate(f - F(cur[0]), [0, 3, 7], [1.08, 0.96, 1], clamp);
   const breath = 1 + Math.sin(f / 14) * 0.012;
-  return <div style={{ position: "absolute", left: x + (1 - inP) * 400, top: y + Math.sin(f / 9) * 4, opacity: 1 - out, transform: `scale(${pop * breath})`, transformOrigin: "50% 100%" }}><Img n={cur[1]} s={s} /></div>;
+  const k = f - F(cur[0]);
+  const sad = /regret|cane|photo|choose|locked/.test(cur[1]);
+  // 明るい場面＝ぴょこっと跳ねる／落ち込む場面＝ずしっと沈んでつぶれる
+  const hop = sad ? 0 : -Math.abs(Math.sin(k / 5)) * 14 * Math.max(0, 1 - k / 24);
+  const sink = sad ? interpolate(k, [0, 4, 10], [-30, 14, 8], clamp) : 0;
+  const squash = sad ? interpolate(k, [0, 4, 10], [1, 0.9, 1], clamp) : 1;
+  const tilt = sad ? Math.sin(f / 18) * 1.5 : Math.sin(f / 11) * 2;
+  return <div style={{ position: "absolute", left: x + (1 - inP) * 400, top: y + Math.sin(f / 9) * 4 + hop + sink, opacity: 1 - out, transform: `scale(${pop * breath}, ${pop * breath * squash}) rotate(${tilt}deg)`, transformOrigin: "50% 100%" }}><Img n={cur[1]} s={s} /></div>;
 };
 const Lock: React.FC<{ s?: number; c?: string }> = ({ s = 56, c = INK }) => (
   <svg width={s} height={s * 1.15} viewBox="0 0 40 46"><path d="M10 20 V13 a10 10 0 0 1 20 0 V20" fill="none" stroke={c} strokeWidth={5} /><rect x={4} y={19} width={32} height={25} rx={5} fill={c} /><circle cx={20} cy={30} r={3.6} fill="#fff" /><rect x={18.5} y={31} width={3} height={7} fill="#fff" /></svg>
@@ -277,22 +284,22 @@ const Body: React.FC = () => {
       {/* ① 取り消せない */}
       {t >= 26.6 && t < 30.38 ? <>
         <At at={26.6} until={30.3} x={90} y={420} mode="spring"><div style={{ position: "relative", width: 860, height: 170 }}><Bar152 x={0} y={0} label="父の年金（60歳から）年152万円" lockAt={28.96} /></div></At>
-        {t >= 27.2 ? <div style={{ position: "absolute", left: 90, top: 620, display: "flex", alignItems: "baseline", gap: 16 }}><span style={{ ...SER, fontSize: 96, color: INK }}>{ageNow}歳</span><span style={{ ...K, fontSize: 40, color: INK }}>になっても</span><span style={{ ...SER, fontSize: 72, color: RED }}>−24%のまま</span></div> : null}
+        {t >= 27.2 ? <div style={{ position: "absolute", left: 90, top: 620, display: "flex", alignItems: "baseline", gap: 16 }}><span style={{ ...SER, fontSize: 84, color: INK }}>{ageNow}歳</span><span style={{ ...K, fontSize: 34, color: INK }}>になっても</span><span style={{ ...SER, fontSize: 60, color: RED }}>−24%のまま</span></div> : null}
         <At at={29.84} until={30.3} x={110} y={820} mode="slam"><div style={{ border: `8px solid ${RED}`, borderRadius: 18, padding: "4px 30px", ...K, fontSize: 76, color: RED, background: "#FFF6F2", transform: "rotate(-6deg)" }}>取り消し不可</div></At>
         <Crack at={29.9} until={30.3} x={430} y={930} s={1} />
-        <Small y={1200} at={27.2} until={30.3}>繰上げは基礎年金と厚生年金がセット（繰下げは別々に選べます）</Small>
+        <Small y={1215} at={27.2} until={30.3}>繰上げは基礎年金と厚生年金がセット（繰下げは別々に選べます）</Small>
       </> : null}
-      <Swap x={710} y={800} s={320} seq={[[26.6, "kr_dad_pension_happy"], [29.84, "kr_dad_regret"]]} until={30.3} />
+      <Swap x={780} y={730} s={230} seq={[[26.6, "kr_dad_pension_happy"], [29.84, "kr_dad_regret"]]} until={30.3} />
 
       {/* ② 失業手当 */}
       {t >= 30.5 && t < 35.6 ? <>
         <At at={30.5} until={35.5} x={90} y={420} mode="spring"><div style={{ position: "relative", width: 860, height: 170 }}><Bar152 x={0} y={0} label="父の年金 年152万円" stopK={stop} lockAt={34.1} /></div></At>
-        {t >= 33.54 && t < 34.3 ? <div style={{ position: "absolute", left: 90, top: 620, ...K, fontSize: 38, color: INK, lineHeight: 1.5 }}><span style={{ color: KISO }}>■ 基礎 → 受け取れる</span><br /><span style={{ color: SUB }}>■ 厚生 → 止まる（約5か月・約36万円）</span></div> : null}
+        {t >= 33.54 && t < 34.3 ? <div style={{ position: "absolute", left: 90, top: 620, ...K, fontSize: 34, color: INK, lineHeight: 1.5 }}><span style={{ color: KISO }}>■ 基礎 → 受け取れる</span><br /><span style={{ color: SUB }}>■ 厚生 → 止まる（約5か月・約36万円）</span></div> : null}
         <At at={34.3} until={35.5} x={90} y={640} mode="drop"><Card c={RED} w={430}><div style={{ ...K, fontSize: 30 }}>先に繰上げ（60歳0か月）</div><span style={{ ...SER, fontSize: 60, color: RED }}>−24%</span><span style={{ ...K, fontSize: 34 }}> 152万</span></Card></At>
         <At at={34.6} until={35.5} x={545} y={640} mode="drop"><Card c={GRN} w={445}><div style={{ ...K, fontSize: 30 }}>手当のあと（60歳6か月）</div><span style={{ ...SER, fontSize: 60, color: GRN }}>−21.6%</span><span style={{ ...K, fontSize: 34 }}> 156.8万</span><div style={{ ...B, fontSize: 24, color: SUB }}>その半年は年金なし</div></Card></At>
-        <Small y={1200} at={31.4} until={35.5}>65歳未満で求職の申込みをすると、原則、翌月分から繰上げの老齢厚生年金が支給停止。老齢基礎年金は受け取れます</Small>
+        <Small y={1215} at={31.4} until={35.5}>65歳未満で求職の申込みをすると、原則、翌月分から繰上げの老齢厚生年金が支給停止。老齢基礎年金は受け取れます</Small>
       </> : null}
-      <Swap x={620} y={800} s={360} seq={[[31.36, "kr_dad_jobcenter"]]} until={34.2} />
+      <Swap x={720} y={770} s={260} seq={[[31.36, "kr_dad_jobcenter"]]} until={34.2} />
 
       {/* ③ 障害年金 */}
       {t >= 35.8 && t < 40.72 ? <>
@@ -304,9 +311,9 @@ const Body: React.FC = () => {
         <At at={37.56} until={40.6} x={460} y={545} mode="drop"><Tag c={RED} size={36}>▲ 病気・ケガ</Tag></At>
         <At at={38.38} until={40.6} x={90} y={700} mode="spring"><Card c={INK} w={600}><div style={{ ...K, fontSize: 34 }}>障害基礎年金（2級）</div><span style={{ ...SER, fontSize: 76, color: INK }}>年84.73万円</span><div style={{ ...B, fontSize: 24, color: SUB }}>令和8年度・1級は約105.9万円</div></Card></At>
         {t >= 39.6 ? <div style={{ position: "absolute", left: 300, top: 680, ...K, fontSize: 240, color: RED, lineHeight: 1, transform: `scale(${interpolate(f - F(39.6), [0, 3, 6], [2, 0.9, 1], clamp)})` }}>✕</div> : null}
-        <Small y={1200} at={38.4} until={40.6}>※繰上げ請求した日以後は、事後重症などによる障害年金を請求できません（繰上げ前に初診日がある場合などは別）</Small>
+        <Small y={1215} at={38.4} until={40.6}>※繰上げ請求した日以後は、事後重症などによる障害年金を請求できません（繰上げ前に初診日がある場合などは別）</Small>
       </> : null}
-      <Swap x={740} y={640} s={300} seq={[[37.56, "kr_dad_cane"]]} until={40.6} />
+      <Swap x={760} y={640} s={290} seq={[[37.56, "kr_dad_cane"]]} until={40.6} />
 
       {/* ④ 遺族年金 */}
       {t >= 41.0 && t < 49.3 ? <>
@@ -314,8 +321,8 @@ const Body: React.FC = () => {
         <At at={45.24} until={49.2} x={90} y={620} mode="drop"><Card c={MOM} w={270}><div style={{ ...K, fontSize: 30 }}>自分の年金</div><span style={{ ...SER, fontSize: 56, color: INK }}>64.6万</span></Card></At>
         {t >= 47.54 ? <div style={{ position: "absolute", left: 372, top: 660, ...K, fontSize: 44, color: RED }}>or</div> : null}
         <At at={46.22} until={49.2} x={440} y={620} mode="drop"><Card c={KOSEI} w={270}><div style={{ ...K, fontSize: 30 }}>遺族厚生年金</div><span style={{ ...K, fontSize: 36, color: INK }}>どちらか1つ</span></Card></At>
-        <At at={47.54} until={49.2} x={90} y={810} mode="fade"><div style={{ width: 620, ...B, fontSize: 28, color: INK, lineHeight: 1.5, background: "#fff", border: `3px solid ${SUB}`, borderRadius: 14, padding: "6px 14px" }}>65歳まで＝どちらかを選ぶ<br />65歳から＝老齢基礎＋遺族厚生（老齢厚生とは調整）</div></At>
-        {t >= 48.4 ? <div style={{ position: "absolute", left: 90, top: 990, transform: `scale(${interpolate(f - F(48.4), [0, 3, 7], [2, 0.9, 1], clamp)})`, transformOrigin: "0 50%" }}><Big bg={RED} fg="#fff" size={46}>選んでも 減額率は戻らない</Big><div style={{ marginTop: 14, ...K, fontSize: 40, color: RED }}>一生 −約20.4万円/年</div></div> : null}
+        <At at={47.54} until={49.2} x={90} y={770} mode="fade"><div style={{ width: 640, ...B, fontSize: 25, color: INK, lineHeight: 1.5, background: "#fff", border: `3px solid ${SUB}`, borderRadius: 14, padding: "6px 14px" }}>65歳まで＝どちらかを選ぶ<br />65歳から＝老齢基礎＋遺族厚生（老齢厚生とは調整）</div></At>
+        {t >= 48.4 ? <div style={{ position: "absolute", left: 90, top: 880, transform: `scale(${interpolate(f - F(48.4), [0, 3, 7], [2, 0.9, 1], clamp)})`, transformOrigin: "0 50%" }}><Big bg={RED} fg="#fff" size={46}>選んでも 減額率は戻らない</Big><div style={{ marginTop: 8, ...K, fontSize: 36, color: RED }}>一生 −約20.4万円/年</div></div> : null}
       </> : null}
       <Swap x={730} y={560} s={290} seq={[[41.86, "kr_mom_photo"], [45.24, "kr_mom_choose"]]} until={49.2} />
       <Alarm at={48.3} until={49.3} x={880} y={240} />
@@ -323,16 +330,42 @@ const Body: React.FC = () => {
       {/* ⑤ 増やす方法 */}
       {t >= 49.5 && t < 54.3 ? <>
         {[["国民年金の任意加入", "1年納めると 年約2.1万円↑", 50.24], ["保険料の追納", "払えなかった期間をあとから", 50.94], ["iDeCo（イデコ）の掛金", "積み立て済みの分はなくならない", 51.44]].map(([a, b, at], i) => (
-          <At key={i} at={at as number} until={54.2} x={90} y={430 + i * 230} mode="drop"><div style={{ position: "relative" }}><Card c={INK} w={620}><div style={{ ...K, fontSize: 42 }}>{a}</div><div style={{ ...B, fontSize: 28, color: SUB }}>{b}</div></Card>
+          <At key={i} at={at as number} until={54.2} x={90} y={420 + i * 215} mode="drop"><div style={{ position: "relative" }}><Card c={INK} w={620}><div style={{ ...K, fontSize: 42 }}>{a}</div><div style={{ ...B, fontSize: 28, color: SUB }}>{b}</div></Card>
             {t >= 53.5 + i * 0.12 ? <div style={{ position: "absolute", right: -20, top: -30, ...K, fontSize: 110, color: RED, transform: `scale(${interpolate(f - F(53.5 + i * 0.12), [0, 3, 6], [2, 0.9, 1], clamp)})` }}>✕</div> : null}</div></At>
         ))}
       </> : null}
       <Swap x={740} y={640} s={280} seq={[[50.24, "kn_piggy_locked"]]} until={54.2} />
 
+      <Tracker />
       {/* まとめ：連結図解 */}
       <Map />
       <At at={60.66} x={210} y={880} mode="spring"><Img n="kr_family_talk" s={660} /></At>
     </>
+  );
+};
+
+// ── 冒頭の「？カード」を本編で1枚ずつ回収する（25.1〜54.3） ──
+const TRACK: [string, number][] = [["失業手当", 33.54], ["障害年金", 39.6], ["遺族年金", 48.3], ["iDeCo", 53.5]];
+const Tracker: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  if (t < 25.3 || t > 54.6) return null;
+  const o = interpolate(f, [F(25.3), F(25.3) + 8], [0, 1], clamp) * (1 - interpolate(f, [F(54.3), F(54.6)], [0, 1], clamp));
+  return (
+    <div style={{ position: "absolute", left: 90, top: 1075, width: 900, opacity: o }}>
+      <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
+        <div style={{ ...K, fontSize: 26, color: SUB, width: 120, lineHeight: 1.2 }}>減るのは<br />年金だけ<br />じゃない</div>
+        {TRACK.map(([l, at], i) => {
+          const hit = t >= at;
+          const k = f - F(at);
+          const pop = hit ? interpolate(k, [0, 3, 7], [1.35, 0.92, 1], clamp) : 1;
+          const now = hit && k < F(1.2);
+          return <div key={i} style={{ position: "relative", width: 168, height: 104, borderRadius: 18, background: hit ? RED : "#fff", border: `5px solid ${hit ? INK : "#CFC7B4"}`, boxShadow: hit ? `4px 6px 0 ${INK}` : "none", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", ...K, fontSize: 28, color: hit ? "#fff" : SUB, transform: `scale(${pop * (now ? 1 + Math.sin(k / 2) * 0.04 : 1)})` }}>
+            <span style={{ ...SER, fontSize: 40, lineHeight: 1, color: hit ? "#fff" : RED }}>{hit ? "✕" : "？"}</span>{l}
+          </div>;
+        })}
+      </div>
+    </div>
   );
 };
 
@@ -397,13 +430,14 @@ const CUES = [
   sf("u03s", 54.3, 0.18), sf("u02s", 54.6), sf("u04", 55.78, 0.15), sf("u10", 59.18, 0.16), sf("u02s", 60.66),
 ];
 
-const CAM: [number, number][] = [[0, 1], [1.05, 1.05], [1.8, 1], [7.0, 1.03], [8.0, 1], [24.32, 1.04], [25.2, 1], [29.84, 1.05], [30.4, 1], [48.3, 1.05], [49.3, 1], [60.16, 1.03]];
+const CAM: [number, number][] = [[0, 1], [1.05, 1.05], [1.8, 1], [7.0, 1.04], [8.0, 1], [11.2, 1.04], [12.2, 1], [20.86, 1.03], [21.8, 1], [24.32, 1.05], [25.2, 1], [29.84, 1.05], [30.4, 1], [33.54, 1.03], [34.3, 1], [39.6, 1.04], [40.5, 1], [48.3, 1.05], [49.3, 1], [53.5, 1.03], [54.3, 1], [60.16, 1.04]];
 const Cam: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const f = useCurrentFrame();
   let s = 1;
   for (const [t, v] of CAM) { const A = F(t); if (f < A) break; s = s + (v - s) * interpolate(f, [A, A + 8], [0, 1], { ...clamp, easing: OUTE }); }
   const shake = (f >= F(1.05) && f < F(1.05) + 10) || (f >= F(29.84) && f < F(29.84) + 12) || (f >= F(48.3) && f < F(48.3) + 12) ? Math.sin(f * 2.4) * 8 : 0;
-  return <AbsoluteFill style={{ transform: `translateX(${shake}px) scale(${s * (1 + 0.015 * f / F(END))})`, transformOrigin: "50% 48%" }}>{children}</AbsoluteFill>;
+  const sway = Math.sin(f / 40) * 6, swayY = Math.cos(f / 53) * 5, rot = Math.sin(f / 70) * 0.35;
+  return <AbsoluteFill style={{ transform: `translate(${shake + sway}px, ${swayY}px) rotate(${rot}deg) scale(${s * (1 + 0.02 * f / F(END))})`, transformOrigin: "50% 48%" }}>{children}</AbsoluteFill>;
 };
 // 悪い話の山場：画面のふちが赤く
 const RedEdge: React.FC = () => {
