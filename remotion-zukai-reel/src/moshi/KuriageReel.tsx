@@ -66,15 +66,6 @@ const Cover: React.FC = () => {
     while (i < vis.length) { const r = red.find((w) => s.startsWith(w, i)); if (r) { parts.push(<span key={i} style={{ color: RED }}>{vis.slice(i, i + r.length)}</span>); i += r.length; } else { parts.push(vis[i]); i++; } }
     return parts;
   };
-  // 年金の棒が「ガシャン」と24%切り落とされる（1.05秒）
-  const CUT = 1.05;
-  const W = 700, cutW = W * 0.24;
-  const barIn = interpolate(f, [F(0.15), F(0.15) + 10], [0, 1], { ...clamp, easing: OUTE });
-  const k = f - F(CUT);
-  const fall = k > 0 ? k * k * 1.6 : 0, rot = k > 0 ? k * 2.2 : 0;
-  const slash = interpolate(k, [-3, 2], [0, 1], clamp);
-  const st = k >= 0 ? interpolate(k, [0, 3, 7], [2.4, 0.9, 1], clamp) : 0;
-  const bigNum = Math.round(interpolate(k, [0, 8], [200, 152], { ...clamp, easing: OUTE }));
   return (
     <div style={{ position: "absolute", left: 90, top: 290, width: 900, height: 960, transform: `translate(${go * 380}px, ${-go * 470}px) scale(${zoom * (1 - go * 0.82)})`, opacity: 1 - interpolate(go, [0.7, 1], [0, 1], clamp), transformOrigin: "100% 0%" }}>
       <div style={{ position: "absolute", inset: 0, background: "#FFFDF6", border: `8px solid ${INK}`, borderRadius: 26, boxShadow: `10px 14px 0 ${INK}`, overflow: "hidden" }}>
@@ -84,22 +75,8 @@ const Cover: React.FC = () => {
       <div style={{ position: "absolute", left: 56, right: 0, top: 40, textAlign: "center", ...K, fontSize: 76, lineHeight: 1.28, color: INK, whiteSpace: "nowrap" }}>
         <div>{col(l1, n1, ["60歳"])}</div><div>{col(l2, n2, ["繰り上げたら"])}</div>
       </div>
-      {/* 年金の棒 */}
-      <div style={{ position: "absolute", left: 56, right: 0, top: 300, textAlign: "center", opacity: barIn, ...K, fontSize: 40, color: INK, whiteSpace: "nowrap" }}>父の年金 <span style={{ ...SER, fontSize: 72, color: k >= 0 ? RED : INK }}>年{bigNum}万円</span></div>
-      <div style={{ position: "absolute", left: 128, top: 420, width: W * barIn, height: 112 }}>
-        <div style={{ position: "absolute", left: 0, top: 0, width: W - cutW, height: 112, display: "flex", border: `6px solid ${INK}`, borderRight: k >= 0 ? `6px solid ${INK}` : "none", borderRadius: "16px 0 0 16px", overflow: "hidden", boxSizing: "border-box" }}>
-          <div style={{ flex: 85, background: KISO }} /><div style={{ flex: 115 - 48, background: KOSEI, borderLeft: "3px solid #fff" }} />
-        </div>
-        {k >= 0 ? <div style={{ position: "absolute", left: W - cutW, top: 0, width: cutW, height: 112, border: `5px dashed ${RED}`, borderRadius: "0 16px 16px 0", background: "rgba(232,85,59,0.08)", boxSizing: "border-box" }} /> : null}
-        <div style={{ position: "absolute", left: W - cutW, top: fall, width: cutW, height: 112, background: KOSEI, border: `6px solid ${INK}`, borderLeft: "none", borderRadius: "0 16px 16px 0", transform: `rotate(${rot}deg)`, transformOrigin: "0% 0%", opacity: k > 14 ? 0 : 1, boxSizing: "border-box" }} />
-        <svg width={W + 80} height={240} style={{ position: "absolute", left: -40, top: -64, overflow: "visible" }}>
-          <line x1={W - cutW + 70} y1={0} x2={W - cutW + 70 - 60 * slash} y2={240 * slash} stroke={RED} strokeWidth={14} strokeLinecap="round" opacity={slash <= 0 ? 0 : k < 10 ? 1 : interpolate(k, [10, 16], [1, 0], clamp)} />
-        </svg>
-      </div>
-      {k >= 0 ? <div style={{ position: "absolute", left: 56, right: 0, top: 640, display: "flex", flexDirection: "column", alignItems: "center", gap: 14, transform: `scale(${st}) rotate(-3deg)`, transformOrigin: "50% 50%" }}>
-        <span style={{ ...SER, fontSize: 170, color: RED, lineHeight: 1 }}>−24%</span>
-        <span style={{ display: "flex", alignItems: "center", gap: 8, background: RED, color: "#fff", ...K, fontSize: 48, padding: "8px 24px", borderRadius: 16 }}><Lock s={46} c="#fff" />一生このまま</span>
-      </div> : null}
+      <div style={{ position: "absolute", left: 56 + (844 - 380) / 2, top: 330, transform: `scale(${interpolate(f, [F(0.4), F(0.4) + 10], [0, 1], { ...clamp, easing: Easing.out(Easing.back(1.4)) })})`, transformOrigin: "50% 100%" }}><Img n="kr_couple_60" s={380} /></div>
+      <div style={{ position: "absolute", left: 56, right: 0, top: 800, textAlign: "center", ...K, fontSize: 42, color: SUB, opacity: interpolate(f, [F(1.4), F(1.4) + 8], [0, 1], clamp) }}>メリットと 5つの注意点</div>
     </div>
   );
 };
@@ -347,7 +324,7 @@ const Tracker: React.FC = () => {
   return (
     <div style={{ position: "absolute", left: 90, top: 1075, width: 900, opacity: o }}>
       <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
-        <div style={{ ...K, fontSize: 26, color: SUB, width: 120, lineHeight: 1.2 }}>減るのは<br />年金だけ<br />じゃない</div>
+        <div style={{ ...K, fontSize: 24, color: SUB, width: 128, lineHeight: 1.2 }}>繰上げの<br />ほかの保障<br />への影響</div>
         {TRACK.map(([l, at], i) => {
           const hit = t >= at;
           const k = f - F(at);
@@ -413,7 +390,7 @@ const END = 62.6;
 
 const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, at: F(t), volume });
 const CUES = [
-  sf("u05s", 1.05, 0.18), sf("u03s", 2.42, 0.18), sf("u02s", 2.9), sf("u02s", 4.96), sf("u05s", 7.0), sf("u02s", 10.0), sf("u02s", 10.26), sf("u02s", 10.52), sf("u02s", 10.78), sf("u02s", 11.04), sf("u05s", 11.2),
+  sf("u03s", 2.42, 0.18), sf("u02s", 2.9), sf("u02s", 4.96), sf("u05s", 7.0), sf("u02s", 10.0), sf("u02s", 10.26), sf("u02s", 10.52), sf("u02s", 10.78), sf("u02s", 11.04), sf("u05s", 11.2),
   sf("u02s", 14.5), sf("u02s", 15.12), sf("u02s", 15.9), sf("u03s", 19.3, 0.18), sf("u02s", 20.86), sf("u04", 24.32, 0.16),
   sf("u03s", 25.12, 0.18), sf("u02s", 25.5), sf("u03s", 26.4, 0.18), sf("u05s", 28.96), sf("u10", 29.84, 0.18),
   sf("u03s", 30.38, 0.18), sf("u02s", 31.36), sf("u05s", 33.54), sf("u02s", 34.3), sf("u02s", 34.6),
@@ -423,12 +400,12 @@ const CUES = [
   sf("u03s", 54.3, 0.18), sf("u02s", 54.6), sf("u04", 55.78, 0.15), sf("u10", 59.18, 0.16), sf("u02s", 60.66),
 ];
 
-const CAM: [number, number][] = [[0, 1], [1.05, 1.05], [1.8, 1], [7.0, 1.04], [8.0, 1], [11.2, 1.04], [12.2, 1], [20.86, 1.03], [21.8, 1], [24.32, 1.05], [25.2, 1], [29.84, 1.05], [30.4, 1], [33.54, 1.03], [34.3, 1], [39.6, 1.04], [40.5, 1], [48.3, 1.05], [49.3, 1], [53.5, 1.03], [54.3, 1], [60.16, 1.04]];
+const CAM: [number, number][] = [[0, 1], [7.0, 1.04], [8.0, 1], [11.2, 1.04], [12.2, 1], [20.86, 1.03], [21.8, 1], [24.32, 1.05], [25.2, 1], [29.84, 1.05], [30.4, 1], [33.54, 1.03], [34.3, 1], [39.6, 1.04], [40.5, 1], [48.3, 1.05], [49.3, 1], [53.5, 1.03], [54.3, 1], [60.16, 1.04]];
 const Cam: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const f = useCurrentFrame();
   let s = 1;
   for (const [t, v] of CAM) { const A = F(t); if (f < A) break; s = s + (v - s) * interpolate(f, [A, A + 8], [0, 1], { ...clamp, easing: OUTE }); }
-  const shake = (f >= F(1.05) && f < F(1.05) + 10) || (f >= F(29.84) && f < F(29.84) + 12) || (f >= F(48.3) && f < F(48.3) + 12) ? Math.sin(f * 2.4) * 8 : 0;
+  const shake = (f >= F(29.84) && f < F(29.84) + 12) || (f >= F(48.3) && f < F(48.3) + 12) ? Math.sin(f * 2.4) * 8 : 0;
   const sway = Math.sin(f / 40) * 6, swayY = Math.cos(f / 53) * 5, rot = Math.sin(f / 70) * 0.35;
   return <AbsoluteFill style={{ transform: `translate(${shake + sway}px, ${swayY}px) rotate(${rot}deg) scale(${s * (1 + 0.02 * f / F(END))})`, transformOrigin: "50% 48%" }}>{children}</AbsoluteFill>;
 };
