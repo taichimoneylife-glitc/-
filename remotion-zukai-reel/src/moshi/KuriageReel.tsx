@@ -7,7 +7,7 @@ import { SfxTrack } from "../components/sfx";
 import { F, K, SER, At } from "../components/zukaiKit";
 import { Captions } from "../BourakuReel";
 import { Ripple, HandCircle } from "../components/marke";
-import { clamp, OUTE, INK, RED, SUB, BND, Tag, Big, Head, Alarm, Crack } from "../components/emphKit";
+import { clamp, OUTE, INK, RED, SUB, BND, Tag, Big, Head } from "../components/emphKit";
 
 // ════════════════════════════════════════════════════════════════════
 //  もしもシリーズ② 父が60歳で年金を繰り上げたら（自動音声・間を詰めた62.6秒 public/kuriage-narration.wav）
@@ -255,8 +255,7 @@ const Body: React.FC = () => {
       {t >= 26.6 && t < 30.38 ? <>
         <At at={26.6} until={30.3} x={90} y={420} mode="spring"><div style={{ position: "relative", width: 860, height: 170 }}><Bar152 x={0} y={0} label="父の年金（60歳から）年152万円" lockAt={28.96} /></div></At>
         {t >= 27.2 ? <div style={{ position: "absolute", left: 90, top: 620, display: "flex", alignItems: "baseline", gap: 16 }}><span style={{ ...SER, fontSize: 84, color: INK }}>{ageNow}歳</span><span style={{ ...K, fontSize: 34, color: INK }}>になっても</span><span style={{ ...SER, fontSize: 60, color: RED }}>−24%のまま</span></div> : null}
-        <At at={29.84} until={30.3} x={110} y={820} mode="slam"><div style={{ border: `8px solid ${RED}`, borderRadius: 18, padding: "4px 30px", ...K, fontSize: 76, color: RED, background: "#FFF6F2", transform: "rotate(-6deg)" }}>取り消し不可</div></At>
-        <Crack at={29.9} until={30.3} x={430} y={930} s={1} />
+        <At at={29.84} until={30.3} x={90} y={820} mode="pop"><Card c={RED}><span style={{ ...K, fontSize: 44, color: RED }}>あとから取り消しはできません</span></Card></At>
         <Small y={1215} at={27.2} until={30.3}>繰上げは基礎年金と厚生年金がセット（繰下げは別々に選べます）</Small>
       </> : null}
       <Swap x={780} y={730} s={230} seq={[[26.6, "kr_dad_pension_happy"], [29.84, "kr_dad_regret"]]} until={30.3} />
@@ -292,10 +291,9 @@ const Body: React.FC = () => {
         {t >= 47.54 ? <div style={{ position: "absolute", left: 372, top: 660, ...K, fontSize: 44, color: RED }}>or</div> : null}
         <At at={46.22} until={49.2} x={440} y={620} mode="drop"><Card c={KOSEI} w={270}><div style={{ ...K, fontSize: 30 }}>遺族厚生年金</div><span style={{ ...K, fontSize: 36, color: INK }}>どちらか1つ</span></Card></At>
         <At at={47.54} until={49.2} x={90} y={770} mode="fade"><div style={{ width: 640, ...B, fontSize: 25, color: INK, lineHeight: 1.5, background: "#fff", border: `3px solid ${SUB}`, borderRadius: 14, padding: "6px 14px" }}>65歳まで＝どちらかを選ぶ<br />65歳から＝老齢基礎＋遺族厚生（老齢厚生とは調整）</div></At>
-        {t >= 48.4 ? <div style={{ position: "absolute", left: 90, top: 880, transform: `scale(${interpolate(f - F(48.4), [0, 3, 7], [2, 0.9, 1], clamp)})`, transformOrigin: "0 50%" }}><Big bg={RED} fg="#fff" size={46}>選んでも 減額率は戻らない</Big><div style={{ marginTop: 8, ...K, fontSize: 36, color: RED }}>一生 −約20.4万円/年</div></div> : null}
+        {t >= 48.4 ? <div style={{ position: "absolute", left: 90, top: 880, transform: `scale(${interpolate(f - F(48.4), [0, 3, 7], [2, 0.9, 1], clamp)})`, transformOrigin: "0 50%" }}><Big bg="#fff" fg={RED} size={44}>選んでも 減額率は戻らない</Big><div style={{ marginTop: 8, ...K, fontSize: 36, color: RED }}>一生 −約20.4万円/年</div></div> : null}
       </> : null}
       <Swap x={730} y={560} s={290} seq={[[41.86, "kr_mom_photo"], [45.24, "kr_mom_choose"]]} until={49.2} />
-      <Alarm at={48.3} until={49.3} x={880} y={240} />
 
       {/* ⑤ 増やす方法 */}
       {t >= 49.5 && t < 54.3 ? <>
@@ -392,20 +390,20 @@ const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, 
 const CUES = [
   sf("u03s", 2.42, 0.18), sf("u02s", 2.9), sf("u02s", 4.96), sf("u05s", 7.0), sf("u02s", 10.0), sf("u02s", 10.26), sf("u02s", 10.52), sf("u02s", 10.78), sf("u02s", 11.04), sf("u05s", 11.2),
   sf("u02s", 14.5), sf("u02s", 15.12), sf("u02s", 15.9), sf("u03s", 19.3, 0.18), sf("u02s", 20.86), sf("u04", 24.32, 0.16),
-  sf("u03s", 25.12, 0.18), sf("u02s", 25.5), sf("u03s", 26.4, 0.18), sf("u05s", 28.96), sf("u10", 29.84, 0.18),
+  sf("u03s", 25.12, 0.18), sf("u02s", 25.5), sf("u03s", 26.4, 0.18), sf("u05s", 28.96), sf("u02s", 29.84),
   sf("u03s", 30.38, 0.18), sf("u02s", 31.36), sf("u05s", 33.54), sf("u02s", 34.3), sf("u02s", 34.6),
   sf("u03s", 35.6, 0.18), sf("u02s", 36.76), sf("u02s", 37.56), sf("u02s", 38.38), sf("u05s", 39.6),
-  sf("u03s", 40.72, 0.18), sf("u02s", 41.86), sf("u02s", 45.24), sf("u02s", 46.22), sf("u10", 48.3, 0.18),
+  sf("u03s", 40.72, 0.18), sf("u02s", 41.86), sf("u02s", 45.24), sf("u02s", 46.22), sf("u02s", 48.4),
   sf("u03s", 49.3, 0.18), sf("u02s", 50.24), sf("u02s", 50.94), sf("u02s", 51.44), sf("u05s", 53.5),
-  sf("u03s", 54.3, 0.18), sf("u02s", 54.6), sf("u04", 55.78, 0.15), sf("u10", 59.18, 0.16), sf("u02s", 60.66),
+  sf("u03s", 54.3, 0.18), sf("u02s", 54.6), sf("u04", 55.78, 0.15), sf("u02s", 59.18), sf("u02s", 60.66),
 ];
 
-const CAM: [number, number][] = [[0, 1], [7.0, 1.04], [8.0, 1], [11.2, 1.04], [12.2, 1], [20.86, 1.03], [21.8, 1], [24.32, 1.05], [25.2, 1], [29.84, 1.05], [30.4, 1], [33.54, 1.03], [34.3, 1], [39.6, 1.04], [40.5, 1], [48.3, 1.05], [49.3, 1], [53.5, 1.03], [54.3, 1], [60.16, 1.04]];
+const CAM: [number, number][] = [[0, 1], [7.0, 1.04], [8.0, 1], [11.2, 1.04], [12.2, 1], [20.86, 1.03], [21.8, 1], [24.32, 1.05], [25.2, 1], [33.54, 1.03], [34.3, 1], [39.6, 1.04], [40.5, 1], [53.5, 1.03], [54.3, 1], [60.16, 1.04]];
 const Cam: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const f = useCurrentFrame();
   let s = 1;
   for (const [t, v] of CAM) { const A = F(t); if (f < A) break; s = s + (v - s) * interpolate(f, [A, A + 8], [0, 1], { ...clamp, easing: OUTE }); }
-  const shake = (f >= F(29.84) && f < F(29.84) + 12) || (f >= F(48.3) && f < F(48.3) + 12) ? Math.sin(f * 2.4) * 8 : 0;
+  const shake = 0;
   const sway = Math.sin(f / 40) * 6, swayY = Math.cos(f / 53) * 5, rot = Math.sin(f / 70) * 0.35;
   return <AbsoluteFill style={{ transform: `translate(${shake + sway}px, ${swayY}px) rotate(${rot}deg) scale(${s * (1 + 0.02 * f / F(END))})`, transformOrigin: "50% 48%" }}>{children}</AbsoluteFill>;
 };
@@ -429,8 +427,7 @@ export const KuriageReel: React.FC = () => (
     <Audio src={staticFile("kuriage-narration.wav")} />
     <SfxTrack cues={CUES} />
     <Cam><div style={{ position: "absolute", inset: 0, transform: `translate(${SAFE_X}px, ${SAFE_Y}px) scale(${SAFE})`, transformOrigin: "0 0" }}><Body /><Progress /></div></Cam>
-    <RedEdge />
-    <CapBand />
+        <CapBand />
     <Captions subs={SUBS} end={END} maxW={760} size={0.78} kcol={{ g: GRN, r: RED }} top={1352} swap />
   </AbsoluteFill>
 );
