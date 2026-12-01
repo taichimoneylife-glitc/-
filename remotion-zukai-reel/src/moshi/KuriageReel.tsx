@@ -50,7 +50,7 @@ const Cover: React.FC = () => {
   const t = tt(f);
   if (t > 3.0) return null;
   const go = interpolate(f, [F(2.42), F(2.42) + 12], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const zoom = 1 + 0.03 * Math.min(1, f / F(2.4));
+  const zoom = 1 + 0.04 * Math.min(1, f / F(2.4));
   const l1 = "もしも父が60歳で", l2 = "年金を繰り上げたら";
   const n1 = Math.floor(interpolate(f, [2, F(1.3)], [0, l1.length], clamp)), n2 = Math.floor(interpolate(f, [F(1.3), F(2.25)], [0, l2.length], clamp));
   const col = (s: string, n: number, red: string[]) => {
@@ -59,17 +59,47 @@ const Cover: React.FC = () => {
     while (i < vis.length) { const r = red.find((w) => s.startsWith(w, i)); if (r) { parts.push(<span key={i} style={{ color: RED }}>{vis.slice(i, i + r.length)}</span>); i += r.length; } else { parts.push(vis[i]); i++; } }
     return parts;
   };
+  // 年金の棒が「ガシャン」と24%切り落とされる（1.05秒）
+  const CUT = 1.05;
+  const W = 560, cutW = W * 0.24;
+  const barIn = interpolate(f, [F(0.15), F(0.15) + 10], [0, 1], { ...clamp, easing: OUTE });
+  const k = f - F(CUT);
+  const fall = k > 0 ? k * k * 1.6 : 0, rot = k > 0 ? k * 2.2 : 0;
+  const slash = interpolate(k, [-3, 2], [0, 1], clamp);
+  const st = k >= 0 ? interpolate(k, [0, 3, 7], [2.4, 0.9, 1], clamp) : 0;
+  const tease = (i: number) => interpolate(f - F(1.75 + i * 0.1), [0, 3, 6], [0, 1.15, 1], clamp);
+  const bigNum = Math.round(interpolate(k, [0, 8], [200, 152], { ...clamp, easing: OUTE }));
   return (
     <div style={{ position: "absolute", left: 90, top: 290, width: 900, height: 960, transform: `translate(${go * 380}px, ${-go * 470}px) scale(${zoom * (1 - go * 0.82)})`, opacity: 1 - interpolate(go, [0.7, 1], [0, 1], clamp), transformOrigin: "100% 0%" }}>
       <div style={{ position: "absolute", inset: 0, background: "#FFFDF6", border: `8px solid ${INK}`, borderRadius: 26, boxShadow: `10px 14px 0 ${INK}`, overflow: "hidden" }}>
         <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 56, background: RED, borderRight: `6px solid ${INK}` }} />
         <div style={{ position: "absolute", left: 56, right: 0, top: 0, bottom: 0, backgroundImage: "radial-gradient(rgba(176,146,60,0.12) 1.5px, transparent 1.5px)", backgroundSize: "18px 18px" }} />
       </div>
-      <div style={{ position: "absolute", left: 56, right: 0, top: 110, textAlign: "center", ...K, fontSize: 84, lineHeight: 1.3, color: INK, whiteSpace: "nowrap" }}>
+      <div style={{ position: "absolute", left: 56, right: 0, top: 40, textAlign: "center", ...K, fontSize: 76, lineHeight: 1.28, color: INK, whiteSpace: "nowrap" }}>
         <div>{col(l1, n1, ["60歳"])}</div><div>{col(l2, n2, ["繰り上げたら"])}</div>
       </div>
-      <div style={{ position: "absolute", left: 56 + (844 - 360) / 2, top: 400, transform: `scale(${interpolate(f, [F(0.5), F(0.5) + 10], [0, 1], { ...clamp, easing: Easing.out(Easing.back(1.5)) })})`, transformOrigin: "50% 100%" }}><Img n="kr_couple_60" s={360} /></div>
-      <div style={{ position: "absolute", left: 56, right: 0, top: 830, textAlign: "center", ...K, fontSize: 40, color: SUB, opacity: interpolate(f, [F(1.6), F(1.6) + 8], [0, 1], clamp) }}>メリット と <span style={{ color: RED }}>5つの注意点</span></div>
+      {/* 年金の棒 */}
+      <div style={{ position: "absolute", left: 96, top: 262, opacity: barIn, ...K, fontSize: 32, color: INK, whiteSpace: "nowrap" }}>父の年金 <span style={{ ...SER, fontSize: 56, color: k >= 0 ? RED : INK }}>年{bigNum}万円</span></div>
+      <div style={{ position: "absolute", left: 96, top: 350, width: W * barIn, height: 112 }}>
+        <div style={{ position: "absolute", left: 0, top: 0, width: W - cutW, height: 112, display: "flex", border: `6px solid ${INK}`, borderRight: k >= 0 ? `6px solid ${INK}` : "none", borderRadius: "16px 0 0 16px", overflow: "hidden", boxSizing: "border-box" }}>
+          <div style={{ flex: 85, background: KISO }} /><div style={{ flex: 115 - 48, background: KOSEI, borderLeft: "3px solid #fff" }} />
+        </div>
+        {k >= 0 ? <div style={{ position: "absolute", left: W - cutW, top: 0, width: cutW, height: 112, border: `5px dashed ${RED}`, borderRadius: "0 16px 16px 0", background: "rgba(232,85,59,0.08)", boxSizing: "border-box" }} /> : null}
+        <div style={{ position: "absolute", left: W - cutW, top: fall, width: cutW, height: 112, background: KOSEI, border: `6px solid ${INK}`, borderLeft: "none", borderRadius: "0 16px 16px 0", transform: `rotate(${rot}deg)`, transformOrigin: "0% 0%", opacity: k > 14 ? 0 : 1, boxSizing: "border-box" }} />
+        <svg width={W + 80} height={240} style={{ position: "absolute", left: -40, top: -64, overflow: "visible" }}>
+          <line x1={W - cutW + 70} y1={0} x2={W - cutW + 70 - 60 * slash} y2={240 * slash} stroke={RED} strokeWidth={14} strokeLinecap="round" opacity={slash <= 0 ? 0 : k < 10 ? 1 : interpolate(k, [10, 16], [1, 0], clamp)} />
+        </svg>
+      </div>
+      <div style={{ position: "absolute", left: 650, top: 228 + Math.sin(f / 9) * 3 }}><Img n={k >= 0 ? "kr_dad_regret" : "kr_dad_pension_happy"} s={230} /></div>
+      {k >= 0 ? <div style={{ position: "absolute", left: 96, top: 486, display: "flex", alignItems: "center", gap: 18, transform: `scale(${st}) rotate(-3deg)`, transformOrigin: "0 50%" }}>
+        <span style={{ ...SER, fontSize: 120, color: RED, lineHeight: 1 }}>−24%</span>
+        <span style={{ display: "flex", alignItems: "center", gap: 8, background: RED, color: "#fff", ...K, fontSize: 40, padding: "6px 18px", borderRadius: 14 }}><Lock s={40} c="#fff" />一生このまま</span>
+      </div> : null}
+      {/* 年金だけじゃない（中身は本編で回収） */}
+      {t >= 1.55 ? <div style={{ position: "absolute", left: 56, right: 0, top: 660, textAlign: "center", transform: `scale(${interpolate(f - F(1.55), [0, 3, 6], [0, 1.12, 1], clamp)})` }}><span style={{ display: "inline-block", background: INK, color: "#fff", ...K, fontSize: 48, padding: "8px 30px", borderRadius: 16 }}>減るのは <span style={{ color: "#FFD166" }}>年金だけじゃない</span></span></div> : null}
+      <div style={{ position: "absolute", left: 96, top: 770, display: "flex", gap: 16 }}>
+        {["障害年金", "遺族年金", "失業手当", "iDeCo"].map((l, i) => <div key={i} style={{ width: 178, height: 150, borderRadius: 20, background: "#fff", border: `5px solid ${INK}`, boxShadow: `4px 6px 0 ${INK}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", ...K, fontSize: 30, color: INK, transform: `scale(${tease(i)}) rotate(${(i % 2 ? 3 : -3) * Math.min(1, tease(i))}deg)` }}><span style={{ ...SER, fontSize: 60, color: RED, lineHeight: 1 }}>？</span>{l}</div>)}
+      </div>
     </div>
   );
 };
@@ -357,7 +387,7 @@ const END = 62.6;
 
 const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, at: F(t), volume });
 const CUES = [
-  sf("u03s", 2.42, 0.18), sf("u02s", 2.9), sf("u02s", 4.96), sf("u05s", 7.0), sf("u02s", 10.0), sf("u02s", 10.26), sf("u02s", 10.52), sf("u02s", 10.78), sf("u02s", 11.04), sf("u05s", 11.2),
+  sf("u05s", 1.05, 0.18), sf("u02s", 1.55), sf("u02s", 1.75), sf("u03s", 2.42, 0.18), sf("u02s", 2.9), sf("u02s", 4.96), sf("u05s", 7.0), sf("u02s", 10.0), sf("u02s", 10.26), sf("u02s", 10.52), sf("u02s", 10.78), sf("u02s", 11.04), sf("u05s", 11.2),
   sf("u02s", 14.5), sf("u02s", 15.12), sf("u02s", 15.9), sf("u03s", 19.3, 0.18), sf("u02s", 20.86), sf("u04", 24.32, 0.16),
   sf("u03s", 25.12, 0.18), sf("u02s", 25.5), sf("u03s", 26.4, 0.18), sf("u05s", 28.96), sf("u10", 29.84, 0.18),
   sf("u03s", 30.38, 0.18), sf("u02s", 31.36), sf("u05s", 33.54), sf("u02s", 34.3), sf("u02s", 34.6),
@@ -367,12 +397,12 @@ const CUES = [
   sf("u03s", 54.3, 0.18), sf("u02s", 54.6), sf("u04", 55.78, 0.15), sf("u10", 59.18, 0.16), sf("u02s", 60.66),
 ];
 
-const CAM: [number, number][] = [[0, 1], [7.0, 1.03], [8.0, 1], [24.32, 1.04], [25.2, 1], [29.84, 1.05], [30.4, 1], [48.3, 1.05], [49.3, 1], [60.16, 1.03]];
+const CAM: [number, number][] = [[0, 1], [1.05, 1.05], [1.8, 1], [7.0, 1.03], [8.0, 1], [24.32, 1.04], [25.2, 1], [29.84, 1.05], [30.4, 1], [48.3, 1.05], [49.3, 1], [60.16, 1.03]];
 const Cam: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const f = useCurrentFrame();
   let s = 1;
   for (const [t, v] of CAM) { const A = F(t); if (f < A) break; s = s + (v - s) * interpolate(f, [A, A + 8], [0, 1], { ...clamp, easing: OUTE }); }
-  const shake = (f >= F(29.84) && f < F(29.84) + 12) || (f >= F(48.3) && f < F(48.3) + 12) ? Math.sin(f * 2.4) * 8 : 0;
+  const shake = (f >= F(1.05) && f < F(1.05) + 10) || (f >= F(29.84) && f < F(29.84) + 12) || (f >= F(48.3) && f < F(48.3) + 12) ? Math.sin(f * 2.4) * 8 : 0;
   return <AbsoluteFill style={{ transform: `translateX(${shake}px) scale(${s * (1 + 0.015 * f / F(END))})`, transformOrigin: "50% 48%" }}>{children}</AbsoluteFill>;
 };
 // 悪い話の山場：画面のふちが赤く
