@@ -62,3 +62,5 @@ kh_man_60（父・考える）／kh_man_70（父・不安）／kh_elderly_couple
 → kr_couple_hobby・kr_family_talk（オレンジ／紫で届いた）は、この服で出し直し。手持ちの kh_*（オレンジのシャツの父）は使わない。
 届いた：kr_mom_photo・kr_dad_jobcenter・kr_dad_invest_phone・kr_couple_travel・kr_mom_choose・kr_dad_regret・kr_dad_cane・kr_dad_pension_happy（＋出し直し前の kr_couple_hobby・kr_family_talk）
 残り：kr_couple_60・kr_dad_retire、出し直し2枚
+
+## 12/1 たいちさん：服の色はどうでもいい。出し直しなし。12枚そろった（kr_couple_60・kr_dad_retire も届いた）。
