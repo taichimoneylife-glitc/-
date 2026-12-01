@@ -10,3 +10,4 @@
 | 更新型保険（その保険、払い続けると大損） | assets/script_koshin_hoken.md | .claude/skills/zukai-reel/references/facts-koshin-hoken.md | 台本確定（2026-11-18）・画像24枚指示（assets/image_brief_koshin_hoken.md） |
 | ANAブラックフライデー 減額マイル（速報） | assets/script_ana_blackfriday.md | .claude/skills/zukai-reel/references/facts-ana-blackfriday-2026.md | 台本確定（2026-11-20）・AI音声予定 |
 | 児童手当（わが家はどうしてる？・僕だけシリーズ） | assets/script_jidou_teate.md | 台本内の計算メモ | たいちさん版（最終確認待ち）・画像5枚指示（assets/image_brief_jidou_teate.md） |
+| もしも② 父が60歳で年金を繰り上げたら | assets/moshi/script_kuriage.md | 台本内の根拠・注記 | 台本確定（2026-12-01）・画像10枚指示（assets/moshi/kuriage_images.md）・自動音声待ち |
