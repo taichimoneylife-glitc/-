@@ -110,7 +110,7 @@ const Rider: React.FC = () => {
   const bob = climbing ? Math.sin(f / 3) * 4 : Math.sin(f / 12) * 3;
   const space = t >= 23.9;
   const pop = space ? interpolate(f - F(23.9), [0, 3, 7], [1.15, 0.95, 1], clamp) : 1;
-  return <div style={{ position: "absolute", left: TX - 120, top: y - 236 + land + bob, transform: `scale(${pop}) rotate(${Math.sin(f / 10) * 2}deg)`, transformOrigin: "50% 100%" }}><Img n={space ? "bf_rider_space" : "bf_rider_wave"} s={240} /></div>;
+  return <div style={{ position: "absolute", left: TX - 150, top: y - 296 + land + bob, transform: `scale(${pop}) rotate(${Math.sin(f / 10) * 2}deg)`, transformOrigin: "50% 100%" }}><Img n={space ? "bf_rider_space" : "bf_rider_wave"} s={300} /></div>;
 };
 
 // ── 横を通り過ぎる目印（世界の高さに置く） ──
@@ -292,14 +292,14 @@ const Moon: React.FC = () => {
   const fs = Math.floor(f / 2) * 2;
   const km = interpolate(fs, [F(41.0), F(45.34)], [0, 404000], ease);
   const out = interpolate(f, [F(48.0), F(48.6)], [0, 1], clamp);
-  const walkY = topY + 40;
+  const walkY = EY - 60 - (EY - 60 - topY) * 0.6;
   return (
     <div style={{ position: "absolute", inset: 0, transform: `translateY(${inP}px)`, opacity: 1 - out }}>
       <div style={{ position: "absolute", left: 0, right: 0, top: 300, display: "flex", justifyContent: "center", ...rise(f, 37.56), opacity: Math.min(interpolate(f - F(37.56), [0, 4], [0, 1], clamp), 1 - interpolate(f, [F(43.2), F(43.7)], [0, 1], clamp)) }}><Card c={GOLD}><div style={{ ...K, fontSize: 28, color: SUB }}>バフェットの資産</div><span style={{ ...SER, fontSize: 70, color: INK }}>約1,580億ドル</span><div style={{ ...B, fontSize: 22, color: SUB }}>＝約25兆円・1万円札 約25億枚</div></Card></div>
       {band > 0 ? <div style={{ position: "absolute", left: 540 - 16, top: topY, width: 32, height: EY - 60 - topY, background: `repeating-linear-gradient(${GOLD} 0 18px, #D9CBA0 18px 22px)`, border: `4px solid ${INK}`, borderRadius: 8, boxShadow: "0 0 30px 8px rgba(233,185,73,0.5)" }} /> : null}
       <div style={{ position: "absolute", left: 540 - 220, top: EY - 160 }}><Img n="bf_earth" s={440} /></div>
       {t >= 43.8 ? <div style={{ position: "absolute", left: 540 - 140, top: MY - 140 + moonIn }}><Img n="bf_moon" s={280} /></div> : null}
-      {t >= 41.2 && t < 48.6 ? <div style={{ position: "absolute", left: 560, top: walkY - 120 + Math.abs(Math.sin(f / 4)) * -8 }}><Img n="bf_rider_walk" s={170} /></div> : null}
+      {t >= 41.2 && t < 48.6 ? <div style={{ position: "absolute", left: 560, top: walkY - 120 + Math.abs(Math.sin(f / 4)) * -8 }}><Img n="bf_rider_walk" s={200} /></div> : null}
       {t >= 41.0 ? <div style={{ position: "absolute", left: 80, top: 640, ...rise(f, 41.0) }}><Card c={reach ? RED : INK}><div style={{ ...K, fontSize: 24, color: SUB }}>横に並べると</div><span style={{ ...SER, fontSize: reach ? 64 : 56, color: reach ? RED : INK }}>約{Math.round(km / 10000)}万km</span><div style={{ ...B, fontSize: 20, color: SUB }}>1枚の長さ 16cm</div></Card></div> : null}
       {reach ? <div style={{ position: "absolute", left: 700, top: 560, ...rise(f, 45.34) }}><Card c={GRN}><div style={{ ...K, fontSize: 24, color: SUB }}>地球から月まで</div><span style={{ ...SER, fontSize: 48, color: GRN }}>約38.4万km</span></Card></div> : null}
     </div>
