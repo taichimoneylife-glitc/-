@@ -3,7 +3,11 @@ import { AbsoluteFill, Audio, Easing, interpolate, staticFile, useCurrentFrame }
 import { FONT } from "../components/font";
 import { B, GenSlot } from "../MileLifePlan";
 import { SfxTrack } from "../components/sfx";
-import { F, K, SER } from "../components/zukaiKit";
+import { F } from "../components/zukaiKit";
+import { FONT_ROUND } from "../components/font";
+// 今回はポップに：数字も見出しも丸ゴシック（M PLUS Rounded 1c・太）
+const K = { fontFamily: FONT_ROUND, fontWeight: 800 as const };
+const SER = { fontFamily: FONT_ROUND, fontWeight: 800 as const, letterSpacing: "-0.01em" };
 import { Captions } from "../BourakuReel";
 import { Ripple } from "../components/marke";
 import { clamp, OUTE, INK, RED, SUB, BND } from "../components/emphKit";
