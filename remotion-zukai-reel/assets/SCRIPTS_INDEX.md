@@ -11,3 +11,4 @@
 | ANAブラックフライデー 減額マイル（速報） | assets/script_ana_blackfriday.md | .claude/skills/zukai-reel/references/facts-ana-blackfriday-2026.md | 台本確定（2026-11-20）・AI音声予定 |
 | 児童手当（わが家はどうしてる？・僕だけシリーズ） | assets/script_jidou_teate.md | 台本内の計算メモ | たいちさん版（最終確認待ち）・画像5枚指示（assets/image_brief_jidou_teate.md） |
 | もしも② 父が60歳で年金を繰り上げたら | assets/moshi/script_kuriage.md | 台本内の根拠・注記 | 台本確定（2026-12-01）・画像10枚指示（assets/moshi/kuriage_images.md）・自動音声待ち |
+| もしも バフェットが寄付したお金を1万円札で積み上げたら | assets/moshi/script_buffett.md | 台本内の事実確認 | 完成（2026-12-03・src/moshi/BuffettReel.tsx → out/buffett_v2.mp4） |
