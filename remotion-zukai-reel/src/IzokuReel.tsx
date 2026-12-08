@@ -225,7 +225,7 @@ const End: React.FC = () => {
       </div>
       {t >= 107.2 ? <div style={{ position: "absolute", left: 0, right: 0, top: 410, textAlign: "center", ...K, fontSize: 42, color: INK, opacity: fadeIn(f, 107.2) }}>自分はどっち？ まず確認</div> : null}
       <div style={{ position: "absolute", left: 60, top: 520, display: "flex", gap: 30 }}>
-        {[["家族の保障", "子どもが社会人まで", "iz_mom_kid", 113.3, KISO], ["配偶者だけの生活の保障", "65歳まで", "iz_umbrella_wife", 116.7, GRN]].map(([a, b, img, at, c], i) => t >= (at as number) ? (
+        {[["残された家族の保障", "子どもが社会人まで", "iz_mom_kid", 113.3, KISO], ["配偶者だけの生活の保障", "65歳まで", "iz_umbrella_wife", 116.7, GRN]].map(([a, b, img, at, c], i) => t >= (at as number) ? (
           <div key={i} style={{ width: 465, height: 640, background: "#fff", border: `6px solid ${c}`, borderRadius: 28, boxShadow: `6px 8px 0 ${INK}`, display: "flex", flexDirection: "column", alignItems: "center", paddingTop: 30, boxSizing: "border-box", transform: `scale(${pop(f, at as number)})` }}>
             <Img n={img as string} s={320} />
             <div style={{ ...K, fontSize: 36, color: INK, marginTop: 20, textAlign: "center" }}>{a}</div>
