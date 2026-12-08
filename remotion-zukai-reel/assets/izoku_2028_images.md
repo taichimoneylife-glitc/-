@@ -12,3 +12,7 @@
 ## 12/8 図解の試作（src/IzokuReel.tsx）から決め直し：7枚
 使う場所：iz_widower（得する人①）／iz_wife_30s_worry（損する人）／iz_kid_suit（時間の線：社会人）／iz_wife_50s_worry・iz_wife_work・iz_wife_50s_relief（【5】空白→働く→収入保障）／iz_umbrella_wife（締め：配偶者だけの生活の保障）
 iz_wife_photo は使わないので頼まない。
+
+## 12/8 追加：締めの「家族の保障」は夫が亡くなった後の家族なので、夫のいない絵にする（たいちさん指摘）
+8 iz_mom_kid：添付の女性（30代）が、3歳くらいの男の子と手をつないで笑顔、全身（夫はいない）
+jt_family_2y0y（夫がいる家族）は使わない
