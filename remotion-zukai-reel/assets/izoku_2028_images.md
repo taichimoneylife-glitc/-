@@ -8,3 +8,7 @@
 6 iz_wife_50s_relief：【5と同じ構図・同じ服】ほっとした笑顔
 7 iz_wife_work：添付の女性が50代になった姿で、職場でパソコンに向かって働く、上半身
 8 iz_umbrella_wife：添付の女性が50代になった姿で、大きな傘の下で1人で安心している、全身
+
+## 12/8 図解の試作（src/IzokuReel.tsx）から決め直し：7枚
+使う場所：iz_widower（得する人①）／iz_wife_30s_worry（損する人）／iz_kid_suit（時間の線：社会人）／iz_wife_50s_worry・iz_wife_work・iz_wife_50s_relief（【5】空白→働く→収入保障）／iz_umbrella_wife（締め：配偶者だけの生活の保障）
+iz_wife_photo は使わないので頼まない。
