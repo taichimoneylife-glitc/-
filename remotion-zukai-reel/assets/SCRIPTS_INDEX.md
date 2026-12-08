@@ -13,3 +13,4 @@
 | もしも② 父が60歳で年金を繰り上げたら | assets/moshi/script_kuriage.md | 台本内の根拠・注記 | 台本確定（2026-12-01）・画像10枚指示（assets/moshi/kuriage_images.md）・自動音声待ち |
 | もしも バフェットが寄付したお金を1万円札で積み上げたら | assets/moshi/script_buffett.md | 台本内の事実確認 | 完成（2026-12-03・src/moshi/BuffettReel.tsx → out/buffett_v2.mp4） |
 | 遺族年金2028改正 得する人・損する人 | assets/script_izoku_2028.md | 台本内の注意書き・出典 | 台本確定（2026-12-08・たいちさん版）・公開前に3点を原資料で確認 |
+| 僕に相談できることまとめ | assets/script_soudan_matome.md | — | 本文確定（2026-12-08）・冒頭未定 |
