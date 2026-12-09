@@ -317,8 +317,8 @@ const Kids: React.FC = () => {
       {t >= 90.5 && t < 92.4 ? <Rays at={NEW(90.5)} cx={540} cy={1190} until={NEW(92.3)} /> : null}
       {t >= 90.5 && t < 92.6 ? <div style={{ position: "absolute", left: 0, right: 0, top: 1140, textAlign: "center", zIndex: 3, opacity: interpolate(f, [F(92.2), F(92.6)], [1, 0], clamp), transform: `scale(${slam(f, 90.5)})` }}><span style={{ display: "inline-block", background: GRN, color: "#fff", ...K, fontSize: 72, padding: "8px 44px", borderRadius: 22, boxShadow: `6px 8px 0 ${INK}` }}>3人で 約700万円</span></div> : null}
       {/* 三男：たった1年半 → 申し込まないと0円 */}
-      {t >= 93.8 && t < 101.9 ? <div style={{ position: "absolute", left: X(5) - 12, top: RY(2) + 80, width: X(6.5) - X(5) + 20, height: 84, border: `7px solid ${RED}`, borderRadius: 18, boxSizing: "border-box", transform: `scale(${pop(f, 93.8)})`, opacity: t >= 98.5 ? 0 : 1 }} /> : null}
-      {t >= 94.6 && t < 96.6 ? <div style={{ position: "absolute", left: (X(5) + X(6.5)) / 2 - 200, width: 400, top: RY(2) + 178, textAlign: "center", transform: `scale(${slam(f, 94.6)})` }}><span style={{ display: "inline-block", background: RED, color: "#fff", ...K, fontSize: 54, padding: "6px 30px", borderRadius: 16, boxShadow: `5px 7px 0 ${INK}` }}>たった1年半</span></div> : null}
+      {t >= 93.8 && t < 101.9 ? <div style={{ position: "absolute", left: X(5) - 12, top: RY(2) + 80, width: X(6.5) - X(5) + 20, height: 84, border: `7px solid ${t < 96.1 ? GRN : RED}`, borderRadius: 18, boxSizing: "border-box", transform: `scale(${pop(f, 93.8)})`, opacity: t >= 98.5 ? 0 : 1 }} /> : null}
+      {t >= 94.6 && t < 96.6 ? <div style={{ position: "absolute", left: (X(5) + X(6.5)) / 2 - 200, width: 400, top: RY(2) + 178, textAlign: "center", transform: `scale(${slam(f, 94.6)})` }}><span style={{ display: "inline-block", background: GRN, color: "#fff", ...K, fontSize: 54, padding: "6px 30px", borderRadius: 16, boxShadow: `5px 7px 0 ${INK}` }}>1年半 対象</span></div> : null}
       {t >= 96.1 && t < 98.5 ? <div style={{ position: "absolute", left: (X(5) + X(6.5)) / 2 - 300, width: 600, top: RY(2) + 178, textAlign: "center", transform: `scale(${slam(f, 96.1)})` }}><span style={{ display: "inline-block", background: "#fff", border: `6px solid ${RED}`, color: RED, ...K, fontSize: 44, padding: "4px 24px", borderRadius: 16, whiteSpace: "nowrap" }}>申し込まないと <span style={{ fontSize: 60 }}>0円</span></span></div> : null}
       {/* 申し込みの旗：早いほど長い */}
       {t >= 98.5 && t < 101.9 ? <div style={{ position: "absolute", left: X(flagP) - 4, top: RY(2) + 30, transform: `scale(${pop(f, 98.5)})`, transformOrigin: "0 100%" }}>
@@ -343,7 +343,7 @@ const Kids: React.FC = () => {
 const AMT = [85.4, 86.9, 88.4];
 
 const SUBS: [number, string][] = [
-  [VO + 0.0, "それが、2025年度から広がった"], [VO + 2.34, "*多子世帯の大学無償化*"], [VO + 4.0, "正式には、高等教育の修学支援新制度"], [VO + 6.82, "2024年度は、子ども3人以上で年収制限があったんだけど"], [VO + 11.08, "それが2025年度からは*年収に関係なく*対象に"], [VO + 15.22, "ただ、ここで分けて考えたいのが"], [VO + 17.32, "支援には*減免*と*給付*の2つがあること"], [VO + 20.08, "減免は、授業料と入学金が安くなる支援"], [VO + 23.24, "子どもを3人以上扶養していれば、*年収に関係なく*受けられます"], [VO + 27.54, "私立なら、授業料は年70万円、入学金は26万円まで"], [VO + 32.12, "2つ目の給付は、生活費としてもらえる奨学金"], [VO + 35.2, "こちらは今までどおり、!年収!で金額が決まります"], [VO + 38.48, "では、実際にいくら支援されるのか"], [VO + 40.7, "2歳差の3人きょうだいで計算してみます"], [VO + 43.36, "長男が大学に入るとき、次男は高2、三男は中3"], [VO + 47.0, "3人とも扶養しているので、長男は4年間まるごと対象"], [VO + 51.02, "次男が大学に入るときも、長男はまだ大学生なので対象"], [VO + 55.42, "三男が大学に入るとき、長男はもう!社会人1年目!"], [VO + 59.1, "ここがポイントで"], [VO + 60.3, "判定は*1〜2年前の扶養*で見るので"], [VO + 62.52, "長男が学生だったころの3人で数えられて"], [VO + 65.8, "*三男も対象*になることがあります"], [VO + 67.74, "ただし、次男と三男の支援は"], [VO + 70.1, "長男が*社会人2年目の秋*まで"], [VO + 72.38, "私立で計算すると"], [VO + 73.6, "3人で、*約700万円*"], [VO + 75.34, "今回のケースだと"], [VO + 76.86, "三男が受けられるのは、!たった1年半!"], [VO + 79.14, "しかも、!申し込まないと0円!です"],
+  [VO + 0.0, "それが、2025年度から広がった"], [VO + 2.34, "*多子世帯の大学無償化*"], [VO + 4.0, "正式には、高等教育の修学支援新制度"], [VO + 6.82, "2024年度は、子ども3人以上で年収制限があったんだけど"], [VO + 11.08, "それが2025年度からは*年収に関係なく*対象に"], [VO + 15.22, "ただ、ここで分けて考えたいのが"], [VO + 17.32, "支援には*減免*と*給付*の2つがあること"], [VO + 20.08, "減免は、授業料と入学金が安くなる支援"], [VO + 23.24, "子どもを3人以上扶養していれば、*年収に関係なく*受けられます"], [VO + 27.54, "私立なら、授業料は年70万円、入学金は26万円まで"], [VO + 32.12, "2つ目の給付は、生活費としてもらえる奨学金"], [VO + 35.2, "こちらは今までどおり、!年収!で金額が決まります"], [VO + 38.48, "では、実際にいくら支援されるのか"], [VO + 40.7, "2歳差の3人きょうだいで計算してみます"], [VO + 43.36, "長男が大学に入るとき、次男は高2、三男は中3"], [VO + 47.0, "3人とも扶養しているので、長男は4年間まるごと対象"], [VO + 51.02, "次男が大学に入るときも、長男はまだ大学生なので対象"], [VO + 55.42, "三男が大学に入るとき、長男はもう!社会人1年目!"], [VO + 59.1, "ここがポイントで"], [VO + 60.3, "判定は*1〜2年前の扶養*で見るので"], [VO + 62.52, "長男が学生だったころの3人で数えられて"], [VO + 65.8, "*三男も対象*になることがあります"], [VO + 67.74, "ただし、次男と三男の支援は"], [VO + 70.1, "長男が*社会人2年目の秋*まで"], [VO + 72.38, "私立で計算すると"], [VO + 73.6, "3人で、*約700万円*"], [VO + 75.34, "今回のケースだと"], [VO + 76.86, "三男が受けられるのは、*たった1年半*"], [VO + 79.14, "しかも、!申し込まないと0円!です"],
 ];
 const END = VOEND + CLOSE;
 const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, at: F(NEW(t)), volume });
@@ -352,7 +352,7 @@ const CUES = [
   sf("u03s", 25.2, 0.17), sf("u02s", 27.8), sf("u02s", 28.7), sf("u05s", 33.9, 0.18), sf("u02s", 42.6), sf("u02s", 46.4),
   sf("u03s", 49.9, 0.17), sf("u02s", 55.4), sf("u02s", 59.0), sf("u02s", 63.1), sf("u05s", 67.1, 0.17), sf("u02s", 70.7), sf("u02s", 77.3),
   sf("u02s", 82.3), sf("u04", 90.5, 0.16),
-  sf("u03s", 92.4, 0.17), sf("u05s", 94.6, 0.17), sf("u05s", 96.1, 0.17),
+  sf("u03s", 92.4, 0.17), sf("u10", 94.6, 0.14), sf("u05s", 96.1, 0.17),
 ];
 const PUNCH: [number, number][] = ([[20.7, 1.03], [33.9, 1.04], [67.1, 1.03], [90.5, 1.05], [94.6, 1.03], [96.1, 1.04]] as [number, number][]).map(([a, v]) => [NEW(a), v]);
 export const TASHI_FRAMES = F(END + 0.5);
