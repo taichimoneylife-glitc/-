@@ -119,7 +119,7 @@ const Talk: React.FC = () => {
   return (
     <div style={{ position: "absolute", left: X0, top: 0, width: 1080, height: 1920 }}>
       {head ? <LiveBox x={60} y={260} w={960} h={1040} /> : null}
-      {head ? <div style={{ position: "absolute", left: 0, right: 0, top: 300, textShadow: "0 5px 0 #fff, 5px 0 0 #fff, -5px 0 0 #fff, 0 -5px 0 #fff", textAlign: "center", ...K, fontSize: 84, lineHeight: 1.25, color: INK, textShadow: "0 5px 0 #fff, 5px 0 0 #fff, -5px 0 0 #fff, 0 -5px 0 #fff", opacity: fadeOut(f, T("n1") - 0.25) }}>
+      {head ? <div style={{ position: "absolute", left: 0, right: 0, top: 300, textAlign: "center", ...K, fontSize: 84, lineHeight: 1.25, color: INK, textShadow: "0 5px 0 #fff, 5px 0 0 #fff, -5px 0 0 #fff, 0 -5px 0 #fff", opacity: fadeOut(f, T("n1") - 0.25) }}>
         <div style={{ opacity: fadeIn(f, T("h1")), transform: `scale(${pop(f, T("h1"))})` }}>2028年4月から</div>
         <div style={{ opacity: fadeIn(f, T("h2")) }}>遺族年金が</div>
         <div style={{ opacity: fadeIn(f, T("h2") + 0.8), color: RED, transform: `scale(${slam(f, T("h2") + 0.8)})` }}>大きく変わります</div>
