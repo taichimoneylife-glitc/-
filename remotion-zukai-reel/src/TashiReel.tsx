@@ -12,10 +12,10 @@ import { clamp, OUTE, INK, RED, SUB, BND } from "./components/emphKit";
 
 // ── 声に合わせる：たいちさんのアフレコ（public/tashi-narration.wav・図解部分81秒）を VO 秒から流す ──
 // 図の動きは「見込みの秒（旧）」で書いてあるので、旧→実際の秒を区切りごとに直線でつなぐ
-const VO = 9.1; // 冒頭の実写（仮の長さ）。実写が届いたら合わせる
-const VOEND = VO + 81.0, CLOSE = 6.0; // 図解の声の終わり／締めの実写（仮）
+const VO = 0; // 冒頭の実写はたいちさんが自分でつなぐので、書き出しは図解（声の頭）から
+const VOEND = VO + 81.0, CLOSE = 0.8; // 図解の声の終わり（締めの実写もたいちさんがつなぐ）
 const ANCH: [number, number][] = [
-  [0, 0], [9.1, VO], [11.0, VO + 2.34], [13.3, VO + 4.0], [16.2, VO + 6.82], [20.7, VO + 11.5], [21.6, VO + 13.3],
+  [9.35, VO], [11.0, VO + 2.34], [13.3, VO + 4.0], [16.2, VO + 6.82], [20.7, VO + 11.5], [21.6, VO + 13.3],
   [25.0, VO + 15.22], [27.5, VO + 17.32], [28.7, VO + 18.6], [31.0, VO + 20.08], [33.9, VO + 23.6], [38.6, VO + 27.54], [42.6, VO + 32.12],
   [46.1, VO + 35.2], [46.4, VO + 36.6], [49.0, VO + 38.2], [49.7, VO + 38.48], [52.3, VO + 40.7], [55.4, VO + 43.36], [59.0, VO + 47.0], [63.1, VO + 51.02],
   [67.1, VO + 55.42], [70.7, VO + 60.2], [74.1, VO + 62.52], [77.3, VO + 65.8], [79.8, VO + 67.74], [81.9, VO + 70.1], [84.0, VO + 72.38],
@@ -343,21 +343,18 @@ const Kids: React.FC = () => {
 const AMT = [85.4, 86.9, 88.4];
 
 const SUBS: [number, string][] = [
-  [0.3, "子どもの大学費用"], [1.7, "そのまま払うと"], [3.0, "!大損します!"], [4.0, "これ知らないだけで"], [5.6, "!数百万円以上!変わる可能性があるので解説します"],
   [VO + 0.0, "それが、2025年度から広がった"], [VO + 2.34, "*多子世帯の大学無償化*"], [VO + 4.0, "正式には、高等教育の修学支援新制度"], [VO + 6.82, "2024年度は、子ども3人以上で年収制限があったんだけど"], [VO + 11.08, "それが2025年度からは*年収に関係なく*対象に"], [VO + 15.22, "ただ、ここで分けて考えたいのが"], [VO + 17.32, "支援には*減免*と*給付*の2つがあること"], [VO + 20.08, "減免は、授業料と入学金が安くなる支援"], [VO + 23.24, "子どもを3人以上扶養していれば、*年収に関係なく*受けられます"], [VO + 27.54, "私立なら、授業料は年70万円、入学金は26万円まで"], [VO + 32.12, "2つ目の給付は、生活費としてもらえる奨学金"], [VO + 35.2, "こちらは今までどおり、!年収!で金額が決まります"], [VO + 38.48, "では、実際にいくら支援されるのか"], [VO + 40.7, "2歳差の3人きょうだいで計算してみます"], [VO + 43.36, "長男が大学に入るとき、次男は高2、三男は中3"], [VO + 47.0, "3人とも扶養しているので、長男は4年間まるごと対象"], [VO + 51.02, "次男が大学に入るときも、長男はまだ大学生なので対象"], [VO + 55.42, "三男が大学に入るとき、長男はもう!社会人1年目!"], [VO + 59.1, "ここがポイントで"], [VO + 60.3, "判定は*1〜2年前の扶養*で見るので"], [VO + 62.52, "長男が学生だったころの3人で数えられて"], [VO + 65.8, "*三男も対象*になることがあります"], [VO + 67.74, "ただし、次男と三男の支援は"], [VO + 70.1, "長男が*社会人2年目の秋*まで"], [VO + 72.38, "私立で計算すると"], [VO + 73.6, "3人で、*約700万円*"], [VO + 75.34, "今回のケースだと"], [VO + 76.86, "三男が受けられるのは、!たった1年半!"], [VO + 79.14, "しかも、!申し込まないと0円!です"],
-  [VOEND + 0.3, "申し込みは早いほどいいので"], [VOEND + 2.2, "お子さんの年齢と申し込みの時期、今のうちに確認しておいてください"],
 ];
 const END = VOEND + CLOSE;
-const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, at: F(t <= 9.1 ? t : NEW(t)), volume });
+const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, at: F(NEW(t)), volume });
 const CUES = [
-  sf("u02s", 1.2), sf("u05s", 3.0, 0.18), sf("u02s", 5.6),
-  sf("u03s", 9.3, 0.17), sf("u02s", 13.3), sf("u02s", 16.6), sf("u05s", 20.7, 0.18), sf("u02s", 21.6),
+  sf("u02s", 13.3), sf("u02s", 16.6), sf("u05s", 20.7, 0.18), sf("u02s", 21.6),
   sf("u03s", 25.2, 0.17), sf("u02s", 27.8), sf("u02s", 28.7), sf("u05s", 33.9, 0.18), sf("u02s", 42.6), sf("u02s", 46.4),
   sf("u03s", 49.9, 0.17), sf("u02s", 55.4), sf("u02s", 59.0), sf("u02s", 63.1), sf("u05s", 67.1, 0.17), sf("u02s", 70.7), sf("u02s", 77.3),
   sf("u02s", 82.3), sf("u04", 90.5, 0.16),
   sf("u03s", 92.4, 0.17), sf("u05s", 94.6, 0.17), sf("u05s", 96.1, 0.17),
 ];
-const PUNCH: [number, number][] = ([[3.0, 1.04], [20.7, 1.03], [33.9, 1.04], [67.1, 1.03], [90.5, 1.05], [94.6, 1.03], [96.1, 1.04]] as [number, number][]).map(([a, v]) => [a <= 9.1 ? a : NEW(a), v]);
+const PUNCH: [number, number][] = ([[20.7, 1.03], [33.9, 1.04], [67.1, 1.03], [90.5, 1.05], [94.6, 1.03], [96.1, 1.04]] as [number, number][]).map(([a, v]) => [NEW(a), v]);
 export const TASHI_FRAMES = F(END + 0.5);
 export const TashiReel: React.FC = () => {
   const f = useRealFrame();
@@ -375,10 +372,7 @@ export const TashiReel: React.FC = () => {
           <Talk /><Seido /><Split /><Kids />
         </div>
       </AbsoluteFill>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1296, textAlign: "center", ...B, fontSize: 20, color: SUB, opacity: tt(f) > 5.6 && tt(f) < VOEND ? 1 : 0 }}>{tt(fo) < 9 ? "※子ども3人以上を扶養している家庭の話" : tt(fo) < 25 ? "※上限まで減免（超える分・施設費などは対象外）。成績・資産・対象校などの条件あり" : "※出典：文部科学省・日本学生支援機構。成績・資産・対象校などの条件あり。金額は上限で計算した例"}</div>
-      {tt(f) >= VOEND ? <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, background: A2.bg, opacity: interpolate(f, [F(VOEND), F(VOEND) + 8], [0, 1], clamp) }}>
-        <div style={{ position: "absolute", left: 60, top: 260, width: 960, height: 1040, borderRadius: 30, background: "repeating-linear-gradient(135deg,#E9E4D6 0 30px,#E2DCCB 30px 60px)", display: "flex", alignItems: "flex-end", justifyContent: "center", paddingBottom: 30, boxSizing: "border-box", ...B, fontSize: 30, color: SUB }}>（実写：たいちさん・締め）</div>
-      </div> : null}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1296, textAlign: "center", ...B, fontSize: 20, color: SUB, opacity: 1 }}>{tt(fo) < 9 ? "※子ども3人以上を扶養している家庭の話" : tt(fo) < 25 ? "※上限まで減免（超える分・施設費などは対象外）。成績・資産・対象校などの条件あり" : "※出典：文部科学省・日本学生支援機構。成績・資産・対象校などの条件あり。金額は上限で計算した例"}</div>
       <div style={{ position: "absolute", left: 130, width: 820, top: 1340, height: 112, borderRadius: 999, background: "rgba(255,255,255,0.82)" }} />
       <Captions subs={SUBS} end={END} maxW={760} size={0.74} kcol={{ g: GRN, r: RED }} top={1352} swap />
     </AbsoluteFill>
