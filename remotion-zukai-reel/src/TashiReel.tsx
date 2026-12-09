@@ -13,14 +13,14 @@ import { clamp, OUTE, INK, RED, SUB, BND } from "./components/emphKit";
 // ── 声に合わせる：たいちさんのアフレコ（public/tashi-narration.wav・図解部分81秒）を VO 秒から流す ──
 // 図の動きは「見込みの秒（旧）」で書いてあるので、旧→実際の秒を区切りごとに直線でつなぐ
 const VO = 0; // 冒頭の実写はたいちさんが自分でつなぐので、書き出しは図解（声の頭）から
-const VOEND = VO + 81.0, CLOSE = 0.8; // 図解の声の終わり（締めの実写もたいちさんがつなぐ）
+const VOEND = VO + 86.5, CLOSE = 0.7; // 図解の声の終わり（締めの実写もたいちさんがつなぐ）
 const ANCH: [number, number][] = [
   [9.35, VO], [11.0, VO + 2.34], [13.3, VO + 4.0], [16.2, VO + 6.82], [20.7, VO + 11.5], [21.6, VO + 13.3],
   [25.0, VO + 15.22], [27.5, VO + 17.32], [28.7, VO + 18.6], [31.0, VO + 20.08], [33.9, VO + 23.6], [38.6, VO + 27.54], [42.6, VO + 32.12],
   [46.1, VO + 35.2], [46.4, VO + 36.6], [49.0, VO + 38.2], [49.7, VO + 38.48], [52.3, VO + 40.7], [55.4, VO + 43.36], [59.0, VO + 47.0], [63.1, VO + 51.02],
   [67.1, VO + 55.42], [70.7, VO + 60.2], [74.1, VO + 62.52], [77.3, VO + 65.8], [79.8, VO + 67.74], [81.9, VO + 70.1], [84.0, VO + 72.38],
-  [85.4, VO + 72.9], [88.4, VO + 73.4], [90.0, VO + 73.6], [90.5, VO + 74.3], [92.3, VO + 75.34], [93.6, VO + 76.86], [94.6, VO + 77.98],
-  [96.1, VO + 79.14], [98.3, VOEND + 0.6],
+  [85.4, VO + 72.9], [88.4, VO + 73.4], [90.0, VO + 73.6], [90.5, VO + 74.3], 
+  [92.3, VO + 75.34], [93.6, VO + 76.48], [94.6, VO + 77.2], [96.1, VO + 79.22], [98.45, VO + 82.9], [101.9, VO + 82.96], [104.3, VO + 85.4], [106.0, VO + 87.2],
 ];
 const lerpMap = (x: number, from: 0 | 1) => {
   const to = 1 - from;
@@ -319,21 +319,21 @@ const Kids: React.FC = () => {
       {/* 三男：たった1年半 → 申し込まないと0円 */}
       {t >= 93.8 && t < 101.9 ? <div style={{ position: "absolute", left: X(5) - 12, top: RY(2) + 80, width: X(6.5) - X(5) + 20, height: 84, border: `7px solid ${t < 96.1 ? GRN : RED}`, borderRadius: 18, boxSizing: "border-box", transform: `scale(${pop(f, 93.8)})`, opacity: t >= 98.5 ? 0 : 1 }} /> : null}
       {t >= 94.6 && t < 96.6 ? <div style={{ position: "absolute", left: (X(5) + X(6.5)) / 2 - 200, width: 400, top: RY(2) + 178, textAlign: "center", transform: `scale(${slam(f, 94.6)})` }}><span style={{ display: "inline-block", background: GRN, color: "#fff", ...K, fontSize: 54, padding: "6px 30px", borderRadius: 16, boxShadow: `5px 7px 0 ${INK}` }}>1年半 対象</span></div> : null}
-      {t >= 96.1 && t < 98.5 ? <div style={{ position: "absolute", left: (X(5) + X(6.5)) / 2 - 300, width: 600, top: RY(2) + 178, textAlign: "center", transform: `scale(${slam(f, 96.1)})` }}><span style={{ display: "inline-block", background: "#fff", border: `6px solid ${RED}`, color: RED, ...K, fontSize: 44, padding: "4px 24px", borderRadius: 16, whiteSpace: "nowrap" }}>申し込まないと <span style={{ fontSize: 60 }}>0円</span></span></div> : null}
+      {t >= 96.1 && t < 98.5 ? <div style={{ position: "absolute", left: 200, width: 840, top: RY(2) + 178, textAlign: "center", transform: `scale(${slam(f, 96.1)})` }}><span style={{ display: "inline-block", background: "#fff", border: `6px solid ${RED}`, color: RED, ...K, fontSize: 36, padding: "4px 24px", borderRadius: 16, whiteSpace: "nowrap", lineHeight: 1.2 }}>知らずに申し込まないと<br /><span style={{ fontSize: 58 }}>約130万円 もらい損ね</span></span></div> : null}
       {/* 申し込みの旗：早いほど長い */}
-      {t >= 98.5 && t < 101.9 ? <div style={{ position: "absolute", left: X(flagP) - 4, top: RY(2) + 30, transform: `scale(${pop(f, 98.5)})`, transformOrigin: "0 100%" }}>
+      {false ? <div style={{ position: "absolute", left: X(flagP) - 4, top: RY(2) + 30, transform: `scale(${pop(f, 98.5)})`, transformOrigin: "0 100%" }}>
         <div style={{ position: "absolute", left: 0, top: 0, width: 8, height: 130, background: INK, borderRadius: 4 }} />
         <div style={{ position: "absolute", left: 8, top: 0, background: BLUE, color: "#fff", ...K, fontSize: 30, padding: "6px 14px", borderRadius: "0 12px 12px 0", whiteSpace: "nowrap" }}>申し込み</div>
         <div style={{ position: "absolute", left: -110, top: 140, width: 230, textAlign: "center", ...K, fontSize: 28, color: flagP < 5 ? GRN : RED, whiteSpace: "nowrap" }}>{flagP < 5 ? "高3のうちに" : "入学したあと"}</div>
       </div> : null}
-      {t >= 100.6 && t < 101.9 ? <div style={{ position: "absolute", left: 210, top: 1150, transform: `scale(${pop(f, 100.6)})`, transformOrigin: "0 50%" }}><span style={{ ...K, fontSize: 42, whiteSpace: "nowrap", color: RED, background: "#fff", padding: "4px 22px", borderRadius: 14, border: `5px solid ${RED}` }}>遅いほど 短くなる</span></div> : null}
+      {false ? <div style={{ position: "absolute", left: 210, top: 1150, transform: `scale(${pop(f, 100.6)})`, transformOrigin: "0 50%" }}><span style={{ ...K, fontSize: 42, whiteSpace: "nowrap", color: RED, background: "#fff", padding: "4px 22px", borderRadius: 14, border: `5px solid ${RED}` }}>遅いほど 短くなる</span></div> : null}
       {/* 確認パネル */}
       {t >= 101.9 ? <div style={{ position: "absolute", left: 50, top: 520, width: 980, ...rise(f, 101.9) }}>
         <Card c={INK} w={980} h={600} style={{ position: "relative", padding: "30px 40px" }}>
-          <div style={{ ...K, fontSize: 52, color: INK }}>一度 確認しておくこと</div>
+          <div style={{ ...K, fontSize: 52, color: INK }}>まずは 確認しておくこと</div>
           <div style={{ height: 5, width: 520, background: GOLD, borderRadius: 3, margin: "10px 0 26px" }} />
-          {["お子さんの年齢", "申し込みの時期"].map((l, i) => <div key={i} style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 26, ...K, fontSize: 54, color: INK, opacity: fade(f, 102.2 + i * 0.9), transform: `scale(${pop(f, 102.2 + i * 0.9)})`, transformOrigin: "0 50%" }}><span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 70, height: 70, borderRadius: 14, border: `6px solid ${GRN}`, color: GRN, fontSize: 52 }}>{t >= 104.3 + i * 0.3 ? "✓" : ""}</span>{l}</div>)}
-          {t >= 104.3 ? <div style={{ position: "absolute", left: 40, bottom: 40, transform: `scale(${slam(f, 104.3)}) rotate(-4deg)`, transformOrigin: "0 100%" }}><span style={{ display: "inline-block", background: GRN, color: "#fff", ...K, fontSize: 50, padding: "8px 30px", borderRadius: 16, boxShadow: `5px 7px 0 ${INK}` }}>申し込みは早いほど長い</span></div> : null}
+          {["うちが対象かどうか", "申し込みの時期"].map((l, i) => <div key={i} style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 26, ...K, fontSize: 54, color: INK, opacity: fade(f, 102.2 + i * 0.9), transform: `scale(${pop(f, 102.2 + i * 0.9)})`, transformOrigin: "0 50%" }}><span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 70, height: 70, borderRadius: 14, border: `6px solid ${GRN}`, color: GRN, fontSize: 52 }}>{t >= 104.3 + i * 0.3 ? "✓" : ""}</span>{l}</div>)}
+          {t >= 104.3 ? <div style={{ position: "absolute", left: 40, bottom: 40, transform: `scale(${slam(f, 104.3)}) rotate(-4deg)`, transformOrigin: "0 100%" }}><span style={{ display: "inline-block", background: GRN, color: "#fff", ...K, fontSize: 50, padding: "8px 30px", borderRadius: 16, boxShadow: `5px 7px 0 ${INK}` }}>必ず確認</span></div> : null}
         </Card>
         <div style={{ position: "absolute", right: 10, bottom: 20 }}><Person n="td_parents_check" s={290} at={102.6} hopAt={104.3} /></div>
       </div> : null}
@@ -343,7 +343,7 @@ const Kids: React.FC = () => {
 const AMT = [85.4, 86.9, 88.4];
 
 const SUBS: [number, string][] = [
-  [VO + 0.0, "それが、2025年度から広がった"], [VO + 2.34, "*多子世帯の大学無償化*"], [VO + 4.0, "正式には、高等教育の修学支援新制度"], [VO + 6.82, "2024年度は、子ども3人以上で年収制限があったんだけど"], [VO + 11.08, "それが2025年度からは*年収に関係なく*対象に"], [VO + 15.22, "ただ、ここで分けて考えたいのが"], [VO + 17.32, "支援には*減免*と*給付*の2つがあること"], [VO + 20.08, "減免は、授業料と入学金が安くなる支援"], [VO + 23.24, "子どもを3人以上扶養していれば、*年収に関係なく*受けられます"], [VO + 27.54, "私立なら、授業料は年70万円、入学金は26万円まで"], [VO + 32.12, "2つ目の給付は、生活費としてもらえる奨学金"], [VO + 35.2, "こちらは今までどおり、!年収!で金額が決まります"], [VO + 38.48, "では、実際にいくら支援されるのか"], [VO + 40.7, "2歳差の3人きょうだいで計算してみます"], [VO + 43.36, "長男が大学に入るとき、次男は高2、三男は中3"], [VO + 47.0, "3人とも扶養しているので、長男は4年間まるごと対象"], [VO + 51.02, "次男が大学に入るときも、長男はまだ大学生なので対象"], [VO + 55.42, "三男が大学に入るとき、長男はもう!社会人1年目!"], [VO + 59.1, "ここがポイントで"], [VO + 60.3, "判定は*1〜2年前の扶養*で見るので"], [VO + 62.52, "長男が学生だったころの3人で数えられて"], [VO + 65.8, "*三男も対象*になることがあります"], [VO + 67.74, "ただし、次男と三男の支援は"], [VO + 70.1, "長男が*社会人2年目の秋*まで"], [VO + 72.38, "私立で計算すると"], [VO + 73.6, "3人で、*約700万円*"], [VO + 75.34, "今回のケースだと"], [VO + 76.86, "三男が受けられるのは、*たった1年半*"], [VO + 79.14, "しかも、!申し込まないと0円!です"],
+  [VO + 0.0, "それが、2025年度から広がった"], [VO + 2.34, "*多子世帯の大学無償化*"], [VO + 4.0, "正式には、高等教育の修学支援新制度"], [VO + 6.82, "2024年度は、子ども3人以上で年収制限があったんだけど"], [VO + 11.08, "それが2025年度からは*年収に関係なく*対象に"], [VO + 15.22, "ただ、ここで分けて考えたいのが"], [VO + 17.32, "支援には*減免*と*給付*の2つがあること"], [VO + 20.08, "減免は、授業料と入学金が安くなる支援"], [VO + 23.24, "子どもを3人以上扶養していれば、*年収に関係なく*受けられます"], [VO + 27.54, "私立なら、授業料は年70万円、入学金は26万円まで"], [VO + 32.12, "2つ目の給付は、生活費としてもらえる奨学金"], [VO + 35.2, "こちらは今までどおり、!年収!で金額が決まります"], [VO + 38.48, "では、実際にいくら支援されるのか"], [VO + 40.7, "2歳差の3人きょうだいで計算してみます"], [VO + 43.36, "長男が大学に入るとき、次男は高2、三男は中3"], [VO + 47.0, "3人とも扶養しているので、長男は4年間まるごと対象"], [VO + 51.02, "次男が大学に入るときも、長男はまだ大学生なので対象"], [VO + 55.42, "三男が大学に入るとき、長男はもう!社会人1年目!"], [VO + 59.1, "ここがポイントで"], [VO + 60.3, "判定は*1〜2年前の扶養*で見るので"], [VO + 62.52, "長男が学生だったころの3人で数えられて"], [VO + 65.8, "*三男も対象*になることがあります"], [VO + 67.74, "ただし、次男と三男の支援は"], [VO + 70.1, "長男が*社会人2年目の秋*まで"], [VO + 72.38, "私立で計算すると"], [VO + 73.6, "3人で、*約700万円*"], [VO + 75.34, "今回のケースだと、三男も*1年半*支援が受けられました"], [VO + 79.22, "知らずに申し込まなかったら、!約130万円もらい損ねる!ことに"], [VO + 82.96, "だから、まずは自分の家が対象かどうか"], [VO + 84.6, "*必ず確認*してください"],
 ];
 const END = VOEND + CLOSE;
 const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, at: F(NEW(t)), volume });
@@ -352,7 +352,7 @@ const CUES = [
   sf("u03s", 25.2, 0.17), sf("u02s", 27.8), sf("u02s", 28.7), sf("u05s", 33.9, 0.18), sf("u02s", 42.6), sf("u02s", 46.4),
   sf("u03s", 49.9, 0.17), sf("u02s", 55.4), sf("u02s", 59.0), sf("u02s", 63.1), sf("u05s", 67.1, 0.17), sf("u02s", 70.7), sf("u02s", 77.3),
   sf("u02s", 82.3), sf("u04", 90.5, 0.16),
-  sf("u03s", 92.4, 0.17), sf("u10", 94.6, 0.14), sf("u05s", 96.1, 0.17),
+  sf("u03s", 92.4, 0.17), sf("u10", 94.6, 0.14), sf("u05s", 96.1, 0.17), sf("u03s", 101.95, 0.16), sf("u02s", 102.2), sf("u02s", 103.1), sf("u05s", 104.3, 0.16),
 ];
 const PUNCH: [number, number][] = ([[20.7, 1.03], [33.9, 1.04], [67.1, 1.03], [90.5, 1.05], [94.6, 1.03], [96.1, 1.04]] as [number, number][]).map(([a, v]) => [NEW(a), v]);
 export const TASHI_FRAMES = F(END + 0.5);
