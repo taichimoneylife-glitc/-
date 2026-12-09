@@ -116,7 +116,7 @@ const Seido: React.FC = () => {
         <div style={{ position: "relative", height: 74, background: "#fff", border: `5px solid ${INK}`, borderRadius: 999 }}>
           <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${fill * 100}%`, background: GRN, borderRadius: 999 }} />
           {!unlock && t >= 16.6 ? <div style={{ position: "absolute", left: "40%", top: -16, bottom: -16, width: 6, marginLeft: -3, background: RED, borderRadius: 3 }} /> : null}
-          {!unlock && t >= 16.6 ? <div style={{ position: "absolute", left: "40%", top: -54, marginLeft: -180, width: 360, textAlign: "center", ...K, fontSize: 32, color: RED }}>2024年度：約600万円まで</div> : null}
+          {!unlock && t >= 16.6 ? <div style={{ position: "absolute", left: "40%", top: -54, marginLeft: -270, width: 540, textAlign: "center", ...K, fontSize: 30, color: RED }}>2024年度：約600万円まで・1/4</div> : null}
           <div style={{ position: "absolute", left: 0, top: 84, ...K, fontSize: 26, color: SUB }}>年収 低い</div><div style={{ position: "absolute", right: 0, top: 84, ...K, fontSize: 26, color: SUB }}>高い</div>
           {unlock ? <div style={{ position: "absolute", left: 0, right: 0, top: 6, textAlign: "center", ...K, fontSize: 40, color: "#fff", opacity: fade(f, 21.6) }}>2025年度から 年収に関係なく</div> : null}
         </div>
@@ -210,10 +210,10 @@ type St = [number, number, string, string];
 const KIDS: { name: string; stages: St[]; cov: [number, number]; covAt: number; amt: string; imgs: [number, string][] }[] = [
   { name: "長男", stages: [[1, 5, "大学", "#F4EDDC"], [5, 10, "社会人", "#E6E1D6"]], cov: [1, 6.5], covAt: 59.0, amt: "約306万円", imgs: [[0, "td_son1_univ"], [67.1, "td_son1_suit"]] },
   { name: "次男", stages: [[1, 3, "高校", "#EEF3FA"], [3, 7, "大学", "#F4EDDC"], [7, 10, "社会人", "#E6E1D6"]], cov: [3, 6.5], covAt: 63.1, amt: "約271万円", imgs: [[0, "td_son2_hs"], [63.1, "td_son2_univ"]] },
-  { name: "三男", stages: [[1, 3, "中学", "#F3EEF7"], [3, 5, "高校", "#EEF3FA"], [5, 9, "大学", "#F4EDDC"]], cov: [5, 6.5], covAt: 77.3, amt: "約131万円", imgs: [[0, "td_son3_jhs"], [63.1, "td_son3_hs"], [67.1, "td_son3_univ"]] },
+  { name: "三男", stages: [[1, 2, "中学", "#F3EEF7"], [2, 5, "高校", "#EEF3FA"], [5, 9, "大学", "#F4EDDC"]], cov: [5, 6.5], covAt: 77.3, amt: "約131万円", imgs: [[0, "td_son3_jhs"], [60.6, "td_son3_hs"], [67.1, "td_son3_univ"]] },
 ];
 const RY = (i: number) => 520 + i * 215;
-const GRADE = ["大学1年", "高校1年", "中学2年"];
+const GRADE = ["大学1年", "高校2年", "中学3年"];
 const VL = LX, VR = 1050; // 年表の見えている範囲
 const Kids: React.FC = () => {
   const f = useCurrentFrame();
@@ -321,7 +321,7 @@ const SUBS: [number, string][] = [
   [9.1, "それが、2025年度から広がった"], [11.0, "*多子世帯の大学無償化*"], [13.3, "正式には、高等教育の修学支援新制度"], [16.2, "2024年度は、子ども3人以上で年収制限があったんだけど"], [20.7, "2025年度からは*年収に関係なく*対象に"],
   [25.0, "ただ、ここで分けて考えたいのが"], [27.5, "支援には*減免*と*給付*の2つがあること"], [31.0, "減免は、授業料と入学金が安くなる支援"], [33.9, "3人以上扶養していれば、*年収に関係なく*受けられます"], [38.6, "私立なら、授業料は年70万円、入学金は26万円まで"],
   [42.6, "2つ目の給付は、生活費としてもらえる奨学金"], [46.1, "こちらは今までどおり、!年収!で金額が決まります"],
-  [49.7, "じゃあ、実際にいくら安くなるのか"], [52.3, "2歳差の3人きょうだいで計算してみます"], [55.4, "長男が大学に入るとき、次男は高1、三男は中2"], [59.0, "3人とも扶養しているので、長男は4年間まるごと対象"], [63.1, "次男が入るときも、長男はまだ大学生なので対象"],
+  [49.7, "じゃあ、実際にいくら安くなるのか"], [52.3, "2歳差の3人きょうだいで計算してみます"], [55.4, "長男が大学に入るとき、次男は高2、三男は中3"], [59.0, "3人とも扶養しているので、長男は4年間まるごと対象"], [63.1, "次男が入るときも、長男はまだ大学生なので対象"],
   [67.1, "三男が入るとき、長男はもう!社会人1年目!"], [70.7, "それでも、判定は*1〜2年前の扶養*で見るので"], [74.1, "長男が学生だったころの3人で数えられて"], [77.3, "*三男も対象*になることがあります"],
   [79.8, "ただし、次男と三男の支援は"], [81.9, "長男が*社会人2年目の秋*までです"],
   [84.0, "私立で計算すると"], [85.4, "長男 *約306万円*"], [86.9, "次男 *約271万円*"], [88.4, "三男 *約131万円*"], [90.0, "3人で、*約700万円*です"],
@@ -355,7 +355,7 @@ export const TashiReel: React.FC = () => {
           <Talk /><Seido /><Split /><Kids />
         </div>
       </AbsoluteFill>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1296, textAlign: "center", ...B, fontSize: 20, color: SUB, opacity: tt(f) > 9 ? 1 : 0 }}>※出典：文部科学省・日本学生支援機構。成績・資産などの条件あり。金額は上限で計算した例</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1296, textAlign: "center", ...B, fontSize: 20, color: SUB, opacity: tt(f) > 5.6 ? 1 : 0 }}>{tt(f) < 9 ? "※子ども3人以上を扶養している家庭の話" : tt(f) < 25 ? "※上限まで減免（超える分・施設費などは対象外）。成績・資産・対象校などの条件あり" : "※出典：文部科学省・日本学生支援機構。成績・資産・対象校などの条件あり。金額は上限で計算した例"}</div>
       <div style={{ position: "absolute", left: 130, width: 820, top: 1340, height: 112, borderRadius: 999, background: "rgba(255,255,255,0.82)" }} />
       <Captions subs={SUBS} end={END} maxW={760} size={0.74} kcol={{ g: GRN, r: RED }} top={1352} swap />
     </AbsoluteFill>
