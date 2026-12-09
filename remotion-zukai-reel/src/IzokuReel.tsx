@@ -131,7 +131,7 @@ const Talk: React.FC = () => {
       {!head ? <div style={{ position: "absolute", left: 90, top: 340, width: 900 }}>
         <div style={{ ...K, fontSize: 48, color: INK, marginBottom: 24, ...rise(f, T("n1")) }}>関係ない人</div>
         {cards.map(([l, at], i) => t >= at ? <div key={i} style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 26, background: "#fff", border: `5px solid ${INK}`, borderRadius: 20, padding: "20px 26px", boxShadow: `5px 7px 0 ${INK}`, ...K, fontSize: 44, color: INK, whiteSpace: "nowrap", transform: `translateY(${interpolate(f - F(at), [0, 8], [-90, 0], { ...clamp, easing: OUTE })}px)`, opacity: fadeIn(f, at) }}><span style={{ display: "inline-flex", width: 60, height: 60, borderRadius: 12, border: `5px solid ${GRN}`, alignItems: "center", justifyContent: "center", color: GRN, fontSize: 46 }}>{t >= at + 0.5 ? "✓" : ""}</span>{l}</div> : null)}
-        {t >= T("n4") ? <div style={{ position: "absolute", left: 560, top: 640 }}><Person n="nb_elderly_couple" s={330} at={T("n4") + 0.3} /></div> : null}
+        {t >= T("n1") ? <div style={{ position: "absolute", left: 560, top: 640 }}><Person n="nb_elderly_couple" s={330} at={T("n1") + 0.6} /></div> : null}
         {t >= T("n4") ? <div style={{ marginTop: 34, width: 480, textAlign: "center", transform: `scale(${slam(f, T("n4") + 0.9)}) rotate(-4deg)` }}><span style={{ display: "inline-block", border: `9px solid ${GRN}`, borderRadius: 18, padding: "8px 34px", ...K, fontSize: 52, lineHeight: 1.25, color: GRN, background: "rgba(242,250,245,0.96)" }}>5年の区切りは<br />関係なし</span></div> : null}
       </div> : null}
     </div>
