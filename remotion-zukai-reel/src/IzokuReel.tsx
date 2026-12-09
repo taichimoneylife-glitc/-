@@ -204,7 +204,7 @@ const Overlay: React.FC = () => {
   return (
     <>
       {t >= 79.9 && t < 85.1 ? <div style={{ position: "absolute", left: 60, top: 1290, right: 60, textAlign: "center", ...K, fontSize: 30, color: INK, opacity: fadeIn(f, 79.9) }}>保険が切れるころ、遺族厚生年金も<span style={{ color: RED }}>5年で区切り</span></div> : null}
-      {who ? <div style={{ position: "absolute", left: 520, top: 300 }}><Img n={who} s={190} /></div> : null}
+      {who ? <div style={{ position: "absolute", left: 530, top: 262 }}><Img n={who} s={175} /></div> : null}
       {t >= 88.6 && t < 92.8 ? <div style={{ position: "absolute", left: 720, top: 330, ...K, fontSize: 34, color: RED }}>国からの保障が<br />ない期間</div> : null}
       {t >= 92.8 && t < 99.2 ? <div style={{ position: "absolute", left: 720, top: 330, ...K, fontSize: 34, color: GRN }}>働いて生活できる<br />ならOK</div> : null}
       {t >= 99.2 ? <div style={{ position: "absolute", left: 720, top: 330, ...K, fontSize: 34, color: GRN }}>収入保障保険を<br />65歳まで考える</div> : null}
