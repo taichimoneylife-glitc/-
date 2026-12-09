@@ -5,32 +5,46 @@ import { FONT } from "./components/font";
 import { B, GenSlot } from "./MileLifePlan";
 import { F, K } from "./components/zukaiKit";
 import { Captions } from "./BourakuReel";
-import { clamp, INK, RED, SUB, BND } from "./components/emphKit";
+import { SfxTrack } from "./components/sfx";
+import { Ripple, Burst as Rays } from "./components/marke";
+import { clamp, OUTE, INK, RED, SUB, BND } from "./components/emphKit";
 
 // ════════════════════════════════════════════════════════════════════
-//  多子世帯の大学無償化 — 図解の試作（声なし・秒数は台本の文字数からの見込み）
-//  台本：assets/script_tashi_daigaku.md（たいちさん確定版）／下調べ：references/facts-tashi-daigaku.md
-//  1枚の紙をカメラが横へ旅する。色：減免＝緑／給付＝青／外れる＝赤
+//  多子世帯の大学無償化 v2（作り直し・声なし試作。秒数は台本の文字数からの見込み）
+//  台本：assets/script_tashi_daigaku.md ／ 下調べ：references/facts-tashi-daigaku.md
+//  1枚の紙をカメラが横へ旅する（参考⑥）＋いつもの図解。色：減免＝緑／給付＝青／外れる＝赤
+//  見せ場：①冒頭の請求書3枚に「大損」 ②年収の鍵がこわれて広がる ③学費に「免除」のハンコ
+//         ④判定は2年前（呼び寄せカード）⑤お金が集まって約700万円
 // ════════════════════════════════════════════════════════════════════
 const tt = (f: number) => f / 30;
-const GRN = BND, BLUE = "#4A8FD6", GRAY = "#C9C2B2";
+const GRN = BND, BLUE = "#4A8FD6", GRAY = "#C9C2B2", GOLD = "#E9B949", PAPER = "#FFFDF6";
 const ease = { ...clamp, easing: Easing.inOut(Easing.cubic) };
 const Img: React.FC<{ n: string; s: number }> = ({ n, s }) => <GenSlot name={n} size={s} />;
 const pop = (f: number, at: number) => interpolate(f - F(at), [0, 3, 7], [0, 1.12, 1], clamp);
+const slam = (f: number, at: number) => interpolate(f - F(at), [0, 3, 7], [2.2, 0.9, 1], clamp);
 const fade = (f: number, at: number) => interpolate(f - F(at), [0, 6], [0, 1], clamp);
 const grow = (f: number, at: number, d = 14) => interpolate(f - F(at), [0, d], [0, 1], ease);
-const Sticky: React.FC<{ c: string; children: React.ReactNode }> = ({ c, children }) => (
-  <div style={{ position: "relative", display: "inline-block", background: "#FFE58A", padding: "12px 26px 8px", transform: "rotate(-3deg)", boxShadow: "3px 6px 12px rgba(90,70,20,0.2)", ...K, fontSize: 44, color: c, whiteSpace: "nowrap" }}>
+const rise = (f: number, at: number): React.CSSProperties => ({ opacity: fade(f, at), transform: `translateY(${interpolate(f - F(at), [0, 9], [60, 0], { ...clamp, easing: OUTE })}px)` });
+
+const Sticky: React.FC<{ c: string; children: React.ReactNode; size?: number }> = ({ c, children, size = 44 }) => (
+  <div style={{ position: "relative", display: "inline-block", background: "#FFE58A", padding: "12px 26px 8px", transform: "rotate(-3deg)", boxShadow: "3px 6px 12px rgba(90,70,20,0.2)", ...K, fontSize: size, color: c, whiteSpace: "nowrap" }}>
     <div style={{ position: "absolute", left: "50%", top: -14, width: 90, height: 28, marginLeft: -45, background: "rgba(255,255,255,0.65)", transform: "rotate(3deg)" }} />{children}
   </div>
 );
-const Card: React.FC<{ c?: string; w?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ c = INK, w, children, style }) => (
-  <div style={{ width: w, background: "#fff", border: `5px solid ${c}`, borderRadius: 24, boxShadow: `6px 8px 0 ${INK}`, padding: "16px 22px", boxSizing: "border-box", ...style }}>{children}</div>
+const Card: React.FC<{ c?: string; w?: number; h?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ c = INK, w, h, children, style }) => (
+  <div style={{ width: w, height: h, background: "#fff", border: `5px solid ${c}`, borderRadius: 24, boxShadow: `6px 8px 0 ${INK}`, padding: "16px 22px", boxSizing: "border-box", ...style }}>{children}</div>
 );
+// 人物：出ている間ずっと呼吸、喜ぶ時は跳ねる
+const Person: React.FC<{ n: string; s: number; at: number; hopAt?: number; k?: number }> = ({ n, s, at, hopAt, k = 0 }) => {
+  const f = useCurrentFrame();
+  const inP = interpolate(f - F(at), [0, 9], [0, 1], { ...clamp, easing: Easing.out(Easing.back(1.6)) });
+  const hop = hopAt !== undefined && f >= F(hopAt) ? -Math.abs(Math.sin((f - F(hopAt)) / 4)) * 22 * Math.max(0, 1 - (f - F(hopAt)) / 30) : 0;
+  return <div style={{ transform: `translateY(${(1 - inP) * 80 + hop + Math.sin(f / 10 + k) * 4}px) scale(${inP * (1 + Math.sin(f / 14 + k) * 0.012)})`, transformOrigin: "50% 100%", opacity: Math.min(1, inP * 1.5) }}><Img n={n} s={s} /></div>;
+};
 
-// 世界の座標：会話＝0／制度＝1080／減免と給付＝2160／きょうだい＝3240／注意＝4320
+// ── 世界：会話＝0／制度＝1080／減免と給付＝2160／きょうだい＝3240／注意＝4320 ──
 const XS = [0, 1080, 2160, 3240, 4320];
-const CAM: [number, number][] = [[0, 0], [8.8, 0], [9.4, 1080], [24.7, 1080], [25.3, 2160], [49.4, 2160], [50.0, 3240], [87.6, 3240], [88.2, 4320]];
+const CAM: [number, number][] = [[0, 0], [8.7, 0], [9.3, 1080], [24.6, 1080], [25.2, 2160], [49.3, 2160], [49.9, 3240], [87.5, 3240], [88.1, 4320]];
 const camX = (f: number) => {
   const t = tt(f); let i = 0; while (i < CAM.length - 1 && t > CAM[i + 1][0]) i++;
   const a = CAM[i], b = CAM[Math.min(i + 1, CAM.length - 1)];
@@ -38,156 +52,274 @@ const camX = (f: number) => {
   return a[1] + (b[1] - a[1]) * k;
 };
 
-// ── 0 冒頭（実写の上にテロップ） ──
+// ── 学費の請求書（図） ──
+const Bill: React.FC<{ who: string; amt: string; rot?: number; w?: number }> = ({ who, amt, rot = 0, w = 300 }) => (
+  <div style={{ width: w, background: PAPER, border: `4px solid ${INK}`, borderRadius: 14, boxShadow: `5px 7px 0 ${INK}`, padding: "14px 18px", boxSizing: "border-box", transform: `rotate(${rot}deg)` }}>
+    <div style={{ ...K, fontSize: 24, color: SUB }}>学費のお知らせ</div>
+    <div style={{ ...K, fontSize: 30, color: INK, marginTop: 4 }}>{who}</div>
+    <div style={{ height: 3, background: "#E3DCCB", margin: "8px 0" }} />
+    {[0, 1].map((i) => <div key={i} style={{ height: 10, width: `${80 - i * 25}%`, background: "#E8E2D2", borderRadius: 5, marginBottom: 8 }} />)}
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}><span style={{ ...B, fontSize: 20, color: SUB }}>1年目</span><span style={{ ...K, fontSize: 38, color: RED }}>{amt}</span></div>
+  </div>
+);
+
+// ── 0 冒頭（実写の上に重ねる） ──
 const Talk: React.FC = () => {
   const f = useCurrentFrame();
+  const t = tt(f);
+  const bills: [string, string, number, number][] = [["長男", "96万円", 0.5, -8], ["次男", "96万円", 0.85, 3], ["三男", "96万円", 1.2, -2]];
   return (
     <div style={{ position: "absolute", left: XS[0], top: 0, width: 1080, height: 1920 }}>
       <div style={{ position: "absolute", left: 60, top: 260, width: 960, height: 1040, borderRadius: 30, background: "repeating-linear-gradient(135deg,#E9E4D6 0 30px,#E2DCCB 30px 60px)", display: "flex", alignItems: "flex-end", justifyContent: "center", paddingBottom: 30, boxSizing: "border-box", ...B, fontSize: 30, color: SUB }}>（実写：たいちさん）</div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 330, textAlign: "center", ...K, fontSize: 92, lineHeight: 1.25, color: INK, textShadow: "0 5px 0 #fff, 5px 0 0 #fff, -5px 0 0 #fff, 0 -5px 0 #fff" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 300, textAlign: "center", ...K, fontSize: 88, lineHeight: 1.22, color: INK, textShadow: "0 5px 0 #fff, 5px 0 0 #fff, -5px 0 0 #fff, 0 -5px 0 #fff" }}>
         <div style={{ opacity: fade(f, 0.3) }}>子どもの大学費用</div>
         <div style={{ opacity: fade(f, 1.7) }}>そのまま払うと</div>
-        <div style={{ opacity: fade(f, 3.0), color: RED, transform: `scale(${interpolate(f - F(3.0), [0, 3, 7], [1.6, 0.95, 1], clamp)})` }}>大損します</div>
+        <div style={{ opacity: fade(f, 3.0), color: RED, transform: `scale(${slam(f, 3.0)})` }}>大損します</div>
       </div>
-      {tt(f) >= 5.6 ? <div style={{ position: "absolute", left: 0, right: 0, top: 760, textAlign: "center", transform: `scale(${pop(f, 5.6)})` }}><span style={{ display: "inline-block", background: RED, color: "#fff", ...K, fontSize: 52, padding: "8px 30px", borderRadius: 18 }}>数百万円 変わる可能性</span></div> : null}
+      {bills.map(([w, a, at, r], i) => t >= at ? <div key={i} style={{ position: "absolute", left: 120 + i * 270, top: 660 + interpolate(f - F(at), [0, 8], [-500, 0], { ...clamp, easing: Easing.in(Easing.quad) }) + interpolate(f - F(at) - 8, [0, 3, 6], [0, -12, 0], clamp) }}><Bill who={w} amt={a} rot={r} w={290} /></div> : null)}
+      {t >= 3.0 ? <div style={{ position: "absolute", left: 300, top: 760, transform: `scale(${slam(f, 3.0)}) rotate(-12deg)`, border: `9px solid ${RED}`, borderRadius: 20, padding: "6px 30px", ...K, fontSize: 96, color: RED, background: "rgba(255,246,242,0.9)" }}>大損</div> : null}
+      {t >= 5.6 ? <div style={{ position: "absolute", left: 0, right: 0, top: 1060, textAlign: "center", transform: `scale(${pop(f, 5.6)})` }}><span style={{ display: "inline-block", background: RED, color: "#fff", ...K, fontSize: 54, padding: "10px 34px", borderRadius: 18, boxShadow: `6px 8px 0 ${INK}` }}>数百万円 変わる可能性</span></div> : null}
     </div>
   );
 };
 
-// ── 1 制度の名前と、広がった流れ ──
+// ── 1 制度：対象が広がった（家のアイコン＋年収の鍵） ──
+const House: React.FC<{ c: string; kids: boolean; s?: number }> = ({ c, kids, s = 1 }) => (
+  <svg width={120 * s} height={110 * s} viewBox="0 0 120 110">
+    <path d="M12 52 L60 12 L108 52 V102 H12 Z" fill={c} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    <rect x={48} y={68} width={24} height={34} fill="#fff" stroke={INK} strokeWidth={4} />
+    {kids ? [30, 60, 90].map((x) => <circle key={x} cx={x} cy={40} r={7} fill="#fff" stroke={INK} strokeWidth={3} />) : null}
+  </svg>
+);
+const HOUSES = Array.from({ length: 24 }).map((_, i) => ({ kids: [1, 4, 6, 9, 11, 14, 16, 19, 22].includes(i), inc: (i * 7) % 12 }));
 const Seido: React.FC = () => {
   const f = useCurrentFrame();
   const t = tt(f);
-  const cut = t >= 20.7;
-  const k = f - F(20.7);
+  const unlock = t >= 20.7;
+  const fill = t < 16.2 ? 0 : !unlock ? 0.4 * grow(f, 16.6, 20) : 0.4 + 0.6 * grow(f, 21.0, 18);
   return (
     <div style={{ position: "absolute", left: XS[1], top: 0, width: 1080, height: 1920 }}>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 280, textAlign: "center", transform: `scale(${pop(f, 9.4)})` }}>
-        <div style={{ ...K, fontSize: 40, color: SUB }}>2025年度から広がった</div>
-        <div style={{ ...K, fontSize: 84, color: INK, marginTop: 6 }}>多子世帯の<span style={{ color: GRN }}>大学無償化</span></div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 268, textAlign: "center", transform: `scale(${pop(f, 9.4)})` }}>
+        <div style={{ ...K, fontSize: 38, color: SUB }}>2025年度から広がった</div>
+        <div style={{ ...K, fontSize: 86, color: INK, marginTop: 2 }}>多子世帯の<span style={{ color: GRN }}>大学無償化</span></div>
       </div>
-      {t >= 13.3 ? <div style={{ position: "absolute", left: 0, right: 0, top: 470, textAlign: "center", opacity: fade(f, 13.3) }}><span style={{ display: "inline-block", border: `3px solid ${SUB}`, borderRadius: 999, padding: "6px 24px", ...K, fontSize: 32, color: SUB, background: "#fff" }}>正式名：高等教育の修学支援新制度</span></div> : null}
-      {/* 年の流れ */}
-      {t >= 16.2 ? <div style={{ position: "absolute", left: 80, top: 640, width: 920 }}>
-        <div style={{ display: "flex", gap: 30 }}>
-          <Card c={GRAY} w={445} style={{ opacity: fade(f, 16.2), textAlign: "center" }}>
-            <div style={{ ...K, fontSize: 40, color: SUB }}>2024年度</div>
-            <div style={{ ...K, fontSize: 34, color: INK, marginTop: 10 }}>子ども3人以上</div>
-            <div style={{ position: "relative", marginTop: 14, display: "inline-block", ...K, fontSize: 32, color: RED, border: `4px solid ${RED}`, borderRadius: 14, padding: "4px 14px", whiteSpace: "nowrap" }}>年収 約600万円まで
-              {cut ? <div style={{ position: "absolute", left: -10, right: -10, top: "50%", height: 8, background: INK, borderRadius: 4, transform: `scaleX(${grow(f, 20.7, 8)})`, transformOrigin: "0 50%" }} /> : null}
-            </div>
-          </Card>
-          {cut ? <Card c={GRN} w={445} style={{ textAlign: "center", transform: `scale(${pop(f, 21.4)})` }}>
-            <div style={{ ...K, fontSize: 40, color: GRN }}>2025年度から</div>
-            <div style={{ ...K, fontSize: 34, color: INK, marginTop: 10 }}>子ども3人以上</div>
-            <div style={{ marginTop: 14, display: "inline-block", ...K, fontSize: 40, color: "#fff", background: GRN, borderRadius: 14, padding: "8px 18px" }}>年収に関係なく</div>
-          </Card> : null}
+      {t >= 13.3 ? <div style={{ position: "absolute", left: 0, right: 0, top: 462, textAlign: "center", ...rise(f, 13.3) }}><span style={{ display: "inline-block", border: `3px solid ${SUB}`, borderRadius: 999, padding: "6px 26px", ...K, fontSize: 32, color: SUB, background: "#fff" }}>正式名：高等教育の修学支援新制度</span></div> : null}
+      <div style={{ position: "absolute", left: 90, top: 548, width: 900, display: "flex", flexWrap: "wrap", gap: "16px 36px" }}>
+        {HOUSES.map((h, i) => {
+          const on = h.kids && (unlock ? t >= 21.0 + (h.inc / 12) * 0.6 : t >= 16.6 && h.inc < 5);
+          const k = on ? interpolate(f - F(unlock && h.inc >= 5 ? 21.0 + (h.inc / 12) * 0.6 : 16.6), [0, 3, 7], [1.25, 0.95, 1], clamp) : 1;
+          return <div key={i} style={{ transform: `scale(${(t >= 9.6 + i * 0.03 ? 1 : 0) * k})`, opacity: h.kids || t < 16.2 ? 1 : 0.45 }}><House c={on ? GRN : h.kids ? "#F3EEDF" : "#ECE7DA"} kids={h.kids} s={0.98} /></div>;
+        })}
+      </div>
+      {t >= 16.2 ? <div style={{ position: "absolute", left: 90, top: 1036, ...K, fontSize: 30, color: SUB, opacity: fade(f, 16.2) }}><span style={{ display: "inline-block", width: 18, height: 18, borderRadius: 4, background: GRN, marginRight: 8 }} />子ども3人以上の家庭のうち、対象</div> : null}
+      {t >= 11.6 ? <div style={{ position: "absolute", left: 90, top: 1136, width: 900, ...rise(f, 11.6) }}>
+        <div style={{ position: "relative", height: 74, background: "#fff", border: `5px solid ${INK}`, borderRadius: 999 }}>
+          <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${fill * 100}%`, background: GRN, borderRadius: 999 }} />
+          {!unlock && t >= 16.6 ? <div style={{ position: "absolute", left: "40%", top: -16, bottom: -16, width: 6, marginLeft: -3, background: RED, borderRadius: 3 }} /> : null}
+          {!unlock && t >= 16.6 ? <div style={{ position: "absolute", left: "40%", top: -54, marginLeft: -180, width: 360, textAlign: "center", ...K, fontSize: 32, color: RED }}>2024年度：約600万円まで</div> : null}
+          <div style={{ position: "absolute", left: 0, top: 84, ...K, fontSize: 26, color: SUB }}>年収 低い</div><div style={{ position: "absolute", right: 0, top: 84, ...K, fontSize: 26, color: SUB }}>高い</div>
+          {unlock ? <div style={{ position: "absolute", left: 0, right: 0, top: 6, textAlign: "center", ...K, fontSize: 40, color: "#fff", opacity: fade(f, 21.6) }}>2025年度から 年収に関係なく</div> : null}
         </div>
-        {cut ? <svg width={80} height={60} style={{ position: "absolute", left: 445, top: 140, opacity: interpolate(k, [0, 8], [0, 1], clamp) }}><path d="M5 30 H60 M45 12 L65 30 L45 48" fill="none" stroke={GRN} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" /></svg> : null}
       </div> : null}
-      {t >= 16.2 ? <div style={{ position: "absolute", left: 340, top: 1000, opacity: fade(f, 16.2) }}><Img n="td_family_3kids" s={400} /></div> : null}
+      {t >= 16.6 && t < 22.0 ? <div style={{ position: "absolute", left: 90 + 360 - 34, top: 1136 - 2 + (unlock ? interpolate(f - F(20.7), [0, 14], [0, 300], { ...clamp, easing: Easing.in(Easing.quad) }) : 0), transform: `rotate(${unlock ? (f - F(20.7)) * 6 : 0}deg) scale(${pop(f, 16.6)})`, opacity: unlock ? interpolate(f - F(20.7), [8, 14], [1, 0], clamp) : 1 }}>
+        <svg width={68} height={78} viewBox="0 0 40 46"><path d={unlock ? "M10 20 V13 a10 10 0 0 1 20 0 V6" : "M10 20 V13 a10 10 0 0 1 20 0 V20"} fill="none" stroke={RED} strokeWidth={5} /><rect x={4} y={19} width={32} height={25} rx={5} fill={RED} /></svg>
+      </div> : null}
     </div>
   );
 };
 
-// ── 2 減免と給付 ──
-const TIERS: [string, number, string][] = [["第1区分", 1, "満額"], ["第2区分", 2 / 3, "2/3"], ["第3区分", 1 / 3, "1/3"], ["第4区分", 1 / 4, "1/4"], ["それ以上", 0, "0円"]];
+// ── 2 減免と給付：学費の内訳に、免除のハンコ ──
+const TIER: [string, number][] = [["満額", 1], ["2/3", 2 / 3], ["1/3", 1 / 3], ["1/4", 1 / 4], ["0円", 0]];
 const Split: React.FC = () => {
   const f = useCurrentFrame();
   const t = tt(f);
+  const stamp = t >= 33.9;
+  const tierOf = (g: number) => Math.min(4, Math.floor(interpolate(g, [F(46.4), F(49.0)], [0, 1], ease) * 4.999));
+  const knob = interpolate(f, [F(46.4), F(49.0)], [0, 1], ease);
+  const tierI = tierOf(f);
+  let tierF = f; while (tierF > F(46.4) && tierOf(tierF - 1) === tierI) tierF--;
+  const RH = 116;
+  const row = (label: string, sub: string, amt: string, struck: boolean, at: number, last = false) => (
+    <div style={{ position: "relative", height: RH, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 6px", borderBottom: last ? "none" : "3px dashed #E3DCCB", opacity: fade(f, at), transform: `translateX(${interpolate(f - F(at), [0, 8], [40, 0], { ...clamp, easing: OUTE })}px)` }}>
+      <div><div style={{ ...K, fontSize: 46, color: INK }}>{label}</div><div style={{ ...B, fontSize: 24, color: SUB }}>{sub}</div></div>
+      <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+        <div style={{ position: "relative", ...K, fontSize: 54, color: struck ? SUB : INK }}>{amt}
+          {struck ? <div style={{ position: "absolute", left: -8, right: -8, top: "52%", height: 7, background: RED, transform: `scaleX(${grow(f, 34.2, 8)})`, transformOrigin: "0 50%" }} /> : null}
+        </div>
+        {struck ? <div style={{ ...K, fontSize: 54, color: GRN, opacity: fade(f, 34.6), transform: `scale(${pop(f, 34.6)})` }}>0円</div> : null}
+      </div>
+    </div>
+  );
+  const CT = 376, R0 = CT + 15; // カード上端／1行目の上端
+  const out = interpolate(f, [F(42.2), F(42.6)], [1, 0], clamp); // 給付に切り替わるとき、減免の補足は下がる
+  const chip = (c: string, head: string, body: string, at: number, x: number) => t >= at ? (
+    <div style={{ position: "absolute", left: x, top: 800, width: 465, ...rise(f, at) }}>
+      <div style={{ background: c, color: "#fff", ...K, fontSize: 40, padding: "8px 0", textAlign: "center", borderRadius: "18px 18px 0 0", border: `5px solid ${INK}`, borderBottom: "none" }}>{head}</div>
+      <div style={{ background: "#fff", ...K, fontSize: 32, color: INK, padding: "14px 0", textAlign: "center", borderRadius: "0 0 18px 18px", border: `5px solid ${INK}`, boxShadow: `5px 7px 0 ${INK}` }}>{body}</div>
+    </div>) : null;
   return (
     <div style={{ position: "absolute", left: XS[2], top: 0, width: 1080, height: 1920 }}>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 270, textAlign: "center", ...K, fontSize: 48, color: INK, opacity: fade(f, 25.3) }}>支援は<span style={{ color: GRN }}>2つ</span>に分けて考える</div>
-      {/* 減免 */}
-      {t >= 27.5 ? <Card c={GRN} w={470} style={{ position: "absolute", left: 50, top: 380, height: 860, transform: `scale(${pop(f, 27.5)})`, textAlign: "center" }}>
-        <div style={{ ...K, fontSize: 60, color: GRN }}>減免</div>
-        <div style={{ ...K, fontSize: 30, color: SUB }}>学費が安くなる</div>
-        <div style={{ marginTop: 10 }}><Img n="td_tuition" s={200} /></div>
-        {t >= 31.0 ? <div style={{ ...K, fontSize: 34, color: INK, opacity: fade(f, 31.0) }}>授業料・入学金</div> : null}
-        {t >= 33.9 ? <div style={{ marginTop: 14, display: "inline-block", background: GRN, color: "#fff", ...K, fontSize: 32, borderRadius: 14, padding: "8px 16px", transform: `scale(${pop(f, 33.9)})` }}>3人以上なら<br />年収に関係なし</div> : null}
-        {t >= 38.6 ? <div style={{ marginTop: 20, opacity: fade(f, 38.6) }}>
-          <div style={{ ...K, fontSize: 26, color: SUB }}>上限（私立大学）</div>
-          <div style={{ ...K, fontSize: 40, color: INK }}>授業料 <span style={{ color: GRN, fontSize: 52 }}>年70万</span></div>
-          <div style={{ ...K, fontSize: 40, color: INK }}>入学金 <span style={{ color: GRN, fontSize: 52 }}>26万</span></div>
-          <div style={{ ...B, fontSize: 22, color: SUB, marginTop: 4 }}>国公立：授業料 年54万・入学金 28万</div>
-        </div> : null}
+      <div style={{ position: "absolute", left: 60, top: 262 }}><Sticky c={INK}>支援は<span style={{ color: GRN }}>2つ</span></Sticky></div>
+      <div style={{ position: "absolute", left: 400, top: 290, ...K, fontSize: 30, color: SUB, opacity: fade(f, 25.3) }}>大学1年目にかかるお金（私立・例）</div>
+      <Card c={INK} w={790} style={{ position: "absolute", left: 50, top: CT, padding: "10px 28px", ...rise(f, 25.4) }}>
+        {row("入学金", "入学するとき", "26万円", stamp, 25.6)}
+        {row("授業料", "1年分", "70万円", stamp, 25.9)}
+        <div style={{ height: RH, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 6px", opacity: fade(f, 26.2), transform: `translateX(${interpolate(f - F(26.2), [0, 8], [40, 0], { ...clamp, easing: OUTE })}px)` }}>
+          <div><div style={{ ...K, fontSize: 46, color: INK }}>生活費</div><div style={{ ...B, fontSize: 24, color: SUB }}>家賃・食費など</div></div>
+          <div style={{ ...K, fontSize: 46, color: INK }}>毎月</div>
+        </div>
+      </Card>
+      {t >= 27.5 ? <div style={{ position: "absolute", left: 858, top: R0, width: 40, height: RH * 2 - 6, boxSizing: "border-box", borderRight: `8px solid ${GRN}`, borderTop: `8px solid ${GRN}`, borderBottom: `8px solid ${GRN}`, borderRadius: "0 24px 24px 0", transform: `scaleY(${grow(f, 27.5, 10)})`, transformOrigin: "50% 0" }} /> : null}
+      {t >= 27.5 ? <div style={{ position: "absolute", left: 918, top: R0 + RH - 66, ...K, fontSize: 64, color: GRN, writingMode: "vertical-rl", transform: `scale(${pop(f, 27.8)})` }}>減免</div> : null}
+      {t >= 28.4 ? <div style={{ position: "absolute", left: 858, top: R0 + RH * 2 + 6, width: 40, height: RH - 12, boxSizing: "border-box", borderRight: `8px solid ${BLUE}`, borderTop: `8px solid ${BLUE}`, borderBottom: `8px solid ${BLUE}`, borderRadius: "0 24px 24px 0", transform: `scaleY(${grow(f, 28.4, 10)})`, transformOrigin: "50% 0" }} /> : null}
+      {t >= 28.4 ? <div style={{ position: "absolute", left: 918, top: R0 + RH * 2 - 8, ...K, fontSize: 64, color: BLUE, writingMode: "vertical-rl", transform: `scale(${pop(f, 28.7)})` }}>給付</div> : null}
+      {chip(GRN, "減免", "学校に払うお金が安くなる", 27.8, 50)}
+      {chip(BLUE, "給付", "生活費がもらえる", 28.7, 565)}
+      {stamp ? <div style={{ position: "absolute", left: 300, top: R0 + RH - 70, transform: `scale(${slam(f, 33.9)}) rotate(-10deg)`, border: `10px solid ${GRN}`, borderRadius: 20, padding: "4px 28px", ...K, fontSize: 88, color: GRN, background: "rgba(242,250,245,0.92)" }}>免除</div> : null}
+      <Ripple at={33.9} x={440} y={R0 + RH} c={GRN} />
+      {t >= 33.9 && out > 0 ? <div style={{ position: "absolute", left: 50, top: 1040, opacity: out, ...rise(f, 34.4) }}><span style={{ display: "inline-block", background: GRN, color: "#fff", ...K, fontSize: 40, padding: "12px 24px", borderRadius: 16, boxShadow: `5px 7px 0 ${INK}` }}>子ども3人以上なら 年収に関係なし</span></div> : null}
+      {t >= 38.6 && out > 0 ? <div style={{ position: "absolute", left: 50, top: 1140, width: 700, opacity: out * fade(f, 38.6), background: "#fff", border: `4px solid ${GRN}`, borderRadius: 16, padding: "10px 18px", ...K, fontSize: 28, color: INK, lineHeight: 1.45 }}>上限　私立：授業料 年70万・入学金 26万<br />　　　国公立：授業料 年54万・入学金 28万</div> : null}
+      {t >= 42.6 ? <Card c={BLUE} w={700} style={{ position: "absolute", left: 50, top: 1030, padding: "16px 26px", ...rise(f, 42.6) }}>
+        <div style={{ ...K, fontSize: 38, color: BLUE }}>給付は年収で決まる</div>
+        <div style={{ position: "relative", height: 18, background: "#E3ECF7", borderRadius: 9, marginTop: 26 }}>
+          <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${knob * 100}%`, background: "#BCD4EF", borderRadius: 9 }} />
+          <div style={{ position: "absolute", left: `${knob * 100}%`, top: -15, width: 48, height: 48, marginLeft: -24, borderRadius: 999, background: "#fff", border: `7px solid ${BLUE}`, boxSizing: "border-box" }} />
+          <div style={{ position: "absolute", left: 0, top: 30, ...K, fontSize: 24, color: SUB }}>年収 低</div><div style={{ position: "absolute", right: 0, top: 30, ...K, fontSize: 24, color: SUB }}>高</div>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 50 }}>
+          <div style={{ ...K, fontSize: 30, color: INK, whiteSpace: "nowrap" }}>生活費の給付</div>
+          <div style={{ flex: 1, height: 46, background: "#F3F6FB", border: `3px solid #D5E2F2`, borderRadius: 10, overflow: "hidden" }}><div style={{ height: "100%", width: `${TIER[tierI][1] * 100}%`, background: BLUE, transition: "none" }} /></div>
+          <div style={{ width: 100, ...K, fontSize: 44, color: tierI === 4 ? RED : BLUE, textAlign: "right", transform: `scale(${tierI === 0 ? 1 : interpolate(f - tierF, [0, 3, 7], [1.25, 0.95, 1], clamp)})` }}>{TIER[tierI][0]}</div>
+        </div>
       </Card> : null}
-      {/* 給付 */}
-      {t >= 42.6 ? <Card c={BLUE} w={470} style={{ position: "absolute", left: 560, top: 380, height: 860, transform: `scale(${pop(f, 42.6)})`, textAlign: "center" }}>
-        <div style={{ ...K, fontSize: 60, color: BLUE }}>給付</div>
-        <div style={{ ...K, fontSize: 30, color: SUB }}>生活費の奨学金</div>
-        <div style={{ marginTop: 10 }}><Img n="td_living" s={200} /></div>
-        {t >= 46.1 ? <div style={{ marginTop: 6, display: "inline-block", background: BLUE, color: "#fff", ...K, fontSize: 32, borderRadius: 14, padding: "8px 16px", transform: `scale(${pop(f, 46.1)})` }}>年収で決まる</div> : null}
-        {t >= 46.6 ? <div style={{ marginTop: 18, textAlign: "left" }}>
-          {TIERS.map(([l, v, s], i) => <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10, opacity: fade(f, 46.6 + i * 0.15) }}>
-            <div style={{ width: 120, ...K, fontSize: 24, color: SUB, whiteSpace: "nowrap" }}>{l}</div>
-            <div style={{ height: 30, width: 200 * v * grow(f, 46.6 + i * 0.15), background: BLUE, borderRadius: 6 }} />
-            <div style={{ ...K, fontSize: 26, color: v ? BLUE : SUB }}>{s}</div>
-          </div>)}
-          <div style={{ ...B, fontSize: 20, color: SUB }}>※年収が上がるほど少なくなる</div>
-        </div> : null}
-      </Card> : null}
+      {t >= 28.0 ? <div style={{ position: "absolute", left: 770, top: 990 }}><Person n="td_son1_happy" s={270} at={28.0} hopAt={33.9} /></div> : null}
     </div>
   );
 };
 
-// ── 3 2歳差の3人きょうだい（横軸＝年） ──
-const Y0 = 3240 + 190, YW = 105; // 1年目〜8年目
-const yx = (y: number) => Y0 + (y - 1) * YW; // y年目の4月の位置
-type St = [number, number, string, string]; // 開始年, 終了年, ラベル, 色
-const ROWS: { name: string; img: string; stages: St[]; cov: [number, number]; amt: string; at: number; covAt: number }[] = [
-  { name: "長男", img: "td_son1", stages: [[1, 5, "大学", "#F4EDDC"], [5, 9, "社会人", "#E6E1D6"]], cov: [1, 5], amt: "約306万円", at: 55.4, covAt: 59.0 },
-  { name: "次男", img: "td_son2", stages: [[1, 3, "高校", "#EEF3FA"], [3, 7, "大学", "#F4EDDC"], [7, 9, "社会人", "#E6E1D6"]], cov: [3, 6.5], amt: "約271万円", at: 55.4, covAt: 63.1 },
-  { name: "三男", img: "td_son3", stages: [[1, 3, "中学", "#F3EEF7"], [3, 5, "高校", "#EEF3FA"], [5, 9, "大学", "#F4EDDC"]], cov: [5, 6.5], amt: "約131万円", at: 55.4, covAt: 77.3 },
+// ── 3 2歳差の3人きょうだい（カメラが年を旅する） ──
+const LX = 200;
+const TK: [number, number, number][] = [[49.9, 1, 290], [58.9, 1, 290], [62.4, 2.55, 290], [66.6, 4.15, 290], [79.6, 4.15, 290], [81.0, 1, 94]];
+const tlView = (f: number) => {
+  const t = tt(f); let i = 0; while (i < TK.length - 1 && t > TK[i + 1][0]) i++;
+  const a = TK[i], b = TK[Math.min(i + 1, TK.length - 1)];
+  const k = b[0] === a[0] ? 1 : Easing.inOut(Easing.cubic)(Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))));
+  return { v: a[1] + (b[1] - a[1]) * k, yw: a[2] + (b[2] - a[2]) * k };
+};
+type St = [number, number, string, string];
+const KIDS: { name: string; stages: St[]; cov: [number, number]; covAt: number; amt: string; imgs: [number, string][] }[] = [
+  { name: "長男", stages: [[1, 5, "大学", "#F4EDDC"], [5, 10, "社会人", "#E6E1D6"]], cov: [1, 6.5], covAt: 59.0, amt: "約306万円", imgs: [[0, "td_son1_univ"], [67.1, "td_son1_suit"]] },
+  { name: "次男", stages: [[1, 3, "高校", "#EEF3FA"], [3, 7, "大学", "#F4EDDC"], [7, 10, "社会人", "#E6E1D6"]], cov: [3, 6.5], covAt: 63.1, amt: "約271万円", imgs: [[0, "td_son2_hs"], [63.1, "td_son2_univ"]] },
+  { name: "三男", stages: [[1, 3, "中学", "#F3EEF7"], [3, 5, "高校", "#EEF3FA"], [5, 9, "大学", "#F4EDDC"]], cov: [5, 6.5], covAt: 77.3, amt: "約131万円", imgs: [[0, "td_son3_jhs"], [63.1, "td_son3_hs"], [67.1, "td_son3_univ"]] },
 ];
+const RY = (i: number) => 520 + i * 215;
+const GRADE = ["大学1年", "高校1年", "中学2年"];
+const VL = LX, VR = 1050; // 年表の見えている範囲
 const Kids: React.FC = () => {
   const f = useCurrentFrame();
   const t = tt(f);
-  const RY = (i: number) => 520 + i * 230;
+  if (t < 49.5 || t > 88.5) return null;
+  const { v, yw } = tlView(f);
+  const X = (y: number) => LX + (y - v) * yw;
+  const narrow = yw < 150;
+  const xNow = X(5);
+  const tl = fade(f, 55.4);
+  const mv = interpolate(f, [F(55.0), F(55.9)], [0, 1], ease); // 紹介 → 年表の左へ
+  // 見えている所のまん中に文字を置く
+  const lab = (x0: number, x1: number, top: number, h: number, txt: string, size: number, col: string, key: string) => {
+    const a0 = Math.max(x0, VL + 4), a1 = Math.min(x1, VR - 4);
+    return a1 - a0 > size * txt.length * 0.9 ? <div key={key} style={{ position: "absolute", left: a0, width: a1 - a0, top, height: h, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: size, color: col, whiteSpace: "nowrap" }}>{txt}</div> : null;
+  };
   return (
-    <div style={{ position: "absolute", left: 0, top: 0, width: 6000, height: 1920 }}>
-      <div style={{ position: "absolute", left: XS[3] + 60, top: 262 }}><Sticky c={INK}>2歳差の3人きょうだい</Sticky></div>
-      <div style={{ position: "absolute", left: XS[3] + 70, top: 365, ...B, fontSize: 24, color: SUB, opacity: fade(f, 52.3) }}>浪人なし・卒業してすぐ就職・私立大学（上限）で計算</div>
-      {/* 年の目盛り */}
-      {[1, 2, 3, 4, 5, 6, 7, 8].map((y) => <div key={y} style={{ position: "absolute", left: yx(y), width: YW, top: 450, textAlign: "center", ...K, fontSize: 24, color: SUB, opacity: fade(f, 52.3) }}>{y}年目</div>)}
-      {ROWS.map((r, i) => {
-        if (t < r.at) return null;
-        const covW = (r.cov[1] - r.cov[0]) * YW * grow(f, r.covAt, 18);
-        return (
-          <div key={i} style={{ opacity: fade(f, r.at) }}>
-            <div style={{ position: "absolute", left: XS[3] + 30, top: RY(i) - 10 }}><Img n={r.img} s={120} /></div>
-            <div style={{ position: "absolute", left: XS[3] + 40, top: RY(i) + 112, width: 120, textAlign: "center", ...K, fontSize: 28, color: INK }}>{r.name}</div>
-            {r.stages.map(([a, b, l, c], j) => <div key={j} style={{ position: "absolute", left: yx(a), top: RY(i) + 10, width: (Math.min(b, 9) - a) * YW - 4, height: 70, background: c, border: `3px solid ${GRAY}`, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 28, color: SUB }}>{l}</div>)}
-            {t >= r.covAt ? <div style={{ position: "absolute", left: yx(r.cov[0]), top: RY(i) + 90, width: covW, height: 50, background: GRN, borderRadius: 10, border: `3px solid ${INK}`, ...K, fontSize: 22, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", whiteSpace: "nowrap", overflow: "hidden" }}>対象</div> : null}
-            {t >= 81.2 + i * 0.5 ? <div style={{ position: "absolute", left: Math.min(yx(r.cov[1]) + 10, XS[3] + 860), top: RY(i) + 145, transform: `scale(${pop(f, 81.2 + i * 0.5)})`, transformOrigin: "0 50%" }}><span style={{ background: "#fff", border: `4px solid ${GRN}`, borderRadius: 12, padding: "2px 12px", ...K, fontSize: 30, color: GRN, whiteSpace: "nowrap" }}>{r.amt}</span></div> : null}
-          </div>
-        );
+    <div style={{ position: "absolute", left: XS[3], top: 0, width: 1080, height: 1920, overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: 60, top: 262 }}><Sticky c={INK}>2歳差の3人きょうだい</Sticky></div>
+      <div style={{ position: "absolute", left: 60, top: 362, ...K, fontSize: 28, color: SUB, opacity: fade(f, 52.3) }}>浪人なし・卒業してすぐ就職・私立大学（上限）で計算</div>
+      {/* 紹介：3人を大きく並べる */}
+      {t < 55.9 ? [0, 1].map((i) => <div key={i} style={{ position: "absolute", left: 290 + i * 345, top: 760, width: 100, textAlign: "center", ...K, fontSize: 28, color: RED, opacity: fade(f, 52.6 + i * 0.3) * (1 - mv), transform: `scale(${pop(f, 52.6 + i * 0.3)})` }}>2歳差<div style={{ fontSize: 40, marginTop: -8 }}>⇄</div></div>) : null}
+      {Array.from({ length: 9 }).map((_, j) => { const y = j + 1; const x = X(y); if (x < LX - 10 || x > 1050) return null; return <div key={y} style={{ position: "absolute", left: x, width: yw, top: 414, textAlign: "center", ...K, fontSize: narrow ? 26 : 30, color: SUB, opacity: tl }}>{narrow ? `${y}` : `${y}年目`}</div>; })}
+      <div style={{ position: "absolute", left: LX, right: 30, top: 460, height: 4, background: INK, opacity: tl }} />
+      <div style={{ position: "absolute", left: LX, right: 30, top: 470, height: 760, overflow: "hidden" }}>
+        <div style={{ position: "absolute", left: -LX, top: -470, width: 1080, height: 1920 }}>
+          {KIDS.map((k, i) => t >= 55.4 ? (
+            <div key={i} style={{ opacity: fade(f, 55.4 + i * 0.25) }}>
+              {k.stages.map(([a, b, l, c], j) => <div key={j} style={{ position: "absolute", left: X(a) + 2, top: RY(i), width: (b - a) * yw - 4, height: 80, background: c, border: `3px solid ${GRAY}`, borderRadius: 12 }} />)}
+              {k.stages.map(([a, b, l], j) => lab(X(a), X(b), RY(i), 80, l, narrow ? 24 : 36, SUB, `l${j}`))}
+              {t >= k.covAt ? <div style={{ position: "absolute", left: X(k.cov[0]) + 2, top: RY(i) + 92, width: Math.max(0, (k.cov[1] - k.cov[0]) * yw * grow(f, k.covAt, 26) - 4), height: 60, background: GRN, border: `4px solid ${INK}`, borderRadius: 12, boxSizing: "border-box" }} /> : null}
+              {t >= k.covAt && !narrow ? lab(X(k.cov[0]), X(k.cov[0]) + (k.cov[1] - k.cov[0]) * yw * grow(f, k.covAt, 26), RY(i) + 92, 60, "対象", 32, "#fff", "c") : null}
+            </div>) : null)}
+          {t >= 67.1 ? <div style={{ position: "absolute", left: xNow - 3, top: 480, width: 6, height: 700, background: `repeating-linear-gradient(${RED} 0 14px, transparent 14px 24px)`, opacity: fade(f, 67.1) }} /> : null}
+          {t >= 79.0 ? <div style={{ position: "absolute", left: X(6.5) - 2, top: 480, width: 4, height: 700, background: `repeating-linear-gradient(${SUB} 0 10px, transparent 10px 18px)`, opacity: fade(f, 79.0) }} /> : null}
+        </div>
+      </div>
+      {t >= 67.1 && t < 81 ? <div style={{ position: "absolute", left: xNow - 120, top: 470, width: 240, textAlign: "center", transform: `scale(${pop(f, 67.1)})` }}><span style={{ background: RED, color: "#fff", ...K, fontSize: 30, padding: "4px 16px", borderRadius: 10 }}>長男が就職</span></div> : null}
+      {KIDS.map((k, i) => {
+        if (t < 50.2) return null;
+        let cur = k.imgs[0][1]; let last = k.imgs[0][0];
+        k.imgs.forEach(([a, n]) => { if (t >= a) { cur = n; last = a; } });
+        const sw = last > 0 ? interpolate(f - F(last), [0, 3, 7], [1.15, 0.95, 1], clamp) : 1;
+        const x = interpolate(mv, [0, 1], [40 + i * 345, 20]), y = interpolate(mv, [0, 1], [640, RY(i) - 30]), sc = interpolate(mv, [0, 1], [1.5, 1]);
+        return <div key={i} style={{ position: "absolute", left: x, top: y, width: 170, textAlign: "center", transform: `scale(${sc * sw})`, transformOrigin: "0 0" }}>
+          <Person n={cur} s={150} at={50.2 + i * 0.3} hopAt={t >= k.covAt ? k.covAt : undefined} k={i} />
+          <div style={{ ...K, fontSize: 30, color: INK, marginTop: -6 }}>{k.name}</div>
+          {mv < 1 ? <div style={{ ...K, fontSize: 21, color: SUB, opacity: (1 - mv) * fade(f, 55.4 - 2.9 + i * 0.25) }}>{GRADE[i]}</div> : null}
+        </div>;
       })}
-      {/* 長男が社会人になる線と、判定の矢印 */}
-      {t >= 67.1 ? <div style={{ position: "absolute", left: yx(5) - 2, top: 490, width: 4, height: 700, background: `repeating-linear-gradient(${RED} 0 12px, transparent 12px 22px)`, opacity: fade(f, 67.1) }}><div style={{ position: "absolute", left: -110, top: -36, width: 224, textAlign: "center", ...K, fontSize: 22, color: RED, background: "#fff", borderRadius: 8 }}>長男が就職</div></div> : null}
-      {t >= 70.7 ? <div style={{ position: "absolute", left: yx(3.6), top: RY(0) - 6, width: YW * 1.6, height: 104, border: `6px solid ${RED}`, borderRadius: 999, transform: `scale(${pop(f, 70.7)})` }} /> : null}
-      {t >= 70.7 && t < 85.9 ? <div style={{ position: "absolute", left: XS[3] + 60, top: 1200, opacity: fade(f, 70.7) }}><Card c={RED} style={{ padding: "8px 18px" }}><span style={{ ...K, fontSize: 34, color: INK }}>判定は<span style={{ color: RED }}>1〜2年前</span>の扶養 → 長男はまだ学生</span></Card></div> : null}
-      {t >= 85.9 ? <div style={{ position: "absolute", left: XS[3], width: 1080, top: 1180, zIndex: 3, textAlign: "center", transform: `scale(${interpolate(f - F(85.9), [0, 3, 7], [2, 0.9, 1], clamp)})` }}><span style={{ display: "inline-block", background: GRN, color: "#fff", ...K, fontSize: 60, padding: "6px 36px", borderRadius: 20, boxShadow: `6px 8px 0 ${INK}` }}>3人で 約700万円</span></div> : null}
+      {t >= 70.7 && t < 79.6 ? <div style={{ position: "absolute", left: 210, top: 1150, opacity: interpolate(f, [F(79.2), F(79.6)], [1, 0], clamp), transform: `translateX(${interpolate(f - F(70.7), [0, 10], [-700, 0], { ...clamp, easing: OUTE })}px)` }}>
+        <Card c={RED} w={830} style={{ display: "flex", alignItems: "center", gap: 18, padding: "10px 22px" }}>
+          <div style={{ ...K, fontSize: 34, color: RED, whiteSpace: "nowrap", lineHeight: 1.25 }}>判定は<br />1〜2年前</div>
+          <div style={{ width: 4, height: 96, background: "#EEE" }} />
+          <Img n="td_son1_univ" s={104} />
+          <div style={{ ...K, fontSize: 32, color: INK, lineHeight: 1.35 }}>このころの長男は<br /><span style={{ color: GRN }}>まだ学生（扶養）</span>＝3人</div>
+        </Card>
+      </div> : null}
+      <Ripple at={77.3} x={X(5.6)} y={RY(2) + 122} c={GRN} />
+      {KIDS.map((k, i) => t >= 81.2 + i * 0.45 && t < 85.9 ? <div key={i} style={{ position: "absolute", left: Math.min(X(k.cov[1]) + 16, 800), top: RY(i) + 90, transform: `scale(${pop(f, 81.2 + i * 0.45)})`, transformOrigin: "0 50%" }}><span style={{ background: "#fff", border: `5px solid ${GRN}`, borderRadius: 14, padding: "4px 14px", ...K, fontSize: 38, color: GRN, whiteSpace: "nowrap" }}>{k.amt}</span></div> : null)}
+      {t >= 85.9 ? KIDS.map((k, i) => { const p = interpolate(f - F(85.9) - i * 2, [0, 12], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) }); const sx = Math.min(X(k.cov[1]) + 90, 880), sy = RY(i) + 110; return p < 1 ? <div key={i} style={{ position: "absolute", left: sx + (540 - sx) * p - 40, top: sy + (1190 - sy) * p - 30, width: 80, height: 60, borderRadius: 12, background: GOLD, border: `4px solid ${INK}` }} /> : null; }) : null}
+      {t >= 86.4 ? <Rays at={86.4} cx={540} cy={1190} until={88.2} /> : null}
+      {t >= 86.4 ? <div style={{ position: "absolute", left: 0, right: 0, top: 1140, textAlign: "center", zIndex: 3, transform: `scale(${slam(f, 86.4)})` }}><span style={{ display: "inline-block", background: GRN, color: "#fff", ...K, fontSize: 72, padding: "8px 44px", borderRadius: 22, boxShadow: `6px 8px 0 ${INK}` }}>3人で 約700万円</span></div> : null}
     </div>
   );
 };
 
 // ── 4 注意：年の差が大きいと ──
+const Mini: React.FC<{ y: number; label: string; gap: number; at: number; bad?: boolean }> = ({ y, label, gap, at, bad }) => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  const W = 86, L0 = 120, RH = 74;
+  const X = (yy: number) => L0 + (yy - 1) * W;
+  const end = 6.5;
+  const rows: [string, number][] = [["長男", 1], ["次男", 1 + gap], ["三男", 1 + gap * 2]];
+  return (
+    <div style={{ position: "absolute", left: 40, top: y, width: 1000, opacity: fade(f, at), transform: `translateY(${interpolate(f - F(at), [0, 9], [50, 0], { ...clamp, easing: OUTE })}px)` }}>
+      <div style={{ ...K, fontSize: 44, color: bad ? RED : GRN, marginBottom: 10, marginLeft: 20 }}>{label}</div>
+      {rows.map(([n, s], i) => {
+        const cs = s, ce = Math.min(s + 4, end);
+        return (
+          <div key={i} style={{ position: "relative", height: RH }}>
+            <div style={{ position: "absolute", left: 20, top: 10, width: 100, ...K, fontSize: 32, color: INK }}>{n}</div>
+            <div style={{ position: "absolute", left: X(s), width: 4 * W - 4, top: 4, height: 56, background: "#F4EDDC", border: `3px solid ${GRAY}`, borderRadius: 10 }} />
+            {(s + 4 - Math.max(ce, cs)) * W >= 80 && !(bad && i === 2) ? <div style={{ position: "absolute", left: X(Math.max(ce, cs)), width: (s + 4 - Math.max(ce, cs)) * W - 4, top: 4, height: 56, ...K, fontSize: 26, color: SUB, display: "flex", alignItems: "center", justifyContent: "center" }}>大学</div> : null}
+            {ce > cs ? <div style={{ position: "absolute", left: X(cs), width: (ce - cs) * W * grow(f, at + 0.4 + i * 0.2, 16), top: 4, height: 56, background: GRN, border: `4px solid ${INK}`, borderRadius: 10, boxSizing: "border-box" }} /> : null}
+            {bad && i === 2 && t >= at + 1.6 ? <div style={{ position: "absolute", left: X(s), width: 4 * W - 4, top: 4, height: 56, border: `5px dashed ${RED}`, background: "rgba(255,240,236,0.95)", borderRadius: 10, ...K, fontSize: 32, color: RED, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${pop(f, at + 1.6)})` }}>対象外</div> : null}
+          </div>
+        );
+      })}
+      <div style={{ position: "absolute", left: X(end) - 3, top: 60, width: 6, height: RH * 3 + 4, background: `repeating-linear-gradient(${RED} 0 12px, transparent 12px 20px)` }}><div style={{ position: "absolute", left: 12, top: -6, ...K, fontSize: 24, color: RED, whiteSpace: "nowrap" }}>長男が外れる</div></div>
+    </div>
+  );
+};
 const Caution: React.FC = () => {
   const f = useCurrentFrame();
   const t = tt(f);
   return (
     <div style={{ position: "absolute", left: XS[4], top: 0, width: 1080, height: 1920 }}>
       <div style={{ position: "absolute", left: 60, top: 262 }}><Sticky c={RED}>年の差が大きいと</Sticky></div>
-      {t >= 88.2 ? <Card c={RED} w={960} style={{ position: "absolute", left: 60, top: 400, opacity: fade(f, 88.2) }}>
-        <div style={{ ...K, fontSize: 34, color: INK }}>例：3歳差</div>
-        <div style={{ ...K, fontSize: 30, color: INK, marginTop: 12, lineHeight: 1.6 }}>三男が大学に入るとき、長男は<span style={{ color: RED }}>社会人3年目</span><br />すでに扶養から外れて2年以上</div>
-        {t >= 92.9 ? <div style={{ marginTop: 12, display: "inline-block", background: RED, color: "#fff", ...K, fontSize: 38, borderRadius: 14, padding: "6px 20px", transform: `scale(${pop(f, 92.9)})` }}>三男は対象外</div> : null}
-      </Card> : null}
-      {t >= 95.3 ? <div style={{ position: "absolute", left: 60, top: 800, width: 960 }}>
-        {["子どもの年齢差", "いつまで3人を扶養しているか"].map((l, i) => <div key={i} style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 22, background: "#fff", border: `5px solid ${INK}`, borderRadius: 20, padding: "18px 24px", boxShadow: `5px 7px 0 ${INK}`, ...K, fontSize: 44, color: INK, transform: `scale(${pop(f, 95.3 + i * 0.6)})` }}><span style={{ color: GRN, fontSize: 52 }}>✓</span>{l}</div>)}
-        <div style={{ textAlign: "center", ...K, fontSize: 40, color: INK, marginTop: 10, opacity: fade(f, 99.2) }}>一度、確認しておく</div>
+      <Mini y={378} label="2歳差 → 三男も対象" gap={2} at={88.3} />
+      {t >= 90.7 ? <Mini y={692} label="3歳差 → 三男は対象外" gap={3} at={90.7} bad /> : null}
+      {t >= 95.3 ? <div style={{ position: "absolute", left: 50, top: 1030, width: 660 }}>
+        {["子どもの年齢差", "いつまで3人を扶養しているか"].map((l, i) => <div key={i} style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 20, background: "#fff", border: `5px solid ${INK}`, borderRadius: 18, padding: "12px 20px", boxShadow: `5px 7px 0 ${INK}`, ...K, fontSize: 38, color: INK, whiteSpace: "nowrap", transform: `scale(${pop(f, 95.3 + i * 0.7)})`, transformOrigin: "0 50%" }}><span style={{ color: GRN, fontSize: 46 }}>✓</span>{l}</div>)}
       </div> : null}
+      {t >= 95.3 ? <div style={{ position: "absolute", left: 750, top: 990 }}><Person n="td_parents_check" s={280} at={95.3} /></div> : null}
     </div>
   );
 };
@@ -203,18 +335,33 @@ const SUBS: [number, string][] = [
   [87.9, "ただ、きょうだいの年の差が大きいと"], [90.7, "上の子が扶養から外れていて"], [92.9, "!対象にならない!こともあるので"], [95.3, "子どもの年齢差と、いつまで3人を扶養しているかは"], [99.2, "一度確認しておいてください"],
 ];
 const END = 101.4;
+const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, at: F(t), volume });
+const CUES = [
+  sf("u02s", 1.2), sf("u05s", 3.0, 0.18), sf("u02s", 5.6),
+  sf("u03s", 9.3, 0.17), sf("u02s", 13.3), sf("u02s", 16.6), sf("u05s", 20.7, 0.18), sf("u02s", 21.6),
+  sf("u03s", 25.2, 0.17), sf("u02s", 27.8), sf("u02s", 28.7), sf("u05s", 33.9, 0.18), sf("u02s", 42.6), sf("u02s", 46.4),
+  sf("u03s", 49.9, 0.17), sf("u02s", 55.4), sf("u02s", 59.0), sf("u02s", 63.1), sf("u05s", 67.1, 0.17), sf("u02s", 70.7), sf("u02s", 77.3),
+  sf("u02s", 81.2), sf("u02s", 81.65), sf("u02s", 82.1), sf("u04", 86.4, 0.16),
+  sf("u03s", 88.1, 0.17), sf("u02s", 90.7), sf("u05s", 92.3, 0.17), sf("u02s", 95.3), sf("u02s", 96.0),
+];
+const PUNCH: [number, number][] = [[3.0, 1.04], [20.7, 1.03], [33.9, 1.04], [67.1, 1.03], [86.4, 1.05]];
 export const TASHI_FRAMES = F(END + 0.5);
 export const TashiReel: React.FC = () => {
   const f = useCurrentFrame();
   const L = camX(f);
+  let s = 1; PUNCH.forEach(([a, v]) => { s *= interpolate(f, [F(a), F(a) + 6, F(a) + 24], [1, v, 1], clamp); });
+  const sway = Math.sin(f / 40) * 5, swayY = Math.cos(f / 53) * 4;
   return (
     <AbsoluteFill style={{ backgroundColor: A2.bg, fontFamily: FONT, overflow: "hidden" }}>
-      <div style={{ position: "absolute", left: 0, top: 0, transform: `translateX(${-L}px)` }}>
-        <div style={{ position: "absolute", left: -200, top: 0, width: 6000, height: 1920, background: A2.bg, backgroundImage: "repeating-linear-gradient(transparent 0 62px, rgba(176,146,60,0.22) 62px 64px)" }} />
-        <Talk /><Seido /><Split /><Kids /><Caution />
-      </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1290, textAlign: "center", ...B, fontSize: 20, color: SUB, opacity: tt(f) > 9 ? 1 : 0 }}>※出典：文部科学省・日本学生支援機構。成績・資産などの条件あり</div>
-      <div style={{ position: "absolute", left: 130, width: 820, top: 1340, height: 112, borderRadius: 999, background: "rgba(255,255,255,0.8)" }} />
+      <SfxTrack cues={CUES} />
+      <AbsoluteFill style={{ transform: `translate(${sway}px, ${swayY}px) scale(${s * (1 + 0.015 * f / F(END))})`, transformOrigin: "50% 45%" }}>
+        <div style={{ position: "absolute", left: 0, top: 0, transform: `translateX(${-L}px)` }}>
+          <div style={{ position: "absolute", left: -200, top: -100, width: 6000, height: 2200, background: A2.bg, backgroundImage: "repeating-linear-gradient(transparent 0 62px, rgba(176,146,60,0.22) 62px 64px)" }} />
+          <Talk /><Seido /><Split /><Kids /><Caution />
+        </div>
+      </AbsoluteFill>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1296, textAlign: "center", ...B, fontSize: 20, color: SUB, opacity: tt(f) > 9 ? 1 : 0 }}>※出典：文部科学省・日本学生支援機構。成績・資産などの条件あり。金額は上限で計算した例</div>
+      <div style={{ position: "absolute", left: 130, width: 820, top: 1340, height: 112, borderRadius: 999, background: "rgba(255,255,255,0.82)" }} />
       <Captions subs={SUBS} end={END} maxW={760} size={0.74} kcol={{ g: GRN, r: RED }} top={1352} swap />
     </AbsoluteFill>
   );
