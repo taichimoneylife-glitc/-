@@ -134,7 +134,8 @@ const Talk: React.FC = () => {
       {!head ? <div style={{ position: "absolute", left: 90, top: 340, width: 900 }}>
         <div style={{ ...K, fontSize: 48, color: INK, marginBottom: 24, ...rise(f, T("n1")) }}>関係ない人</div>
         {cards.map(([l, at], i) => t >= at ? <div key={i} style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 26, background: "#fff", border: `5px solid ${INK}`, borderRadius: 20, padding: "20px 26px", boxShadow: `5px 7px 0 ${INK}`, ...K, fontSize: 44, color: INK, whiteSpace: "nowrap", transform: `translateY(${interpolate(f - F(at), [0, 8], [-90, 0], { ...clamp, easing: OUTE })}px)`, opacity: fadeIn(f, at) }}><span style={{ display: "inline-flex", width: 60, height: 60, borderRadius: 12, border: `5px solid ${GRN}`, alignItems: "center", justifyContent: "center", color: GRN, fontSize: 46 }}>{t >= at + 0.5 ? "✓" : ""}</span>{l}</div> : null)}
-        {t >= T("n4") ? <div style={{ marginTop: 34, textAlign: "center", transform: `scale(${slam(f, T("n4") + 0.9)}) rotate(-4deg)` }}><span style={{ display: "inline-block", border: `9px solid ${GRN}`, borderRadius: 18, padding: "8px 34px", ...K, fontSize: 52, lineHeight: 1.25, color: GRN, background: "rgba(242,250,245,0.96)" }}>5年の区切りは<br />関係なし</span></div> : null}
+        {t >= T("n4") ? <div style={{ position: "absolute", left: 560, top: 640 }}><Person n="nb_elderly_couple" s={330} at={T("n4") + 0.3} /></div> : null}
+        {t >= T("n4") ? <div style={{ marginTop: 34, width: 480, textAlign: "center", transform: `scale(${slam(f, T("n4") + 0.9)}) rotate(-4deg)` }}><span style={{ display: "inline-block", border: `9px solid ${GRN}`, borderRadius: 18, padding: "8px 34px", ...K, fontSize: 52, lineHeight: 1.25, color: GRN, background: "rgba(242,250,245,0.96)" }}>5年の区切りは<br />関係なし</span></div> : null}
       </div> : null}
     </div>
   );
@@ -386,11 +387,11 @@ const End: React.FC = () => {
   return (
     <div style={{ position: "absolute", left: XE, top: 0, width: 1080, height: 1920 }}>
       {t >= T("e0") && t < T("e3") ? <div style={{ position: "absolute", left: 50, top: 430, width: 980, display: "flex", gap: 30, opacity: fadeOut(f, T("e3") - 0.2) }}>
-        {([[GRN, [["iz_widower", "子どもがいない男性（55歳未満）"], ["iz_wife_20s", "20代・子どもがいない妻"]]], [RED, [["iz_wife_30s_worry", "40歳未満・子どもがいない女性"], ["iz_wife_50s_worry", "子育て中の家庭（空白）"]]]] as [string, [string, string][]][]).map(([c, items], i) => (
+        {([[GRN, [["iz_widower", "子どもがいない\n男性\n（55歳未満）"], ["iz_wife_20s", "20代・\n子どもがいない\n妻"]]], [RED, [["iz_wife_30s_worry", "40歳未満・\n子どもがいない\n女性"], ["iz_wife_50s_worry", "子育て中の\n家庭（空白）"]]]] as [string, [string, string][]][]).map(([c, items], i) => (
           <div key={i} style={{ width: 475, background: "#fff", border: `6px solid ${c}`, borderRadius: 26, boxShadow: `6px 8px 0 ${INK}`, padding: "10px 16px", boxSizing: "border-box", ...rise(f, T("e0") + 0.5 + i * 0.7) }}>
             {items.map(([n, l], j) => <div key={j} style={{ display: "flex", alignItems: "center", gap: 10, height: 290, borderTop: j ? "3px dashed #E3DCCB" : "none" }}>
               <Person n={n} s={200} at={T("e0") + 0.7 + i * 0.7 + j * 0.3} k={i + j} />
-              <div style={{ ...K, fontSize: 32, color: INK, lineHeight: 1.3 }}>{l}</div>
+              <div style={{ ...K, fontSize: 31, color: INK, lineHeight: 1.3, whiteSpace: "pre" }}>{l}</div>
             </div>)}
           </div>))}
       </div> : null}
