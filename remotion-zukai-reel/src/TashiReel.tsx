@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Easing, interpolate, Sequence, staticFile, useCurrentFrame as useRealFrame } from "remotion";
 import { A2 } from "./components/kit2";
 import { FONT } from "./components/font";
 import { B, GenSlot } from "./MileLifePlan";
@@ -8,6 +8,32 @@ import { Captions } from "./BourakuReel";
 import { SfxTrack } from "./components/sfx";
 import { Ripple, Burst as Rays } from "./components/marke";
 import { clamp, OUTE, INK, RED, SUB, BND } from "./components/emphKit";
+
+
+// ── 声に合わせる：たいちさんのアフレコ（public/tashi-narration.wav・図解部分81秒）を VO 秒から流す ──
+// 図の動きは「見込みの秒（旧）」で書いてあるので、旧→実際の秒を区切りごとに直線でつなぐ
+const VO = 9.1; // 冒頭の実写（仮の長さ）。実写が届いたら合わせる
+const VOEND = VO + 81.0, CLOSE = 6.0; // 図解の声の終わり／締めの実写（仮）
+const ANCH: [number, number][] = [
+  [0, 0], [9.1, VO], [11.0, VO + 2.34], [13.3, VO + 4.0], [16.2, VO + 6.82], [20.7, VO + 11.5], [21.6, VO + 13.3],
+  [25.0, VO + 15.22], [27.5, VO + 17.32], [28.7, VO + 18.6], [31.0, VO + 20.08], [33.9, VO + 23.6], [38.6, VO + 27.54], [42.6, VO + 32.12],
+  [46.1, VO + 35.2], [46.4, VO + 36.6], [49.0, VO + 38.2], [49.7, VO + 38.48], [52.3, VO + 40.7], [55.4, VO + 43.36], [59.0, VO + 47.0], [63.1, VO + 51.02],
+  [67.1, VO + 55.42], [70.7, VO + 60.2], [74.1, VO + 62.52], [77.3, VO + 65.8], [79.8, VO + 67.74], [81.9, VO + 70.1], [84.0, VO + 72.38],
+  [85.4, VO + 72.9], [88.4, VO + 73.4], [90.0, VO + 73.6], [90.5, VO + 74.3], [92.3, VO + 75.34], [93.6, VO + 76.86], [94.6, VO + 77.98],
+  [96.1, VO + 79.14], [98.3, VOEND + 0.6],
+];
+const lerpMap = (x: number, from: 0 | 1) => {
+  const to = 1 - from;
+  if (x <= ANCH[0][from]) return ANCH[0][to];
+  for (let i = 1; i < ANCH.length; i++) {
+    const a = ANCH[i - 1], b = ANCH[i];
+    if (x <= b[from]) return a[to] + (b[to] - a[to]) * (x - a[from]) / (b[from] - a[from]);
+  }
+  return ANCH[ANCH.length - 1][to];
+};
+const NEW = (oldSec: number) => lerpMap(oldSec, 0); // 旧の秒 → 実際の秒
+// 図の部品は旧の秒で動くので、実際のフレームを旧のフレームに変えて渡す
+const useCurrentFrame = () => lerpMap(useRealFrame() / 30, 1) * 30;
 
 // ════════════════════════════════════════════════════════════════════
 //  多子世帯の大学無償化 v2（作り直し・声なし試作。秒数は台本の文字数からの見込み）
@@ -176,7 +202,7 @@ const Split: React.FC = () => {
       {chip(GRN, "減免", "学校に払うお金が安くなる", 27.8, 50)}
       {chip(BLUE, "給付", "生活費がもらえる", 28.7, 565)}
       {stamp ? <div style={{ position: "absolute", left: 300, top: R0 + RH - 70, transform: `scale(${slam(f, 33.9)}) rotate(-10deg)`, border: `10px solid ${GRN}`, borderRadius: 20, padding: "4px 28px", ...K, fontSize: 88, color: GRN, background: "rgba(242,250,245,0.92)" }}>免除</div> : null}
-      <Ripple at={33.9} x={440} y={R0 + RH} c={GRN} />
+      <Ripple at={NEW(33.9)} x={440} y={R0 + RH} c={GRN} />
       {t >= 33.9 && out > 0 ? <div style={{ position: "absolute", left: 50, top: 1040, opacity: out, ...rise(f, 34.4) }}><span style={{ display: "inline-block", background: GRN, color: "#fff", ...K, fontSize: 40, padding: "12px 24px", borderRadius: 16, boxShadow: `5px 7px 0 ${INK}` }}>子ども3人以上なら 年収に関係なし</span></div> : null}
       {t >= 38.6 && out > 0 ? <div style={{ position: "absolute", left: 50, top: 1140, width: 700, opacity: out * fade(f, 38.6), background: "#fff", border: `4px solid ${GRN}`, borderRadius: 16, padding: "10px 18px", ...K, fontSize: 28, color: INK, lineHeight: 1.45 }}>上限　私立：授業料 年70万・入学金 26万<br />　　　国公立：授業料 年54万・入学金 28万</div> : null}
       {t >= 42.6 ? <Card c={BLUE} w={700} style={{ position: "absolute", left: 50, top: 1030, padding: "16px 26px", ...rise(f, 42.6) }}>
@@ -285,10 +311,10 @@ const Kids: React.FC = () => {
           <div style={{ ...K, fontSize: 32, color: INK, lineHeight: 1.35 }}>このころの長男は<br /><span style={{ color: GRN }}>まだ学生（扶養）</span>＝3人</div>
         </Card>
       </div> : null}
-      <Ripple at={77.3} x={X(5.6)} y={RY(2) + 122} c={GRN} />
+      <Ripple at={NEW(77.3)} x={X(5.6)} y={RY(2) + 122} c={GRN} />
       {KIDS.map((k, i) => t >= AMT[i] && t < 90.0 ? <div key={i} style={{ position: "absolute", left: Math.min(X(k.cov[1]) + 16, 800), top: RY(i) + 90, transform: `scale(${pop(f, AMT[i])})`, transformOrigin: "0 50%" }}><span style={{ background: "#fff", border: `5px solid ${GRN}`, borderRadius: 14, padding: "4px 14px", ...K, fontSize: 40, color: GRN, whiteSpace: "nowrap" }}>{k.amt}</span></div> : null)}
       {t >= 90.0 && t < 91 ? KIDS.map((k, i) => { const p = interpolate(f - F(90.0) - i * 2, [0, 12], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) }); const sx = Math.min(X(k.cov[1]) + 90, 880), sy = RY(i) + 110; return p < 1 ? <div key={i} style={{ position: "absolute", left: sx + (540 - sx) * p - 40, top: sy + (1190 - sy) * p - 30, width: 80, height: 60, borderRadius: 12, background: GOLD, border: `4px solid ${INK}` }} /> : null; }) : null}
-      {t >= 90.5 && t < 92.4 ? <Rays at={90.5} cx={540} cy={1190} until={92.3} /> : null}
+      {t >= 90.5 && t < 92.4 ? <Rays at={NEW(90.5)} cx={540} cy={1190} until={NEW(92.3)} /> : null}
       {t >= 90.5 && t < 92.6 ? <div style={{ position: "absolute", left: 0, right: 0, top: 1140, textAlign: "center", zIndex: 3, opacity: interpolate(f, [F(92.2), F(92.6)], [1, 0], clamp), transform: `scale(${slam(f, 90.5)})` }}><span style={{ display: "inline-block", background: GRN, color: "#fff", ...K, fontSize: 72, padding: "8px 44px", borderRadius: 22, boxShadow: `6px 8px 0 ${INK}` }}>3人で 約700万円</span></div> : null}
       {/* 三男：たった1年半 → 申し込まないと0円 */}
       {t >= 93.8 && t < 101.9 ? <div style={{ position: "absolute", left: X(5) - 12, top: RY(2) + 80, width: X(6.5) - X(5) + 20, height: 84, border: `7px solid ${RED}`, borderRadius: 18, boxSizing: "border-box", transform: `scale(${pop(f, 93.8)})`, opacity: t >= 98.5 ? 0 : 1 }} /> : null}
@@ -318,44 +344,41 @@ const AMT = [85.4, 86.9, 88.4];
 
 const SUBS: [number, string][] = [
   [0.3, "子どもの大学費用"], [1.7, "そのまま払うと"], [3.0, "!大損します!"], [4.0, "これ知らないだけで"], [5.6, "!数百万円以上!変わる可能性があるので解説します"],
-  [9.1, "それが、2025年度から広がった"], [11.0, "*多子世帯の大学無償化*"], [13.3, "正式には、高等教育の修学支援新制度"], [16.2, "2024年度は、子ども3人以上で年収制限があったんだけど"], [20.7, "2025年度からは*年収に関係なく*対象に"],
-  [25.0, "ただ、ここで分けて考えたいのが"], [27.5, "支援には*減免*と*給付*の2つがあること"], [31.0, "減免は、授業料と入学金が安くなる支援"], [33.9, "3人以上扶養していれば、*年収に関係なく*受けられます"], [38.6, "私立なら、授業料は年70万円、入学金は26万円まで"],
-  [42.6, "2つ目の給付は、生活費としてもらえる奨学金"], [46.1, "こちらは今までどおり、!年収!で金額が決まります"],
-  [49.7, "じゃあ、実際にいくら安くなるのか"], [52.3, "2歳差の3人きょうだいで計算してみます"], [55.4, "長男が大学に入るとき、次男は高2、三男は中3"], [59.0, "3人とも扶養しているので、長男は4年間まるごと対象"], [63.1, "次男が入るときも、長男はまだ大学生なので対象"],
-  [67.1, "三男が入るとき、長男はもう!社会人1年目!"], [70.7, "それでも、判定は*1〜2年前の扶養*で見るので"], [74.1, "長男が学生だったころの3人で数えられて"], [77.3, "*三男も対象*になることがあります"],
-  [79.8, "ただし、次男と三男の支援は"], [81.9, "長男が*社会人2年目の秋*までです"],
-  [84.0, "私立で計算すると"], [85.4, "長男 *約306万円*"], [86.9, "次男 *約271万円*"], [88.4, "三男 *約131万円*"], [90.0, "3人で、*約700万円*です"],
-  [92.3, "今回のケースだと"], [93.6, "三男が受けられるのは、!たった1年半!"], [96.1, "しかも、!申し込まないと0円!です"],
-  [98.5, "申し込みは早いほど"], [99.9, "受けられる期間が長くなるので"], [101.9, "お子さんの年齢と申し込みの時期は"], [104.3, "一度確認しておいてください"],
+  [VO + 0.0, "それが、2025年度から広がった"], [VO + 2.34, "*多子世帯の大学無償化*"], [VO + 4.0, "正式には、高等教育の修学支援新制度"], [VO + 6.82, "2024年度は、子ども3人以上で年収制限があったんだけど"], [VO + 11.08, "それが2025年度からは*年収に関係なく*対象に"], [VO + 15.22, "ただ、ここで分けて考えたいのが"], [VO + 17.32, "支援には*減免*と*給付*の2つがあること"], [VO + 20.08, "減免は、授業料と入学金が安くなる支援"], [VO + 23.24, "子どもを3人以上扶養していれば、*年収に関係なく*受けられます"], [VO + 27.54, "私立なら、授業料は年70万円、入学金は26万円まで"], [VO + 32.12, "2つ目の給付は、生活費としてもらえる奨学金"], [VO + 35.2, "こちらは今までどおり、!年収!で金額が決まります"], [VO + 38.48, "では、実際にいくら支援されるのか"], [VO + 40.7, "2歳差の3人きょうだいで計算してみます"], [VO + 43.36, "長男が大学に入るとき、次男は高2、三男は中3"], [VO + 47.0, "3人とも扶養しているので、長男は4年間まるごと対象"], [VO + 51.02, "次男が大学に入るときも、長男はまだ大学生なので対象"], [VO + 55.42, "三男が大学に入るとき、長男はもう!社会人1年目!"], [VO + 59.1, "ここがポイントで"], [VO + 60.3, "判定は*1〜2年前の扶養*で見るので"], [VO + 62.52, "長男が学生だったころの3人で数えられて"], [VO + 65.8, "*三男も対象*になることがあります"], [VO + 67.74, "ただし、次男と三男の支援は"], [VO + 70.1, "長男が*社会人2年目の秋*まで"], [VO + 72.38, "私立で計算すると"], [VO + 73.6, "3人で、*約700万円*"], [VO + 75.34, "今回のケースだと"], [VO + 76.86, "三男が受けられるのは、!たった1年半!"], [VO + 79.14, "しかも、!申し込まないと0円!です"],
+  [VOEND + 0.3, "申し込みは早いほどいいので"], [VOEND + 2.2, "お子さんの年齢と申し込みの時期、今のうちに確認しておいてください"],
 ];
-const END = 106.6;
-const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, at: F(t), volume });
+const END = VOEND + CLOSE;
+const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, at: F(t <= 9.1 ? t : NEW(t)), volume });
 const CUES = [
   sf("u02s", 1.2), sf("u05s", 3.0, 0.18), sf("u02s", 5.6),
   sf("u03s", 9.3, 0.17), sf("u02s", 13.3), sf("u02s", 16.6), sf("u05s", 20.7, 0.18), sf("u02s", 21.6),
   sf("u03s", 25.2, 0.17), sf("u02s", 27.8), sf("u02s", 28.7), sf("u05s", 33.9, 0.18), sf("u02s", 42.6), sf("u02s", 46.4),
   sf("u03s", 49.9, 0.17), sf("u02s", 55.4), sf("u02s", 59.0), sf("u02s", 63.1), sf("u05s", 67.1, 0.17), sf("u02s", 70.7), sf("u02s", 77.3),
-  sf("u02s", 82.3), sf("u02s", 85.4), sf("u02s", 86.9), sf("u02s", 88.4), sf("u04", 90.5, 0.16),
-  sf("u03s", 92.4, 0.17), sf("u05s", 94.6, 0.17), sf("u05s", 96.1, 0.17), sf("u02s", 98.5), sf("u02s", 100.6),
-  sf("u03s", 101.9, 0.17), sf("u02s", 102.2), sf("u02s", 103.1), sf("u10", 104.3, 0.15),
+  sf("u02s", 82.3), sf("u04", 90.5, 0.16),
+  sf("u03s", 92.4, 0.17), sf("u05s", 94.6, 0.17), sf("u05s", 96.1, 0.17),
 ];
-const PUNCH: [number, number][] = [[3.0, 1.04], [20.7, 1.03], [33.9, 1.04], [67.1, 1.03], [90.5, 1.05], [94.6, 1.03], [96.1, 1.04]];
+const PUNCH: [number, number][] = ([[3.0, 1.04], [20.7, 1.03], [33.9, 1.04], [67.1, 1.03], [90.5, 1.05], [94.6, 1.03], [96.1, 1.04]] as [number, number][]).map(([a, v]) => [a <= 9.1 ? a : NEW(a), v]);
 export const TASHI_FRAMES = F(END + 0.5);
 export const TashiReel: React.FC = () => {
-  const f = useCurrentFrame();
-  const L = camX(f);
+  const f = useRealFrame();
+  const fo = useCurrentFrame(); // 旧の秒の世界
+  const L = camX(fo);
   let s = 1; PUNCH.forEach(([a, v]) => { s *= interpolate(f, [F(a), F(a) + 6, F(a) + 24], [1, v, 1], clamp); });
   const sway = Math.sin(f / 40) * 5, swayY = Math.cos(f / 53) * 4;
   return (
     <AbsoluteFill style={{ backgroundColor: A2.bg, fontFamily: FONT, overflow: "hidden" }}>
       <SfxTrack cues={CUES} />
+      <Sequence from={F(VO)}><Audio src={staticFile("tashi-narration.wav")} /></Sequence>
       <AbsoluteFill style={{ transform: `translate(${sway}px, ${swayY}px) scale(${s * (1 + 0.015 * f / F(END))})`, transformOrigin: "50% 45%" }}>
         <div style={{ position: "absolute", left: 0, top: 0, transform: `translateX(${-L}px)` }}>
           <div style={{ position: "absolute", left: -200, top: -100, width: 6000, height: 2200, background: A2.bg, backgroundImage: "repeating-linear-gradient(transparent 0 62px, rgba(176,146,60,0.22) 62px 64px)" }} />
           <Talk /><Seido /><Split /><Kids />
         </div>
       </AbsoluteFill>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1296, textAlign: "center", ...B, fontSize: 20, color: SUB, opacity: tt(f) > 5.6 ? 1 : 0 }}>{tt(f) < 9 ? "※子ども3人以上を扶養している家庭の話" : tt(f) < 25 ? "※上限まで減免（超える分・施設費などは対象外）。成績・資産・対象校などの条件あり" : "※出典：文部科学省・日本学生支援機構。成績・資産・対象校などの条件あり。金額は上限で計算した例"}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1296, textAlign: "center", ...B, fontSize: 20, color: SUB, opacity: tt(f) > 5.6 && tt(f) < VOEND ? 1 : 0 }}>{tt(fo) < 9 ? "※子ども3人以上を扶養している家庭の話" : tt(fo) < 25 ? "※上限まで減免（超える分・施設費などは対象外）。成績・資産・対象校などの条件あり" : "※出典：文部科学省・日本学生支援機構。成績・資産・対象校などの条件あり。金額は上限で計算した例"}</div>
+      {tt(f) >= VOEND ? <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, background: A2.bg, opacity: interpolate(f, [F(VOEND), F(VOEND) + 8], [0, 1], clamp) }}>
+        <div style={{ position: "absolute", left: 60, top: 260, width: 960, height: 1040, borderRadius: 30, background: "repeating-linear-gradient(135deg,#E9E4D6 0 30px,#E2DCCB 30px 60px)", display: "flex", alignItems: "flex-end", justifyContent: "center", paddingBottom: 30, boxSizing: "border-box", ...B, fontSize: 30, color: SUB }}>（実写：たいちさん・締め）</div>
+      </div> : null}
       <div style={{ position: "absolute", left: 130, width: 820, top: 1340, height: 112, borderRadius: 999, background: "rgba(255,255,255,0.82)" }} />
       <Captions subs={SUBS} end={END} maxW={760} size={0.74} kcol={{ g: GRN, r: RED }} top={1352} swap />
     </AbsoluteFill>
