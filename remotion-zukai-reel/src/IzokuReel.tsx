@@ -12,7 +12,7 @@ import { clamp, OUTE, INK, RED, SUB, BND } from "./components/emphKit";
 // ════════════════════════════════════════════════════════════════════
 //  遺族年金2028改正「得する人・損する人」v3（確定台本v2から一から作り直し・声なし試作）
 //  台本：assets/script_izoku_2028.md（確定v2）／ 確認メモ：assets/izoku_2028_blueprint.md
-//  実写なし・全部いつもの図解（12/9 たいちさん）。1枚の紙をカメラが横へ旅する。
+//  冒頭【1】（〜分けて解説します）だけ実写、【2】から図解（12/9 たいちさん）。1枚の紙をカメラが横へ旅する。
 //  色：得＝緑／損＝赤／空白＝赤い点線／遺族基礎＝青／遺族厚生＝オレンジ／上乗せ＝黄
 //  秒数：台本の文字数から自動で見込む（声が届いたら LINES の実測に置きかえる）
 // ════════════════════════════════════════════════════════════════════
@@ -118,7 +118,8 @@ const Talk: React.FC = () => {
   const cards = [["すでに受け取っている人", T("n1")], ["60歳を過ぎてから死別した人", T("n2")], ["2029年3月に40歳以上の女性", T("n3")]] as const;
   return (
     <div style={{ position: "absolute", left: X0, top: 0, width: 1080, height: 1920 }}>
-      {head ? <div style={{ position: "absolute", left: 0, right: 0, top: 300, textAlign: "center", ...K, fontSize: 84, lineHeight: 1.25, color: INK, textShadow: "0 5px 0 #fff, 5px 0 0 #fff, -5px 0 0 #fff, 0 -5px 0 #fff", opacity: fadeOut(f, T("n1") - 0.25) }}>
+      {head ? <LiveBox x={60} y={260} w={960} h={1040} /> : null}
+      {head ? <div style={{ position: "absolute", left: 0, right: 0, top: 300, textShadow: "0 5px 0 #fff, 5px 0 0 #fff, -5px 0 0 #fff, 0 -5px 0 #fff", textAlign: "center", ...K, fontSize: 84, lineHeight: 1.25, color: INK, textShadow: "0 5px 0 #fff, 5px 0 0 #fff, -5px 0 0 #fff, 0 -5px 0 #fff", opacity: fadeOut(f, T("n1") - 0.25) }}>
         <div style={{ opacity: fadeIn(f, T("h1")), transform: `scale(${pop(f, T("h1"))})` }}>2028年4月から</div>
         <div style={{ opacity: fadeIn(f, T("h2")) }}>遺族年金が</div>
         <div style={{ opacity: fadeIn(f, T("h2") + 0.8), color: RED, transform: `scale(${slam(f, T("h2") + 0.8)})` }}>大きく変わります</div>
@@ -126,10 +127,6 @@ const Talk: React.FC = () => {
       {head && t >= T("h3") ? <div style={{ position: "absolute", left: 0, right: 0, top: 760, display: "flex", justifyContent: "center", gap: 70, opacity: fadeOut(f, T("n1") - 0.25) }}>
         <div style={{ transform: `scale(${pop(f, T("h3") + 0.3)}) rotate(-4deg)` }}><Sticky c={GRN} size={64}>得する人</Sticky></div>
         <div style={{ transform: `scale(${pop(f, T("h3") + 1.1)}) rotate(3deg)` }}><Sticky c={RED} size={64}>損する人</Sticky></div>
-      </div> : null}
-      {head && t >= T("h3") ? <div style={{ position: "absolute", left: 0, right: 0, top: 890, display: "flex", justifyContent: "center", gap: 150, opacity: fadeOut(f, T("n1") - 0.25) }}>
-        <Person n="iz_widower" s={280} at={T("h3") + 0.4} />
-        <Person n="iz_wife_30s_worry" s={280} at={T("h3") + 1.2} k={1} />
       </div> : null}
       {!head ? <div style={{ position: "absolute", left: 90, top: 340, width: 900 }}>
         <div style={{ ...K, fontSize: 48, color: INK, marginBottom: 24, ...rise(f, T("n1")) }}>関係ない人</div>
