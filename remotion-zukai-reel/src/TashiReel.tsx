@@ -134,7 +134,7 @@ const Seido: React.FC = () => {
         {HOUSES.map((h, i) => {
           const on = h.kids && (unlock ? t >= 21.0 + (h.inc / 12) * 0.6 : t >= 16.6 && h.inc < 5);
           const k = on ? interpolate(f - F(unlock && h.inc >= 5 ? 21.0 + (h.inc / 12) * 0.6 : 16.6), [0, 3, 7], [1.25, 0.95, 1], clamp) : 1;
-          return <div key={i} style={{ transform: `scale(${(t >= 9.6 + i * 0.03 ? 1 : 0) * k})`, opacity: h.kids || t < 16.2 ? 1 : 0.45 }}><House c={on ? GRN : h.kids ? "#F3EEDF" : "#ECE7DA"} kids={h.kids} s={0.98} /></div>;
+          return <div key={i} style={{ transform: `translateY(${Math.sin(f / 9 + i * 0.55) * 4}px) scale(${(t >= 9.6 + i * 0.03 ? 1 : 0) * k})`, opacity: h.kids || t < 16.2 ? 1 : 0.45 }}><House c={on ? GRN : h.kids ? "#F3EEDF" : "#ECE7DA"} kids={h.kids} s={0.98} /></div>;
         })}
       </div>
       {t >= 16.2 ? <div style={{ position: "absolute", left: 90, top: 1036, ...K, fontSize: 30, color: SUB, opacity: fade(f, 16.2) }}><span style={{ display: "inline-block", width: 18, height: 18, borderRadius: 4, background: GRN, marginRight: 8 }} />子ども3人以上の家庭のうち、対象</div> : null}
@@ -147,7 +147,8 @@ const Seido: React.FC = () => {
           {unlock ? <div style={{ position: "absolute", left: 0, right: 0, top: 6, textAlign: "center", ...K, fontSize: 40, color: "#fff", opacity: fade(f, 21.6) }}>2025年度から 年収に関係なく</div> : null}
         </div>
       </div> : null}
-      {t >= 16.6 && t < 22.0 ? <div style={{ position: "absolute", left: 90 + 360 - 34, top: 1136 - 2 + (unlock ? interpolate(f - F(20.7), [0, 14], [0, 300], { ...clamp, easing: Easing.in(Easing.quad) }) : 0), transform: `rotate(${unlock ? (f - F(20.7)) * 6 : 0}deg) scale(${pop(f, 16.6)})`, opacity: unlock ? interpolate(f - F(20.7), [8, 14], [1, 0], clamp) : 1 }}>
+      <Ripple at={NEW(20.75)} x={90 + 360} y={1173} c={GRN} />
+      {t >= 16.6 && t < 22.0 ? <div style={{ position: "absolute", left: 90 + 360 - 34, top: 1136 - 2 + (unlock ? interpolate(f - F(20.7), [0, 14], [0, 300], { ...clamp, easing: Easing.in(Easing.quad) }) : 0), transform: `rotate(${unlock ? (f - F(20.7)) * 6 : Math.sin(f / 2.5) * (t >= 19.6 ? 9 : 3)}deg) scale(${pop(f, 16.6)})`, opacity: unlock ? interpolate(f - F(20.7), [8, 14], [1, 0], clamp) : 1 }}>
         <svg width={68} height={78} viewBox="0 0 40 46"><path d={unlock ? "M10 20 V13 a10 10 0 0 1 20 0 V6" : "M10 20 V13 a10 10 0 0 1 20 0 V20"} fill="none" stroke={RED} strokeWidth={5} /><rect x={4} y={19} width={32} height={25} rx={5} fill={RED} /></svg>
       </div> : null}
     </div>
@@ -199,6 +200,9 @@ const Split: React.FC = () => {
       {t >= 27.5 ? <div style={{ position: "absolute", left: 918, top: R0 + RH - 66, ...K, fontSize: 64, color: GRN, writingMode: "vertical-rl", transform: `scale(${pop(f, 27.8)})` }}>減免</div> : null}
       {t >= 28.4 ? <div style={{ position: "absolute", left: 858, top: R0 + RH * 2 + 6, width: 40, height: RH - 12, boxSizing: "border-box", borderRight: `8px solid ${BLUE}`, borderTop: `8px solid ${BLUE}`, borderBottom: `8px solid ${BLUE}`, borderRadius: "0 24px 24px 0", transform: `scaleY(${grow(f, 28.4, 10)})`, transformOrigin: "50% 0" }} /> : null}
       {t >= 28.4 ? <div style={{ position: "absolute", left: 918, top: R0 + RH * 2 - 8, ...K, fontSize: 64, color: BLUE, writingMode: "vertical-rl", transform: `scale(${pop(f, 28.7)})` }}>給付</div> : null}
+      {t >= 31.0 && t < 34.2 ? <div style={{ position: "absolute", left: 44, top: R0 - 8, width: 802, height: RH * 2 + 6, border: `7px solid ${GRN}`, borderRadius: 16, boxShadow: `0 0 ${18 + Math.sin(f / 4) * 8}px ${GRN}`, opacity: fade(f, 31.0) * (0.75 + Math.sin(f / 4) * 0.25) }} /> : null}
+      {t >= 42.6 && t < 46.6 ? <div style={{ position: "absolute", left: 44, top: R0 + RH * 2 - 6, width: 802, height: RH + 4, border: `7px solid ${BLUE}`, borderRadius: 16, boxShadow: `0 0 ${18 + Math.sin(f / 4) * 8}px ${BLUE}`, opacity: fade(f, 42.6) * (0.75 + Math.sin(f / 4) * 0.25) }} /> : null}
+      {t >= 43.0 && t < 46.4 ? [0, 1, 2].map((j) => { const ph = ((f - F(43.0)) / 22 + j / 3) % 1; return <div key={j} style={{ position: "absolute", left: 300 + j * 140, top: 1000 + ph * 190, width: 46, height: 46, borderRadius: 999, background: "#F2C94C", border: `4px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 24, color: INK, opacity: Math.sin(ph * Math.PI) }}>¥</div>; }) : null}
       {chip(GRN, "減免", "学校に払うお金が安くなる", 27.8, 50)}
       {chip(BLUE, "給付", "生活費がもらえる", 28.7, 565)}
       {stamp ? <div style={{ position: "absolute", left: 300, top: R0 + RH - 70, transform: `scale(${slam(f, 33.9)}) rotate(-10deg)`, border: `10px solid ${GRN}`, borderRadius: 20, padding: "4px 28px", ...K, fontSize: 88, color: GRN, background: "rgba(242,250,245,0.92)" }}>免除</div> : null}
@@ -278,6 +282,7 @@ const Kids: React.FC = () => {
       <div style={{ position: "absolute", left: LX, right: 30, top: 460, height: 4, background: INK, opacity: tl }} />
       <div style={{ position: "absolute", left: LX, right: 30, top: 470, height: 760, overflow: "hidden" }}>
         <div style={{ position: "absolute", left: -LX, top: -470, width: 1080, height: 1920 }}>
+          {t >= 55.4 && t < 80.5 ? (() => { const yr = interpolate(t, [55.4, 59.0, 63.1, 67.1, 79.6], [1, 1, 3, 5, 5], ease); return <div style={{ position: "absolute", left: X(yr), top: 474, width: yw, height: 700, background: "linear-gradient(rgba(255,214,107,0.30), rgba(255,214,107,0.12))", borderLeft: `3px dashed ${GOLD}`, borderRight: `3px dashed ${GOLD}`, opacity: fade(f, 55.4) * interpolate(t, [70.9, 71.4, 79.6, 80.5], [1, 0, 0, 0], clamp) }} />; })() : null}
           {KIDS.map((k, i) => t >= 55.4 ? (
             <div key={i} style={{ opacity: fade(f, 55.4 + i * 0.25) * rowOp(i) }}>
               {k.stages.map(([a, b, l, c], j) => <div key={j} style={{ position: "absolute", left: X(a) + 2, top: RY(i), width: (b - a) * yw - 4, height: 80, background: c, border: `3px solid ${GRAY}`, borderRadius: 12 }} />)}
@@ -285,6 +290,8 @@ const Kids: React.FC = () => {
               {t >= k.covAt && cov(k, i)[1] - cov(k, i)[0] > 0.02 ? <div style={{ position: "absolute", left: X(cov(k, i)[0]) + 2, top: RY(i) + 92, width: Math.max(0, (cov(k, i)[1] - cov(k, i)[0]) * yw - 4), height: 60, background: GRN, border: `4px solid ${INK}`, borderRadius: 12, boxSizing: "border-box" }} /> : null}
               {t >= k.covAt && !narrow ? lab(X(cov(k, i)[0]), X(cov(k, i)[1]), RY(i) + 92, 60, "対象", 32, "#fff", "c") : null}
             </div>) : null)}
+          {t >= 71.4 && t < 79.6 ? <div style={{ position: "absolute", left: X(3) - 4, top: RY(0) - 10, width: X(5) - X(3) + 8, height: 176, border: `7px solid ${GOLD}`, background: "rgba(255,214,107,0.28)", borderRadius: 18, boxShadow: `0 0 ${16 + Math.sin(f / 4) * 8}px ${GOLD}`, opacity: fade(f, 71.4) * interpolate(f, [F(79.2), F(79.6)], [1, 0], clamp) }} /> : null}
+          {t >= 71.8 && t < 79.6 ? <div style={{ position: "absolute", left: Math.max(X(3), LX) + 10, top: RY(0) + 172, transform: `scale(${pop(f, 71.8)})`, transformOrigin: "0 50%", opacity: interpolate(f, [F(79.2), F(79.6)], [1, 0], clamp) }}><span style={{ background: GOLD, color: INK, ...K, fontSize: 28, padding: "4px 14px", borderRadius: 10, whiteSpace: "nowrap" }}>判定はこのころ（長男は学生）</span></div> : null}
           {t >= 67.1 ? <div style={{ position: "absolute", left: xNow - 3, top: 480, width: 6, height: 700, background: `repeating-linear-gradient(${RED} 0 14px, transparent 14px 24px)`, opacity: fade(f, 67.1) * dimUp * fin }} /> : null}
           {t >= 82.3 ? <div style={{ position: "absolute", left: X(6.5) - 3, top: 480, width: 6, height: 700, background: `repeating-linear-gradient(${INK} 0 12px, transparent 12px 20px)`, opacity: fade(f, 82.3) * fin, transformOrigin: "50% 0", transform: `scaleY(${grow(f, 82.3, 10)})` }} /> : null}
         </div>
@@ -298,7 +305,7 @@ const Kids: React.FC = () => {
         const sw = last > 0 ? interpolate(f - F(last), [0, 3, 7], [1.15, 0.95, 1], clamp) : 1;
         const x = interpolate(mv, [0, 1], [40 + i * 345, 20]), y = interpolate(mv, [0, 1], [640, RY(i) - 30]), sc = interpolate(mv, [0, 1], [1.5, 1]);
         return <div key={i} style={{ position: "absolute", left: x, top: y, width: 170, textAlign: "center", opacity: t >= 55.9 ? rowOp(i) : 1, transform: `scale(${sc * sw})`, transformOrigin: "0 0" }}>
-          <Person n={cur} s={150} at={50.2 + i * 0.3} hopAt={t >= k.covAt ? k.covAt : undefined} k={i} />
+          <Person n={cur} s={150} at={50.2 + i * 0.3} hopAt={t >= k.covAt ? k.covAt : t >= 52.6 + i * 0.4 && t < 55.4 ? 52.6 + i * 0.4 : undefined} k={i} />
           <div style={{ ...K, fontSize: 30, color: INK, marginTop: -6 }}>{k.name}</div>
           {mv < 1 ? <div style={{ ...K, fontSize: 21, color: SUB, opacity: (1 - mv) * fade(f, 55.4 - 2.9 + i * 0.25) }}>{GRADE[i]}</div> : null}
         </div>;
@@ -312,10 +319,11 @@ const Kids: React.FC = () => {
         </Card>
       </div> : null}
       <Ripple at={NEW(77.3)} x={X(5.6)} y={RY(2) + 122} c={GRN} />
+      {t >= 96.6 && t < 98.6 ? [0, 1, 2, 3, 4, 5].map((j) => { const k2 = Math.max(0, f - F(96.6) - j * 1.5); const cx = X(5) + (X(6.5) - X(5)) * (0.15 + j * 0.14); return <div key={j} style={{ position: "absolute", left: cx - 26 + Math.sin(j * 1.7) * k2 * 1.2, top: RY(2) + 100 + k2 * k2 * 0.3, width: 52, height: 52, borderRadius: 999, background: GOLD, border: `4px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 26, color: INK, transform: `rotate(${k2 * 9 * (j % 2 ? 1 : -1)}deg)`, opacity: k2 > 0 ? interpolate(k2, [0, 3, 18, 26], [0, 1, 1, 0], clamp) : 0 }}>¥</div>; }) : null}
       {KIDS.map((k, i) => t >= AMT[i] && t < 90.0 ? <div key={i} style={{ position: "absolute", left: Math.min(X(k.cov[1]) + 16, 800), top: RY(i) + 90, transform: `scale(${pop(f, AMT[i])})`, transformOrigin: "0 50%" }}><span style={{ background: "#fff", border: `5px solid ${GRN}`, borderRadius: 14, padding: "4px 14px", ...K, fontSize: 40, color: GRN, whiteSpace: "nowrap" }}>{k.amt}</span></div> : null)}
       {t >= 90.0 && t < 91 ? KIDS.map((k, i) => { const p = interpolate(f - F(90.0) - i * 2, [0, 12], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) }); const sx = Math.min(X(k.cov[1]) + 90, 880), sy = RY(i) + 110; return p < 1 ? <div key={i} style={{ position: "absolute", left: sx + (540 - sx) * p - 40, top: sy + (1190 - sy) * p - 30, width: 80, height: 60, borderRadius: 12, background: GOLD, border: `4px solid ${INK}` }} /> : null; }) : null}
       {t >= 90.5 && t < 92.4 ? <Rays at={NEW(90.5)} cx={540} cy={1190} until={NEW(92.3)} /> : null}
-      {t >= 90.5 && t < 92.6 ? <div style={{ position: "absolute", left: 0, right: 0, top: 1140, textAlign: "center", zIndex: 3, opacity: interpolate(f, [F(92.2), F(92.6)], [1, 0], clamp), transform: `scale(${slam(f, 90.5)})` }}><span style={{ display: "inline-block", background: GRN, color: "#fff", ...K, fontSize: 72, padding: "8px 44px", borderRadius: 22, boxShadow: `6px 8px 0 ${INK}` }}>3人で 約700万円</span></div> : null}
+      {t >= 90.5 && t < 92.6 ? <div style={{ position: "absolute", left: 0, right: 0, top: 1140, textAlign: "center", zIndex: 3, opacity: interpolate(f, [F(92.2), F(92.6)], [1, 0], clamp), transform: `scale(${slam(f, 90.5)})` }}><span style={{ display: "inline-block", background: GRN, color: "#fff", ...K, fontSize: 72, padding: "8px 44px", borderRadius: 22, boxShadow: `6px 8px 0 ${INK}` }}>3人で 約{Math.round(700 * interpolate(f, [F(90.5), F(91.4)], [0, 1], { ...clamp, easing: OUTE }))}万円</span></div> : null}
       {/* 三男：たった1年半 → 申し込まないと0円 */}
       {t >= 93.8 && t < 101.9 ? <div style={{ position: "absolute", left: X(5) - 12, top: RY(2) + 80, width: X(6.5) - X(5) + 20, height: 84, border: `7px solid ${t < 96.1 ? GRN : RED}`, borderRadius: 18, boxSizing: "border-box", transform: `scale(${pop(f, 93.8)})`, opacity: t >= 98.5 ? 0 : 1 }} /> : null}
       {t >= 94.6 && t < 96.6 ? <div style={{ position: "absolute", left: (X(5) + X(6.5)) / 2 - 200, width: 400, top: RY(2) + 178, textAlign: "center", transform: `scale(${slam(f, 94.6)})` }}><span style={{ display: "inline-block", background: GRN, color: "#fff", ...K, fontSize: 54, padding: "6px 30px", borderRadius: 16, boxShadow: `5px 7px 0 ${INK}` }}>1年半 対象</span></div> : null}
@@ -356,6 +364,9 @@ const CUES = [
 ];
 const PUNCH: [number, number][] = ([[20.7, 1.03], [33.9, 1.04], [67.1, 1.03], [90.5, 1.05], [94.6, 1.03], [96.1, 1.04]] as [number, number][]).map(([a, v]) => [NEW(a), v]);
 export const TASHI_FRAMES = F(END + 0.5);
+// 場面ごとに、ゆっくり寄っていく（止まって見えないように）
+const SCENES: [number, number][] = [[9.35, 24.9], [24.9, 49.6], [49.6, 101.9], [101.9, 107]];
+const drift = (ot: number) => { const sc = SCENES.find(([a, b]) => ot >= a && ot < b); if (!sc) return 1; const p = (ot - sc[0]) / (sc[1] - sc[0]); const up = Easing.inOut(Easing.quad)(Math.min(1, p / 0.92)); const down = p > 0.92 ? Easing.inOut(Easing.quad)((p - 0.92) / 0.08) : 0; return 1 + 0.035 * up * (1 - down); };
 export const TashiReel: React.FC = () => {
   const f = useRealFrame();
   const fo = useCurrentFrame(); // 旧の秒の世界
@@ -366,7 +377,7 @@ export const TashiReel: React.FC = () => {
     <AbsoluteFill style={{ backgroundColor: A2.bg, fontFamily: FONT, overflow: "hidden" }}>
       <SfxTrack cues={CUES} />
       <Sequence from={F(VO)}><Audio src={staticFile("tashi-narration.wav")} /></Sequence>
-      <AbsoluteFill style={{ transform: `translate(${sway}px, ${swayY}px) scale(${s * (1 + 0.015 * f / F(END))})`, transformOrigin: "50% 45%" }}>
+      <AbsoluteFill style={{ transform: `translate(${sway}px, ${swayY}px) scale(${s * drift(tt(fo))})`, transformOrigin: "50% 45%" }}>
         <div style={{ position: "absolute", left: 0, top: 0, transform: `translateX(${-L}px)` }}>
           <div style={{ position: "absolute", left: -200, top: -100, width: 6000, height: 2200, background: A2.bg, backgroundImage: "repeating-linear-gradient(transparent 0 62px, rgba(176,146,60,0.22) 62px 64px)" }} />
           <Talk /><Seido /><Split /><Kids />
