@@ -447,7 +447,7 @@ export const IzokuReel: React.FC = () => {
         <World />
         <WifeOverlay />
       </AbsoluteFill>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1300, textAlign: "center", ...B, fontSize: 19, color: SUB }}>※亡くなった人が会社員・公務員（厚生年金）の場合。2028年4月施行予定・出典：厚生労働省。金額は例</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1300, textAlign: "center", ...B, fontSize: 19, color: SUB }}>{tt(f) >= T("p0") && tt(f) < T("e0") ? "※妻が2029年3月時点で40歳未満の場合。亡くなった人が会社員・公務員の場合。出典：厚生労働省" : "※亡くなった人が会社員・公務員（厚生年金）の場合。2028年4月施行予定・出典：厚生労働省。金額は例"}</div>
       <div style={{ position: "absolute", left: 130, width: 820, top: 1340, height: 112, borderRadius: 999, background: "rgba(255,255,255,0.82)" }} />
       <Captions subs={SUBS} end={END} maxW={760} size={0.74} kcol={{ g: GRN, r: RED }} top={1352} swap />
     </AbsoluteFill>
