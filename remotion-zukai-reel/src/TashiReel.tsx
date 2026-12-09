@@ -383,7 +383,9 @@ export const TashiReel: React.FC = () => {
           <Talk /><Seido /><Split /><Kids />
         </div>
       </AbsoluteFill>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1296, textAlign: "center", ...B, fontSize: 20, color: SUB, opacity: 1 }}>{tt(fo) < 9 ? "※子ども3人以上を扶養している家庭の話" : tt(fo) < 25 ? "※上限まで減免（超える分・施設費などは対象外）。成績・資産・対象校などの条件あり" : "※出典：文部科学省・日本学生支援機構。成績・資産・対象校などの条件あり。金額は上限で計算した例"}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1272, display: "flex", justifyContent: "center" }}>
+        <div style={{ ...B, fontSize: 30, color: INK, background: "rgba(255,255,255,0.9)", borderRadius: 12, padding: "4px 18px", whiteSpace: "nowrap" }}>{f < F(8) ? "※子ども3人以上を扶養している家庭／所得制限なし" : f < F(16) ? "※成績・資産・学校などの条件あり" : f < F(35) ? "※上限まで減免（施設費などは対象外）" : f < F(80) ? "※金額は上限で計算した例" : "※出典：文部科学省・日本学生支援機構"}</div>
+      </div>
       <div style={{ position: "absolute", left: 130, width: 820, top: 1340, height: 112, borderRadius: 999, background: "rgba(255,255,255,0.82)" }} />
       <Captions subs={SUBS} end={END} maxW={760} size={0.74} kcol={{ g: GRN, r: RED }} top={1352} swap />
     </AbsoluteFill>
