@@ -12,7 +12,7 @@ import { clamp, OUTE, INK, RED, SUB, BND } from "./components/emphKit";
 // ════════════════════════════════════════════════════════════════════
 //  遺族年金2028改正「得する人・損する人」v3（確定台本v2から一から作り直し・声なし試作）
 //  台本：assets/script_izoku_2028.md（確定v2）／ 確認メモ：assets/izoku_2028_blueprint.md
-//  【1】【2】【5】【6】＝実写（灰色の枠）＋上にのせる図。【3】【4】＝図解。1枚の紙をカメラが横へ旅する。
+//  実写なし・全部いつもの図解（12/9 たいちさん）。1枚の紙をカメラが横へ旅する。
 //  色：得＝緑／損＝赤／空白＝赤い点線／遺族基礎＝青／遺族厚生＝オレンジ／上乗せ＝黄
 //  秒数：台本の文字数から自動で見込む（声が届いたら LINES の実測に置きかえる）
 // ════════════════════════════════════════════════════════════════════
@@ -118,8 +118,7 @@ const Talk: React.FC = () => {
   const cards = [["すでに受け取っている人", T("n1")], ["60歳を過ぎてから死別した人", T("n2")], ["2029年3月に40歳以上の女性", T("n3")]] as const;
   return (
     <div style={{ position: "absolute", left: X0, top: 0, width: 1080, height: 1920 }}>
-      <LiveBox x={60} y={260} w={960} h={1040} />
-      {head ? <div style={{ position: "absolute", left: 0, right: 0, top: 320, textAlign: "center", ...K, fontSize: 84, lineHeight: 1.25, color: INK, textShadow: "0 5px 0 #fff, 5px 0 0 #fff, -5px 0 0 #fff, 0 -5px 0 #fff", opacity: fadeOut(f, T("n1") - 0.25) }}>
+      {head ? <div style={{ position: "absolute", left: 0, right: 0, top: 300, textAlign: "center", ...K, fontSize: 84, lineHeight: 1.25, color: INK, textShadow: "0 5px 0 #fff, 5px 0 0 #fff, -5px 0 0 #fff, 0 -5px 0 #fff", opacity: fadeOut(f, T("n1") - 0.25) }}>
         <div style={{ opacity: fadeIn(f, T("h1")), transform: `scale(${pop(f, T("h1"))})` }}>2028年4月から</div>
         <div style={{ opacity: fadeIn(f, T("h2")) }}>遺族年金が</div>
         <div style={{ opacity: fadeIn(f, T("h2") + 0.8), color: RED, transform: `scale(${slam(f, T("h2") + 0.8)})` }}>大きく変わります</div>
@@ -127,6 +126,10 @@ const Talk: React.FC = () => {
       {head && t >= T("h3") ? <div style={{ position: "absolute", left: 0, right: 0, top: 760, display: "flex", justifyContent: "center", gap: 70, opacity: fadeOut(f, T("n1") - 0.25) }}>
         <div style={{ transform: `scale(${pop(f, T("h3") + 0.3)}) rotate(-4deg)` }}><Sticky c={GRN} size={64}>得する人</Sticky></div>
         <div style={{ transform: `scale(${pop(f, T("h3") + 1.1)}) rotate(3deg)` }}><Sticky c={RED} size={64}>損する人</Sticky></div>
+      </div> : null}
+      {head && t >= T("h3") ? <div style={{ position: "absolute", left: 0, right: 0, top: 890, display: "flex", justifyContent: "center", gap: 150, opacity: fadeOut(f, T("n1") - 0.25) }}>
+        <Person n="iz_widower" s={280} at={T("h3") + 0.4} />
+        <Person n="iz_wife_30s_worry" s={280} at={T("h3") + 1.2} k={1} />
       </div> : null}
       {!head ? <div style={{ position: "absolute", left: 90, top: 340, width: 900 }}>
         <div style={{ ...K, fontSize: 48, color: INK, marginBottom: 24, ...rise(f, T("n1")) }}>関係ない人</div>
@@ -327,9 +330,13 @@ const Focus: React.FC = () => {
   const zoomK = (camAt(f).s - 1) / (ZS - 1);
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: 7600, height: 1920 }}>
-      <LiveBox x={XF + 40} y={250} w={560} h={400} />
-      {t >= T("p0") && t < T("p3") ? <div style={{ position: "absolute", left: XF + 630, top: 300, width: 410, textAlign: "center", transform: `scale(${slam(f, T("p0"))}) rotate(3deg)`, opacity: fadeOut(f, T("p3") - 0.2) }}><Pill c={RED} fs={44}>一番の注意点</Pill></div> : null}
-      {t >= T("p3") && t < T("p6") ? <div style={{ position: "absolute", left: XF + 630, top: 290, width: 410, background: "#fff", border: `5px solid ${RED}`, borderRadius: 18, padding: "12px 16px", boxShadow: `4px 6px 0 ${INK}`, ...K, fontSize: 34, lineHeight: 1.35, color: INK, ...rise(f, T("p3")) }}>保険が切れるころ<br />遺族厚生年金も<br /><span style={{ color: RED }}>5年で区切り</span></div> : null}
+      <div style={{ position: "absolute", left: XF + 60, top: 262, transform: `scale(${slam(f, T("p0"))})`, transformOrigin: "0 50%" }}><Sticky c={RED} size={54}>ここが一番の注意点</Sticky></div>
+      {t >= T("p1") && t < T("p3") ? <div style={{ position: "absolute", left: XF + 60, top: 390, display: "flex", alignItems: "center", gap: 20, ...rise(f, T("p1")), opacity: fadeIn(f, T("p1")) * fadeOut(f, T("p3") - 0.2) }}>
+        <Person n="kh_policy_doc" s={220} at={T("p1")} />
+        <div style={{ ...K, fontSize: 40, color: INK, lineHeight: 1.35 }}>収入保障保険<br /><span style={{ color: INS, fontSize: 34 }}>下の子が社会人まで</span></div>
+      </div> : null}
+      {t >= T("p1") && t < T("p6") ? <div style={{ position: "absolute", left: XF + 800, top: 360, textAlign: "center", opacity: fadeOut(f, T("p6") - 0.2) }}><Person n="iz_kid_suit" s={250} at={T("p1") + 0.5} /><div style={{ ...K, fontSize: 30, color: INK }}>社会人</div></div> : null}
+      {t >= T("p3") && t < T("p6") ? <div style={{ position: "absolute", left: XF + 60, top: 390, width: 410, background: "#fff", border: `5px solid ${RED}`, borderRadius: 18, padding: "12px 16px", boxShadow: `4px 6px 0 ${INK}`, ...K, fontSize: 34, lineHeight: 1.35, color: INK, ...rise(f, T("p3")) }}>保険が切れるころ<br />遺族厚生年金も<br /><span style={{ color: RED }}>5年で区切り</span></div> : null}
       <Divs ax={ax} top={700} bottom={1090} at={[T("p0") + 0.3, T("p0") + 0.3, T("p0") + 0.3]} />
       {t >= T("p6") ? <div style={{ position: "absolute", left: ax(57) + 3, top: R1 - 10, width: ax(65) - ax(57) - 6, height: R2 + H - R1 + 20, background: "repeating-linear-gradient(-45deg, rgba(232,80,60,0.14) 0 16px, rgba(232,80,60,0.04) 16px 32px)", borderRadius: 14, opacity: fadeIn(f, T("p6")) }} /> : null}
       <div style={{ position: "absolute", left: XF + 20, top: R1 - 46, ...K, fontSize: 30, color: RED, opacity: fadeIn(f, T("p0")) }}>2028年から</div>
@@ -378,12 +385,20 @@ const End: React.FC = () => {
   if (t < T("e0") - 1) return null;
   return (
     <div style={{ position: "absolute", left: XE, top: 0, width: 1080, height: 1920 }}>
-      <LiveBox x={60} y={260} w={960} h={1040} />
+      {t >= T("e0") && t < T("e3") ? <div style={{ position: "absolute", left: 50, top: 430, width: 980, display: "flex", gap: 30, opacity: fadeOut(f, T("e3") - 0.2) }}>
+        {([[GRN, [["iz_widower", "子どもがいない男性（55歳未満）"], ["iz_wife_20s", "20代・子どもがいない妻"]]], [RED, [["iz_wife_30s_worry", "40歳未満・子どもがいない女性"], ["iz_wife_50s_worry", "子育て中の家庭（空白）"]]]] as [string, [string, string][]][]).map(([c, items], i) => (
+          <div key={i} style={{ width: 475, background: "#fff", border: `6px solid ${c}`, borderRadius: 26, boxShadow: `6px 8px 0 ${INK}`, padding: "10px 16px", boxSizing: "border-box", ...rise(f, T("e0") + 0.5 + i * 0.7) }}>
+            {items.map(([n, l], j) => <div key={j} style={{ display: "flex", alignItems: "center", gap: 10, height: 290, borderTop: j ? "3px dashed #E3DCCB" : "none" }}>
+              <Person n={n} s={200} at={T("e0") + 0.7 + i * 0.7 + j * 0.3} k={i + j} />
+              <div style={{ ...K, fontSize: 32, color: INK, lineHeight: 1.3 }}>{l}</div>
+            </div>)}
+          </div>))}
+      </div> : null}
       {t < T("e3") ? <div style={{ position: "absolute", left: 0, right: 0, top: 300, display: "flex", justifyContent: "center", gap: 60, opacity: fadeOut(f, T("e3") - 0.2) }}>
         <div style={{ transform: `scale(${pop(f, T("e0") + 0.5)}) rotate(-4deg)` }}><Sticky c={GRN} size={58}>得する人</Sticky></div>
         <div style={{ transform: `scale(${pop(f, T("e0") + 1.2)}) rotate(3deg)` }}><Sticky c={RED} size={58}>損する人</Sticky></div>
       </div> : null}
-      {t >= T("e1") && t < T("e3") ? <div style={{ position: "absolute", left: 0, right: 0, top: 1110, textAlign: "center", transform: `scale(${slam(f, T("e2"))})`, opacity: fadeOut(f, T("e3") - 0.2) }}><Pill c={INK} fs={50}>自分がどちらか <span style={{ color: "#FFD36B" }}>まず確認</span></Pill></div> : null}
+      {t >= T("e1") && t < T("e3") ? <div style={{ position: "absolute", left: 0, right: 0, top: 1150, textAlign: "center", transform: `scale(${slam(f, T("e2"))})`, opacity: fadeOut(f, T("e3") - 0.2) }}><Pill c={INK} fs={50}>自分がどちらか <span style={{ color: "#FFD36B" }}>まず確認</span></Pill></div> : null}
       {t >= T("e3") ? <div style={{ position: "absolute", left: 0, right: 0, top: 300, textAlign: "center", transform: `scale(${pop(f, T("e3"))})` }}><span style={{ display: "inline-block", background: "#fff", padding: "6px 26px", borderRadius: 16, ...K, fontSize: 48, color: INK, borderBottom: `8px solid ${ADD}` }}>そのうえで 保険も</span></div> : null}
       <div style={{ position: "absolute", left: 70, top: 720, width: 940, display: "flex", gap: 30 }}>
         {[["家族の保障", "子どもが社会人まで", "iz_mom_kid", T("e4"), KISO], ["配偶者だけの生活の保障", "その先 65歳まで", "iz_umbrella_wife", T("e5"), GRN]].map(([a, b, img, at, c], i) => t >= (at as number) ? (
