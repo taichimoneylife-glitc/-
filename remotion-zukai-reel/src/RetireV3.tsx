@@ -402,7 +402,7 @@ const Intro: React.FC = () => {
       <Abs x={110} y={1075} style={{ display: "flex", gap: 22, alignItems: "center", width: 860, justifyContent: "center" }}>
         <FlipIn at={T("o3")}><Card pad="8px 22px"><span style={{ ...K, fontSize: 42, color: INK, whiteSpace: "nowrap" }}>2人とも 65歳</span></Card></FlipIn>
         {t >= T("o4") ? <Pop at={T("o4") + 0.1}><div style={{ width: 54, height: 54, borderRadius: "50%", background: "#7B5CF0", color: "#fff", ...K, fontSize: 40, display: "flex", alignItems: "center", justifyContent: "center" }}>＝</div></Pop> : null}
-        <FlipIn at={T("o4") + 0.5}><Card pad="8px 22px" c={RED}><span style={{ ...K, fontSize: 42, color: RED, whiteSpace: "nowrap" }}>毎年 −100万円</span></Card></FlipIn>
+        <FlipIn at={T("o4") + 0.5}><Card pad="6px 22px" c={RED}><div style={{ textAlign: "center", lineHeight: 1.15 }}><div style={{ ...K, fontSize: 30, color: INK, whiteSpace: "nowrap" }}>年金とは別に</div><div style={{ ...K, fontSize: 42, color: RED, whiteSpace: "nowrap" }}>毎年 −100万円</div></div></Card></FlipIn>
       </Abs>
     </div>
   );
