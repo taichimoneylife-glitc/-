@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Easing, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import { F, K } from "./components/zukaiKit";
 import { FONT } from "./components/font";
 import { clamp } from "./components/emphKit";
@@ -29,7 +29,7 @@ const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
 // ── 台本と、画面の大きな単語 ── [キー, 台本, 大きな単語, 前の間]
 const LINES: [string, string, string, number?][] = [
   ["o1", "もしも退職金2000万円を", "退職金 2,000万円"], ["o2", "2人が別々の場所に置いたら", "置き場所が 別々"],
-  ["o3", "2人とも65歳", "2人とも 65歳", 0.2], ["o4", "旅行や暮らしに毎年100万円使います", "毎年 100万円"],
+  ["o3", "2人とも65歳", "2人とも 65歳", 0.2], ["o4", "旅行や暮らしに毎年100万円使います", "年金とは別に 毎年100万"],
   ["a1", "Aさんは2000万円を全部銀行の預金に", "全部 預金", 0.5], ["a2", "預金の利息はほとんどつきません", "利息 ほぼゼロ"],
   ["a3", "旅行に行くたびに退職金が減っていきます", "減っていく"],
   ["a4", "75歳で約1060万円", "75歳 約1,060万"], ["a5", "85歳で約90万円", "85歳 約90万"], ["a6", "20年でついた利息はたった約90万円", "利息 たった90万"],
@@ -41,16 +41,20 @@ const LINES: [string, string, string, number?][] = [
   ["b9", "20年で受け取った利息は合計1000万円", "利息 1,000万", 0.4],
   ["b10", "そして85歳", "85歳", 0.3], ["b11", "米国債が満期を迎え1000万円がそのまま戻ってきます", "満期で 戻る"],
   ["b12", "手元にはまだ約1040万円", "約1,040万"], ["b13", "もしものときは妻にお金を残せる", "妻に 残せる"], ["b14", "孫へのプレゼントやお年玉にも", "孫に お年玉"], ["b15", "お金を使う余裕があります", "余裕が ある"],
-  ["c1", "同じ2000万円から同じ2000万円を使ったのに", "同じ 2,000万", 0.6], ["c2", "残ったお金の差は約960万円", "差 約960万"],
+  ["c1", "同じ2000万円で同じように毎年100万円使ったのに", "同じ 使い方", 0.6], ["c2", "残ったお金の差は約960万円", "差 約960万"],
   ["c3", "減っていくお金で暮らすか", "減っていくお金", 0.4], ["c4", "入ってくるお金で暮らすか", "入ってくるお金"],
   ["c5", "お金の置き場所ひとつで", "置き場所 ひとつ", 0.3], ["c6", "老後の暮らし方が変わります", "老後が 変わる"],
 ];
 const TM: Record<string, number> = {}, TE: Record<string, number> = {};
 let END = 0;
+// 声（public/retire-narration.wav：AI音声の間を詰めた87.2秒版。v3と同じ）の各行の始まり
+const VOICE: Record<string, number> = {
+  o1: 0.0, o2: 2.04, o3: 3.94, o4: 5.4, a1: 8.38, a2: 11.38, a3: 13.37, a4: 15.89, a5: 18.44, a6: 20.78, a7: 24.08, a8: 27.21, a9: 29.08, a10: 30.95, b1: 33.89, b2: 36.27, b3: 40.15, b4: 43.73, b5: 46.58, b6: 49.56, b7: 50.72, b8: 52.88, b9: 55.55, b10: 58.97, b11: 60.4, b12: 64.39, b13: 67.04, b14: 69.33, b15: 71.27, c1: 73.22, c2: 77.02, c3: 80.33, c4: 81.88, c5: 83.71, c6: 85.2,
+};
 {
-  let t = 0.5;
-  LINES.forEach(([k, s, , gap = 0]) => { t += gap; TM[k] = t; t += s.length / 7.6 + 0.25; TE[k] = t; });
-  END = t + 1.2;
+  LINES.forEach(([k], i) => { TM[k] = VOICE[k]; });
+  LINES.forEach(([k], i) => { TE[k] = i + 1 < LINES.length ? VOICE[LINES[i + 1][0]] - 0.15 : 87.2; });
+  END = 87.2 + 0.9;
 }
 const T = (k: string) => TM[k];
 
@@ -205,7 +209,7 @@ const KeyWord: React.FC = () => {
   const [k, s, kw] = LINES[idx];
   const next = idx + 1 < LINES.length ? T(LINES[idx + 1][0]) : END;
   const st = T(k) + 0.03;
-  const dur = s.length / 7.6;
+  const dur = Math.max(0.6, TE[k] - T(k));
   const chars = [...kw];
   const step = Math.min(0.17, (dur * 0.75) / chars.length);
   const plateHide = PLATES.some(([a, d]) => t > a + 0.1 && t < a + d + 0.2);
@@ -401,8 +405,8 @@ const Intro: React.FC = () => {
       <Tag x={780} y={1050} at={T("o3") + 0.25} center>65歳</Tag>
     </> : null}
     {t >= T("o4") ? <>
-      <Tag x={300} y={1120} at={T("o4") + 0.4} center solid={false} c={th.sub} fs={30}>毎年 −100万</Tag>
-      <Tag x={780} y={1120} at={T("o4") + 0.55} center solid={false} fs={30}>毎年 −100万</Tag>
+      <Tag x={300} y={1120} at={T("o4") + 0.4} center solid={false} c={th.sub} fs={28}>年金とは別に −100万/年</Tag>
+      <Tag x={780} y={1120} at={T("o4") + 0.55} center solid={false} fs={28}>年金とは別に −100万/年</Tag>
       <Brackets x={120} y={150} w={840} h={1120} at={T("o4") + 0.6} />
     </> : null}
     <Pulse x={540} y={470 - 0} from={0.9} until={T("o3")} r={190} period={0.7} />
@@ -419,7 +423,7 @@ const Note: React.FC<{ at: number }> = ({ at }) => {
   const f = useCurrentFrame();
   const th = useTh();
   if (tt(f) < at) return null;
-  return <div style={{ position: "absolute", left: 120, right: 120, top: 1262, textAlign: "center", ...K, fontSize: 28, color: th.ink, opacity: ease(f, at, 0.4), background: th.card, border: `2px dashed ${th.sub}`, borderRadius: 12, padding: "6px 10px" }}>※イメージ：預金0.4%・米国債5%で計算。税金・為替は考えていません</div>;
+  return <div style={{ position: "absolute", left: 120, right: 120, top: 1262, textAlign: "center", ...K, fontSize: 30, lineHeight: 1.3, color: th.ink, opacity: ease(f, at, 0.4), background: th.bg2, border: `2px dashed ${th.sub}`, borderRadius: 12, padding: "6px 10px" }}>※イメージ：預金0.4%・米国債5%で計算<br />税金・為替は考えていません</div>;
 };
 
 // 01 Aさん
@@ -601,14 +605,15 @@ const SceneC: React.FC = () => {
 
 const Scenes: React.FC = () => <><Intro /><SceneA /><SceneB /><SceneG /><SceneC /></>;
 export const RETIRE_BARA_FRAMES = F(END + 0.4);
-const RetireBaraBase: React.FC<{ theme: BaraTheme }> = ({ theme }) => {
+const RetireBaraBase: React.FC<{ theme: BaraTheme; voice?: boolean }> = ({ theme, voice }) => {
   const f = useCurrentFrame();
   const sway = Math.sin(f / 70) * 2;
   return <ThemeCtx.Provider value={theme}>
     <AbsoluteFill style={{ fontFamily: FONT, overflow: "hidden", background: theme.bg }}>
+      {voice ? <Audio src={staticFile("retire-narration.wav")} /> : null}
       <Bg />
       <AbsoluteFill style={{ transform: `translateY(${sway}px) scale(${1 + Math.sin(f / 200) * 0.004})` }}><Scenes /></AbsoluteFill>
-      {tt(f) >= T("a1") ? <div style={{ position: "absolute", left: 0, right: 0, top: 1296, textAlign: "center", ...K, fontSize: 26, color: theme.sub }}>※イメージ（預金0.4%・米国債5%・税金と為替は考えない）</div> : null}
+      {tt(f) >= T("a1") ? <div style={{ position: "absolute", left: 0, right: 0, top: 1272, textAlign: "center" }}><span style={{ display: "inline-block", ...K, fontSize: 30, color: theme.ink, background: theme.bg2, borderRadius: 10, padding: "2px 16px" }}>※イメージ（預金0.4%・米国債5%・税金と為替は考えない）</span></div> : null}
       <KeyWord />
     </AbsoluteFill>
   </ThemeCtx.Provider>;
@@ -616,3 +621,4 @@ const RetireBaraBase: React.FC<{ theme: BaraTheme }> = ({ theme }) => {
 export const RetireBaraPaper: React.FC = () => <RetireBaraBase theme={BARA_THEMES.paper} />;
 export const RetireBaraNeon: React.FC = () => <RetireBaraBase theme={BARA_THEMES.neon} />;
 export const RetireBaraGreen: React.FC = () => <RetireBaraBase theme={BARA_THEMES.green} />;
+export const RetireBaraVoice: React.FC = () => <RetireBaraBase theme={BARA_THEMES.neon} voice />;

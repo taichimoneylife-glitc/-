@@ -82,7 +82,7 @@ import { RetireReport, RETIRE_REPORT_FRAMES } from "./RetireReport";
 import { RetireRiver, RETIRE_RIVER_FRAMES } from "./RetireRiver";
 import { RetirePhone, RETIRE_PHONE_FRAMES } from "./RetirePhone";
 import { RetireGame, RETIRE_GAME_FRAMES } from "./RetireGame";
-import { RetireBaraPaper, RetireBaraNeon, RetireBaraGreen, RETIRE_BARA_FRAMES } from "./RetireBara";
+import { RetireBaraVoice, RetireBaraPaper, RetireBaraNeon, RetireBaraGreen, RETIRE_BARA_FRAMES } from "./RetireBara";
 import { TashiReel, TASHI_FRAMES } from "./TashiReel";
 import { EffectsPractice, EFFECTS_FRAMES } from "./EffectsPractice";
 import { JidouFull, JIDOU_FULL_FRAMES, JidouHookOnly, JIDOU_HOOK_FRAMES } from "./JidouHook";
@@ -131,6 +131,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="RetireRiver" component={RetireRiver} durationInFrames={RETIRE_RIVER_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RetirePhone" component={RetirePhone} durationInFrames={RETIRE_PHONE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RetireGame" component={RetireGame} durationInFrames={RETIRE_GAME_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="RetireBaraVoice" component={RetireBaraVoice} durationInFrames={RETIRE_BARA_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RetireBaraPaper" component={RetireBaraPaper} durationInFrames={RETIRE_BARA_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RetireBaraNeon" component={RetireBaraNeon} durationInFrames={RETIRE_BARA_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RetireBaraGreen" component={RetireBaraGreen} durationInFrames={RETIRE_BARA_FRAMES} fps={30} width={1080} height={1920} />
