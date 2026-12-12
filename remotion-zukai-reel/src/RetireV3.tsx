@@ -260,6 +260,8 @@ const FOCUS = (): Focus[] => [
   { a: T("b5") + 0.4, b: T("b6") - 0.25, x: 528, y: 1010, w: 462, h: 130, z: 1.2 },
   { a: T("b12") + 0.25, b: T("b13") - 0.25, x: 600, y: 770, w: 380, h: 120, z: 1.28 },
   { a: T("c2") + 0.6, b: T("c3") - 0.3, x: 150, y: 860, w: 840, h: 320, z: 1.0 },
+  { a: T("c3") + 0.35, b: T("c4") + 0.05, x: 110, y: 380, w: 410, h: 640, z: 1.0 },
+  { a: T("c4") + 0.3, b: T("c5") - 0.1, x: 560, y: 380, w: 410, h: 640, z: 1.0 },
 ];
 const focusAt = (t: number) => {
   for (const q of FOCUS()) {
@@ -592,25 +594,64 @@ const SceneC: React.FC = () => {
         </> : null}
       </div>
       {last ? <div style={{ opacity: lastIn }}>
-        <Abs x={110} y={400} style={{ display: "flex", gap: 40 }}>
-          <FlipIn at={T("c3")}><div style={{ width: 410, height: 470, background: "#fff", border: `6px solid ${RED}`, borderRadius: 26, boxShadow: "0 20px 40px rgba(0,0,0,0.14)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, overflow: "hidden", position: "relative" }}>
-            <svg width={200} height={200}><path d={`M100,${20 + ((f * 3) % 40)} L100,${150 + ((f * 3) % 40) * 0.2} M50,105 L100,160 L150,105`} fill="none" stroke={RED} strokeWidth={18} strokeLinecap="round" strokeLinejoin="round" /></svg>
-            <div style={{ ...K, fontSize: 46, color: RED, textAlign: "center", lineHeight: 1.25 }}>減っていく<br />お金で暮らす</div>
-          </div></FlipIn>
-          <FlipIn at={T("c4")}><div style={{ width: 410, height: 470, background: "#fff", border: `6px solid ${GRN}`, borderRadius: 26, boxShadow: "0 20px 40px rgba(0,0,0,0.14)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, overflow: "hidden", position: "relative" }}>
-            <div style={{ position: "relative", width: 260, height: 200 }}>
-              {[0, 1, 2, 3, 4].map((i) => { const ph = ((f / 30 + i * 0.45) % 2.25) / 2.25; return <div key={i} style={{ position: "absolute", left: 30 + i * 45, top: -60 + ph * 220, opacity: ph < 0.85 ? 1 : (1 - ph) * 6 }}><Coin s={60} spin={f / 5 + i} /></div>; })}
-            </div>
-            <div style={{ ...K, fontSize: 46, color: GRN, textAlign: "center", lineHeight: 1.25 }}>入ってくる<br />お金で暮らす</div>
-          </div></FlipIn>
-        </Abs>
-        <Abs x={0} y={950} style={{ width: 1080, textAlign: "center" }}>
-          <div><Rise at={T("c5")} text="お金の置き場所ひとつで" style={{ ...K, fontSize: 52, color: INK }} /></div>
-          <div style={{ marginTop: 10 }}><Rise at={T("c6")} text="老後の暮らし方が変わる" style={{ ...K, fontSize: 66, color: GRN }} /></div>
-        </Abs>
+        <EndCards />
       </div> : null}
+      <FlashEnd />
     </div>
   );
+};
+
+// ── 締め：2人のカード（減る／入る）→ 縮んで上へ「置き場所」→ 全面の板で「変わる」 ──
+const EndCards: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  const e5 = grow(f, T("c5") - 0.15, 16);
+  const coinsB = Array.from({ length: 14 }, (_, i) => T("c4") + 0.25 + i * 0.38);
+  const chipsA = Array.from({ length: 9 }, (_, i) => T("c3") + 0.35 + i * 0.55);
+  const bounce = coinsB.reduce((m, at) => { const d = t - at - 0.45; return d > 0 && d < 0.3 ? Math.max(m, Math.sin((d / 0.3) * Math.PI) * 0.1) : m; }, 0);
+  const wallet = (sc = 1) => <div style={{ transform: `scale(${sc})`, transformOrigin: "50% 80%", width: 200, height: 110, borderRadius: 24, background: "#8B5E3C", border: `5px solid ${INK}`, boxSizing: "border-box", position: "relative", boxShadow: "0 12px 22px rgba(0,0,0,0.18)" }}>
+    <div style={{ position: "absolute", right: -5, top: 28, width: 60, height: 50, borderRadius: "14px 0 0 14px", background: "#A9754C", border: `5px solid ${INK}` }} />
+  </div>;
+  return <>
+    <div style={{ position: "absolute", left: 110, top: 380, width: 860, height: 640, transformOrigin: "50% 0%", transform: `translateY(${-200 * e5}px) scale(${1 - 0.35 * e5})` }}>
+      {/* Aさん：減っていく */}
+      <Abs x={0} y={0}><DrawIn at={T("c3")} w={410} h={640} c={RED} r={28}><div style={{ position: "relative", width: 410, height: 640, background: "#fff", border: `6px solid ${RED}`, borderRadius: 28, boxSizing: "border-box", overflow: "hidden", boxShadow: "0 20px 40px rgba(0,0,0,0.12)" }}>
+        <Abs x={85} y={100}><Person n="rt_man_a_worry" s={240} at={T("c3") + 0.15} /></Abs>
+        <Abs x={100} y={370}>{wallet(1 - Math.max(0, Math.sin((t - T("c3")) * 9)) * 0.03 * (t > T("c3") ? 1 : 0))}</Abs>
+        {chipsA.map((at, i) => <FallChip key={i} at={at} x={205} y={460} seed={100 + i} />)}
+        <Abs x={0} y={26} style={{ width: 410, textAlign: "center" }}><span style={{ ...K, fontSize: 50, color: RED, whiteSpace: "nowrap" }}>減っていく お金</span></Abs>
+      </div></DrawIn></Abs>
+      {/* Bさん：入ってくる */}
+      <Abs x={450} y={0}><DrawIn at={T("c4")} w={410} h={640} c={GRN} r={28}><div style={{ position: "relative", width: 410, height: 640, background: "#fff", border: `6px solid ${GRN}`, borderRadius: 28, boxSizing: "border-box", overflow: "hidden", boxShadow: "0 20px 40px rgba(0,0,0,0.12)" }}>
+        <Abs x={85} y={100}><Person n="rt_man_b" s={240} at={T("c4") + 0.15} k={1} /></Abs>
+        <Abs x={105} y={370}>{wallet(1 + bounce)}</Abs>
+        {coinsB.map((at, i) => <CoinArc key={i} at={at} x0={60 + rnd(i + 3) * 290} y0={-40} x1={205} y1={410} h={-30} dur={0.45} s={50} label={i % 3 === 0 ? "+50万" : undefined} seed={120 + i} />)}
+        <Abs x={0} y={26} style={{ width: 410, textAlign: "center" }}><span style={{ ...K, fontSize: 50, color: GRN, whiteSpace: "nowrap" }}>入ってくる お金</span></Abs>
+      </div></DrawIn></Abs>
+    </div>
+    {/* 置き場所のちがい */}
+    {t >= T("c5") ? <>
+      <Abs x={394 - 150} y={622} style={{ width: 300, textAlign: "center" }}><Pop at={T("c5") + 0.25}><span style={{ display: "inline-block", background: DEP, color: "#fff", ...K, fontSize: 38, padding: "8px 24px", borderRadius: 999, whiteSpace: "nowrap" }}>全部 預金</span></Pop></Abs>
+      <Abs x={687 - 160} y={622} style={{ width: 320, textAlign: "center" }}><Pop at={T("c5") + 0.45}><span style={{ display: "inline-block", background: GOLD, color: INK, ...K, fontSize: 38, padding: "8px 24px", borderRadius: 999, whiteSpace: "nowrap" }}>半分を 米国債</span></Pop></Abs>
+      <Abs x={0} y={790} style={{ width: 1080, textAlign: "center" }}><Rise at={T("c5") + 0.1} text="お金の置き場所ひとつで" step={0.05} style={{ ...K, fontSize: 70, color: INK }} /></Abs>
+    </> : null}
+  </>;
+};
+const FlashEnd: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  const at = T("c6") - 0.05;
+  if (t < at) return null;
+  const w = grow(f, at, 6);
+  const z = 1 + Math.max(0, t - at - 0.6) * 0.025;
+  return <div style={{ position: "absolute", left: -300, top: -400, width: 1680, height: 2700, background: `radial-gradient(circle at 50% 30%, #3DBE7E, ${GRN} 70%)`, clipPath: `inset(0 ${100 - 100 * w}% 0 0)` }}>
+    <div style={{ position: "absolute", left: 300, top: 400 + 470, width: 1080, textAlign: "center", transform: `scale(${z})`, transformOrigin: "50% 40%" }}>
+      <div><Rise at={at + 0.15} text="お金の置き場所ひとつで" step={0.03} style={{ ...K, fontSize: 46, color: "rgba(255,255,255,0.85)" }} /></div>
+      <div style={{ marginTop: 18 }}><Rise at={at + 0.35} text="老後の暮らし方が" step={0.04} style={{ ...K, fontSize: 84, color: "#fff" }} /></div>
+      <div style={{ marginTop: 6 }}><Rise at={at + 0.75} text="変わる" step={0.1} style={{ ...K, fontSize: 230, color: "#FFE27A", textShadow: "0 10px 0 rgba(0,0,0,0.15)" }} /></div>
+    </div>
+    {Array.from({ length: 14 }).map((_, i) => { const d = ((t - at) * 0.5 + rnd(i)) % 1; return <div key={i} style={{ position: "absolute", left: 300 + 100 + rnd(i + 7) * 880, top: 400 + 1300 - d * 1200, width: 12, height: 12, borderRadius: 6, background: "#FFE27A", opacity: Math.sin(d * Math.PI) * 0.8 }} />; })}
+  </div>;
 };
 
 // 字幕：1字ずつ光って定着（ばらちゃん）→ 次の行の直前にぼけて消える
@@ -629,7 +670,7 @@ const TypeCap: React.FC = () => {
   const t = tt(f);
   let i = -1;
   SUBS.forEach(([s0], k) => { if (t >= s0) i = k; });
-  if (i < 0 || t > END) return null;
+  if (i < 0 || t > END || t >= T("c6") - 0.05) return null;
   const [st, raw] = SUBS[i];
   const nx = i + 1 < SUBS.length ? SUBS[i + 1][0] : END;
   const out = interpolate(t, [nx - 0.16, nx], [0, 1], clamp);
@@ -674,10 +715,10 @@ export const RetireV3: React.FC = () => {
       </AbsoluteFill>
       {/* 注意書き：最初は大きく、そのあと字幕の上に小さく残す */}
       {t >= T("o4") + 0.6 && t < T("a1") - 0.4 ? <div style={{ position: "absolute", left: 110, top: 1192, width: 860 }}><FlipIn at={T("o4") + 0.6}><div style={{ background: "rgba(255,255,255,0.96)", border: `4px dashed ${SUB}`, borderRadius: 16, padding: "8px 18px", ...K, fontSize: 30, color: INK, lineHeight: 1.3, textAlign: "center" }}>※イメージです。預金金利0.4%・米国債5%で計算。税金・為替は考えていません</div></FlipIn></div> : null}
-      {t >= T("a1") ? <div style={{ position: "absolute", left: 0, right: 0, top: 1262, display: "flex", justifyContent: "center" }}>
+      {t >= T("a1") && t < T("c6") - 0.05 ? <div style={{ position: "absolute", left: 0, right: 0, top: 1262, display: "flex", justifyContent: "center" }}>
         <div style={{ ...B, fontSize: 30, color: INK, background: "#FFFDF6", borderRadius: 12, padding: "4px 18px", whiteSpace: "nowrap" }}>※イメージ（預金0.4%・米国債5%・税金と為替は考えない）</div>
       </div> : null}
-      <div style={{ position: "absolute", left: 100, width: 880, top: 1322, height: 160, borderRadius: 40, background: "#FFFDF6", boxShadow: "0 8px 24px rgba(90,70,20,0.12)" }} />
+      {t < T("c6") - 0.05 ? <div style={{ position: "absolute", left: 100, width: 880, top: 1322, height: 160, borderRadius: 40, background: "#FFFDF6", boxShadow: "0 8px 24px rgba(90,70,20,0.12)" }} /> : null}
       <TypeCap />
     </AbsoluteFill>
   );
