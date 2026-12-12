@@ -77,6 +77,7 @@ import { KuriageReel, KURIAGE_FRAMES } from "./moshi/KuriageReel";
 import { BuffettReel, BUFFETT_FRAMES } from "./moshi/BuffettReel";
 import { IzokuReel, IZOKU_FRAMES } from "./IzokuReel";
 import { RetireReel, RETIRE_FRAMES } from "./RetireReel";
+import { RetireGame, RETIRE_GAME_FRAMES } from "./RetireGame";
 import { RetireBaraPaper, RetireBaraNeon, RetireBaraGreen, RETIRE_BARA_FRAMES } from "./RetireBara";
 import { TashiReel, TASHI_FRAMES } from "./TashiReel";
 import { EffectsPractice, EFFECTS_FRAMES } from "./EffectsPractice";
@@ -121,6 +122,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="BuffettReel" component={BuffettReel} durationInFrames={BUFFETT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="IzokuReel" component={IzokuReel} durationInFrames={IZOKU_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RetireReel" component={RetireReel} durationInFrames={RETIRE_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="RetireGame" component={RetireGame} durationInFrames={RETIRE_GAME_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RetireBaraPaper" component={RetireBaraPaper} durationInFrames={RETIRE_BARA_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RetireBaraNeon" component={RetireBaraNeon} durationInFrames={RETIRE_BARA_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RetireBaraGreen" component={RetireBaraGreen} durationInFrames={RETIRE_BARA_FRAMES} fps={30} width={1080} height={1920} />
