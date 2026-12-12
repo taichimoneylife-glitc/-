@@ -341,30 +341,34 @@ const SceneC: React.FC = () => {
   const f = useCurrentFrame();
   const t = tt(f);
   if (t < T("c1") - 1) return null;
-  const g = grow(f, T("c1") + 0.3, 20);
-  const H = 520, base = 1000;
-  const hA = (SA[20] / 1100) * H * g, hB = ((SB[20] + 1000) / 1100) * H * g;
+  const cu = interpolate(t, [T("c1") + 0.2, T("c2") - 0.2], [65, 85], ease);
   const last = t >= T("c3");
   return (
     <div style={{ position: "absolute", left: XC, top: 0, width: 1080, height: 1920 }}>
       {!last ? <>
-        <Abs x={110} y={230}><div style={{ transform: `scale(${pop(f, T("c1") - 0.45)})` }}><Sticky c={INK}>85歳の手元のお金</Sticky></div></Abs>
-        <Abs x={110} y={380}><Show at={T("c1")}><div style={{ ...K, fontSize: 34, color: SUB }}>どちらも 2,000万円から、2,000万円を使った</div></Show></Abs>
-        {/* 棒 */}
-        <div style={{ position: "absolute", left: 230, top: base - hA, width: 220, height: hA, background: DEP, border: `5px solid ${INK}`, borderRadius: "14px 14px 0 0", boxSizing: "border-box" }} />
-        <div style={{ position: "absolute", left: 630, top: base - hB, width: 220, height: hB, background: `linear-gradient(${DEP} 0 ${(44 / 1044) * 100}%, ${GOLD} ${(44 / 1044) * 100}% 100%)`, border: `5px solid ${INK}`, borderRadius: "14px 14px 0 0", boxSizing: "border-box" }} />
-        <div style={{ position: "absolute", left: 150, top: base, width: 780, height: 5, background: INK }} />
-        <Abs x={230} y={base + 16} style={{ width: 220, textAlign: "center" }}><div style={{ ...K, fontSize: 40, color: DEP }}>Aさん</div></Abs>
-        <Abs x={630} y={base + 16} style={{ width: 220, textAlign: "center" }}><div style={{ ...K, fontSize: 40, color: GOLDD }}>Bさん</div></Abs>
-        {g > 0.9 ? <>
-          <Abs x={190} y={base - hA - 80} style={{ width: 300, textAlign: "center" }}><div style={{ ...K, fontSize: 44, color: RED, transform: `scale(${pop(f, T("c1") + 1.0)})` }}>約90万円</div></Abs>
-          <Abs x={590} y={base - hB - 80} style={{ width: 300, textAlign: "center" }}><div style={{ ...K, fontSize: 44, color: GRN, transform: `scale(${pop(f, T("c1") + 1.1)})` }}>約1,040万円</div></Abs>
+        <Abs x={110} y={230}><div style={{ transform: `scale(${pop(f, T("c1") - 0.45)})` }}><Sticky c={INK}>2人をくらべると</Sticky></div></Abs>
+        {/* 凡例 */}
+        <Abs x={110} y={350}><Show at={T("c1")}><div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}><div style={{ width: 60, height: 10, borderRadius: 5, background: RED }} /><span style={{ ...K, fontSize: 34, color: RED }}>Aさん：預金だけ → 減るばかり</span></div>
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}><div style={{ width: 60, height: 10, borderRadius: 5, background: GRN }} /><span style={{ ...K, fontSize: 34, color: GRN }}>Bさん：利息を受け取りながら楽しむ</span></div>
+        </div></Show></Abs>
+        <Axes at={T("c1") - 0.3} />
+        <Series arr={SA} upto={cu} c={RED} fill="rgba(232,72,72,0.10)" />
+        <Series arr={SB} upto={cu} c={GRN} base={1000} fill="rgba(46,160,100,0.10)" />
+        {/* Bさん：2年ごとに利息のコイン */}
+        {[67, 69, 71, 73, 75, 77, 79, 81, 83].map((a, i) => cu >= a ? <div key={i} style={{ position: "absolute", left: gx(a) - 24, top: gy(lerpArr(SB, a) + 1000) - 70 - Math.min(1, (cu - a) * 2) * 10, opacity: Math.max(0.35, 1 - (cu - a) * 0.2), transform: `scale(${Math.min(1, (cu - a) * 3)})` }}><Coin s={46} /></div> : null)}
+        {/* Aさん：−100万が落ちていく */}
+        {[68, 72, 76, 80].map((a, i) => cu >= a ? <div key={i} style={{ position: "absolute", left: gx(a) - 50, top: gy(lerpArr(SA, a)) + 18 + Math.min(1, (cu - a) / 2) * 50, opacity: Math.max(0, 1 - (cu - a) / 2.5), ...K, fontSize: 30, color: RED, whiteSpace: "nowrap" }}>−100万</div> : null)}
+        {cu >= 85 ? <>
+          <PtLabel age={85} v={SA[20]} at={T("c2") - 0.4} c={RED} text="約90万円" dx={-110} dy={-90} />
+          <PtLabel age={85} v={SB[20] + 1000} at={T("c2") - 0.4} c={GRN} text="約1,040万円" dx={-110} dy={-100} />
         </> : null}
         {/* 差 */}
         {t >= T("c2") ? <>
-          <div style={{ position: "absolute", left: 480, top: base - hB, width: 6, height: hB - hA, background: RED, opacity: fadeIn(f, T("c2")) }} />
-          <div style={{ position: "absolute", left: 470, top: base - hB, width: 26, height: 6, background: RED }} /><div style={{ position: "absolute", left: 470, top: base - hA, width: 26, height: 6, background: RED }} />
-          <Abs x={300} y={base - hB + 140}><Stamp c={RED} at={T("c2") + 0.4} fs={54} rot={-6}>差 約960万円</Stamp></Abs>
+          <div style={{ position: "absolute", left: gx(85) + 26, top: gy(SB[20] + 1000), width: 6, height: (gy(SA[20]) - gy(SB[20] + 1000)) * grow(f, T("c2"), 12), background: RED }} />
+          <div style={{ position: "absolute", left: gx(85) + 16, top: gy(SB[20] + 1000), width: 26, height: 6, background: RED }} />
+          {grow(f, T("c2"), 12) > 0.95 ? <div style={{ position: "absolute", left: gx(85) + 16, top: gy(SA[20]), width: 26, height: 6, background: RED }} /> : null}
+          <Abs x={170} y={gy(720)}><Stamp c={RED} at={T("c2") + 0.4} fs={54} rot={-6}>差 約960万円</Stamp></Abs>
         </> : null}
       </> : <>
         {/* 減っていくお金 vs 入ってくるお金 */}
