@@ -77,6 +77,7 @@ import { KuriageReel, KURIAGE_FRAMES } from "./moshi/KuriageReel";
 import { BuffettReel, BUFFETT_FRAMES } from "./moshi/BuffettReel";
 import { IzokuReel, IZOKU_FRAMES } from "./IzokuReel";
 import { RetireReel, RETIRE_FRAMES } from "./RetireReel";
+import { RetireReport, RETIRE_REPORT_FRAMES } from "./RetireReport";
 import { RetireRiver, RETIRE_RIVER_FRAMES } from "./RetireRiver";
 import { RetirePhone, RETIRE_PHONE_FRAMES } from "./RetirePhone";
 import { RetireGame, RETIRE_GAME_FRAMES } from "./RetireGame";
@@ -124,6 +125,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="BuffettReel" component={BuffettReel} durationInFrames={BUFFETT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="IzokuReel" component={IzokuReel} durationInFrames={IZOKU_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RetireReel" component={RetireReel} durationInFrames={RETIRE_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="RetireReport" component={RetireReport} durationInFrames={RETIRE_REPORT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RetireRiver" component={RetireRiver} durationInFrames={RETIRE_RIVER_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RetirePhone" component={RetirePhone} durationInFrames={RETIRE_PHONE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="RetireGame" component={RetireGame} durationInFrames={RETIRE_GAME_FRAMES} fps={30} width={1080} height={1920} />
