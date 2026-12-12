@@ -69,7 +69,8 @@ const Win: React.FC<{ a: number; b: number; children: React.ReactNode }> = ({ a,
   if (t < a - 0.05 || t > b + 0.35) return null;
   const i = ease(f, a, 0.35), o = 1 - ease(f, b, 0.3, Easing.in(Easing.quad));
   const v = Math.min(i, o);
-  return <div style={{ position: "absolute", inset: 0, opacity: v, filter: v < 0.98 ? `blur(${(1 - v) * 16}px)` : undefined, transform: `scale(${1 + (1 - i) * 0.04 - (1 - o) * 0.03})`, transformOrigin: "50% 40%" }}>{children}</div>;
+  const drift = Math.min(1, Math.max(0, (t - a) / Math.max(1, b - a)));
+  return <div style={{ position: "absolute", inset: 0, opacity: v, filter: v < 0.98 ? `blur(${(1 - v) * 16}px)` : undefined, transform: `scale(${1 + (1 - i) * 0.04 - (1 - o) * 0.03 + drift * 0.035}) translateY(${-drift * 14}px)`, transformOrigin: "50% 45%" }}>{children}</div>;
 };
 // 線が描かれる（SVGのパス）
 const Draw: React.FC<{ d: string; at: number; dur?: number; c?: string; w?: number; fill?: string; dash?: boolean; glow?: boolean }> = ({ d, at, dur = 0.6, c, w = 5, fill = "none", dash, glow }) => {
@@ -103,14 +104,15 @@ const iconPaths = (k: IconKind): string[] => {
     case "flow": return ["M14 70 Q50 10 86 30", "M70 18 L86 30 L72 44"];
   }
 };
-const Icon: React.FC<{ k: IconKind; x: number; y: number; s: number; at: number; c?: string; w?: number; label?: string; hud?: string; badge?: boolean }> = ({ k, x, y, s, at, c, w = 5, label, hud, badge }) => {
+const Icon: React.FC<{ k: IconKind; x: number; y: number; s: number; at: number; c?: string; w?: number; label?: string; hud?: string; badge?: boolean; bob?: number }> = ({ k, x, y, s, at, c, w = 5, label, hud, badge, bob = 0 }) => {
   const f = useCurrentFrame();
   const th = useTh();
   if (tt(f) < at) return null;
   const paths = iconPaths(k);
   const step = 0.6 / paths.length;
   const bp = spring({ frame: f - F(at + 0.65), fps: 30, config: { damping: 10, stiffness: 180 } });
-  return <div style={{ position: "absolute", left: x - s / 2, top: y - s / 2, width: s, height: s }}>
+  const by = bob ? Math.sin((tt(f) - at) * 5) * bob : 0;
+  return <div style={{ position: "absolute", left: x - s / 2, top: y - s / 2 + by, width: s, height: s }}>
     <svg width={s} height={s} viewBox="0 0 100 100" style={{ overflow: "visible", filter: th.glow ? `drop-shadow(0 0 6px ${c ?? th.line}66)` : undefined }}>
       {paths.map((d, i) => <Draw key={i} d={d} at={at + i * step} dur={step * 1.6} c={c} w={w * (100 / s) * 1.6} />)}
     </svg>
@@ -160,6 +162,38 @@ const Travel: React.FC<{ at: number; d: string; dur?: number; c?: string; label?
   </>;
 };
 const PLATES: [number, number][] = [[T("a8") - 0.05, 1.3], [T("c2") + 0.5, 1.4]];
+// 止まらないための部品：広がる輪・流れ続ける光・ゆっくり脈打つ
+const Pulse: React.FC<{ x: number; y: number; from: number; until: number; r?: number; period?: number; c?: string }> = ({ x, y, from, until, r = 110, period = 1.0, c }) => {
+  const f = useCurrentFrame();
+  const th = useTh();
+  const t = tt(f);
+  if (t < from || t > until + period) return null;
+  const col = c ?? th.acc;
+  return <>{[0, 1].map((k) => { const ph = ((t - from) / period + k * 0.5) % 1; if (t - from < k * period * 0.5) return null; const live = t < until || ph > (until - from) / period % 1; return live ? <div key={k} style={{ position: "absolute", left: x - r * ph, top: y - r * ph, width: r * 2 * ph, height: r * 2 * ph, borderRadius: "50%", border: `${Math.max(1, 5 * (1 - ph))}px solid ${col}`, opacity: (1 - ph) * 0.8 }} /> : null; })}</>;
+};
+const FlowLoop: React.FC<{ d: string; from: number; until: number; period?: number; dur?: number; r?: number; c?: string; label?: string }> = ({ d, from, until, period = 0.7, dur = 0.6, r = 9, c, label }) => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  if (t < from || t > until + dur + 0.9) return null;
+  const n0 = Math.max(0, Math.floor((t - from - dur - 0.9) / period)), n1 = Math.floor((Math.min(t, until) - from) / period);
+  const items: number[] = [];
+  for (let k = n0; k <= n1; k++) items.push(k);
+  return <>{items.map((k) => <Travel key={k} at={from + k * period} d={d} dur={dur} r={r} c={c} label={label && k % 3 === 0 ? label : undefined} />)}</>;
+};
+const Spin: React.FC<{ x: number; y: number; s: number; at: number; c?: string }> = ({ x, y, s, at, c }) => {
+  const f = useCurrentFrame();
+  const th = useTh();
+  if (tt(f) < at) return null;
+  const col = c ?? th.line;
+  const a = (tt(f) - at) * 300;
+  const o = ease(f, at, 0.4);
+  return <svg width={s} height={s} viewBox="0 0 100 100" style={{ position: "absolute", left: x - s / 2, top: y - s / 2, opacity: o, overflow: "visible" }}>
+    <circle cx={50} cy={50} r={40} fill="none" stroke={col} strokeWidth={5} />
+    {Array.from({ length: 12 }).map((_, i) => <line key={i} x1={50} y1={14} x2={50} y2={i % 3 === 0 ? 22 : 18} stroke={col} strokeWidth={3} transform={`rotate(${i * 30} 50 50)`} />)}
+    <line x1={50} y1={50} x2={50} y2={20} stroke={th.acc} strokeWidth={5} strokeLinecap="round" transform={`rotate(${a} 50 50)`} />
+    <line x1={50} y1={50} x2={70} y2={50} stroke={col} strokeWidth={5} strokeLinecap="round" transform={`rotate(${a / 12} 50 50)`} />
+  </svg>;
+};
 // 大きな単語（声に合わせて1字ずつ）
 const KeyWord: React.FC = () => {
   const f = useCurrentFrame();
@@ -342,7 +376,7 @@ const Intro: React.FC = () => {
   const f = useCurrentFrame();
   const th = useTh();
   const t = tt(f);
-  const cnt = interpolate(f - F(0.6), [0, 36], [0, 2000], { ...clamp, easing: OUT });
+  const cnt = interpolate(f - F(0.6), [0, 60], [0, 2000], { ...clamp, easing: Easing.out(Easing.quad) });
   const split = ease(f, T("o2") + 0.4, 0.6, INOUT);
   const shrink = ease(f, T("o3") - 0.2, 0.5, INOUT); // 場所を空ける
   return <Win a={0} b={T("a1") - 0.25}>
@@ -371,6 +405,13 @@ const Intro: React.FC = () => {
       <Tag x={780} y={1120} at={T("o4") + 0.55} center solid={false} fs={30}>毎年 −100万</Tag>
       <Brackets x={120} y={150} w={840} h={1120} at={T("o4") + 0.6} />
     </> : null}
+    <Pulse x={540} y={470 - 0} from={0.9} until={T("o3")} r={190} period={0.7} />
+    {[300, 780].map((x, i) => <Pulse key={i} x={x} y={890} from={T("o3") - 0.2} until={T("a1") - 0.5} r={130} period={0.8} c={i ? th.acc : th.sub} />)}
+    {t >= T("o4") + 0.6 ? [300, 780].map((x, i) => { const p = interpolate(t, [T("o4") + 0.7, T("a1") - 0.4], [0, 1], clamp); return <div key={i} style={{ position: "absolute", left: x - 150, top: 1190, width: 300, opacity: ease(f, T("o4") + 0.6, 0.3) }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 16, letterSpacing: 2, color: th.sub }}><span>65</span><span>{Math.round(65 + p * 20)}</span><span>85</span></div>
+      <div style={{ height: 22, borderRadius: 11, background: th.faint, overflow: "hidden" }}><div style={{ width: `${p * 100}%`, height: "100%", background: i ? th.acc : th.sub }} /></div>
+    </div>; }) : null}
+    {[300, 780].map((x, i) => <FlowLoop key={i} d={`M${x} 1150 L${x} 1240`} from={T("o4") + 0.8 + i * 0.25} until={T("a1") - 0.5} period={0.5} dur={0.45} r={9} c={i ? th.acc : th.sub} />)}
     <Note at={T("o4") + 1.0} />
   </Win>;
 };
@@ -394,17 +435,26 @@ const SceneA: React.FC = () => {
     <Chapter no="01" title="Aさん：全部 預金" at={s0} until={s1} hud="CASE A — DEPOSIT ONLY" />
     <div style={{ position: "absolute", inset: 0, transform: `translateX(${shake}px)` }}>
       {/* 銀行と預金 */}
-      <div style={{ position: "absolute", inset: 0, transform: `translate(${toChart * 330}px, ${-toChart * 260}px) scale(${1 - toChart * 0.55})`, transformOrigin: "50% 50%" }}>
+      <div style={{ position: "absolute", inset: 0, transform: `translate(${toChart * 330}px, ${-toChart * 260}px) scale(${1 - toChart * 0.55})`, transformOrigin: "50% 50%", opacity: 1 - ease(f, T("a9") - 0.3, 0.3) }}>
         <Icon k="bank" x={540} y={620} s={260} at={s0 + 0.9} c={th.sub} hud="BANK DEPOSIT" />
         <Abs x={0} y={800} style={{ width: 1080, textAlign: "center", opacity: ease(f, s0 + 1.2, 0.3) * (1 - toChart) }}><Odo value={2000} fs={84} color={th.ink} /></Abs>
         {t >= T("a2") ? <Tag x={540} y={930} at={T("a2") + 0.1} center c={th.neg} solid={false} fs={34}>利息 ほぼゼロ（0.4%）</Tag> : null}
+        {t >= T("a2") + 0.3 ? <div style={{ position: "absolute", left: 290, top: 1010, width: 500, opacity: ease(f, T("a2") + 0.3, 0.3) * (1 - toChart) }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 16, letterSpacing: 2, color: th.sub }}><span>RATE {(interpolate(t, [T("a2") + 0.4, T("a2") + 1.2], [0, 0.4], clamp)).toFixed(1)}%</span><span>5.0%</span></div>
+          <div style={{ height: 14, borderRadius: 7, border: `2px solid ${th.faint}`, overflow: "hidden" }}><div style={{ width: `${interpolate(t, [T("a2") + 0.4, T("a2") + 1.2], [0, 8], clamp)}%`, height: "100%", background: th.sub }} /></div>
+        </div> : null}
+        <Pulse x={540} y={620} from={s0 + 1.5} until={T("a3") - 0.4} r={230} period={0.8} c={th.sub} />
+        <FlowLoop d="M540 380 L540 560" from={s0 + 1.2} until={T("a3") - 0.5} period={0.3} dur={0.35} r={11} c={th.sub} />
       </div>
-      {t >= T("a3") - 0.4 ? <>
+      {t >= T("a3") - 0.4 ? <div style={{ position: "absolute", inset: 0, transform: `scale(${1 + ease(f, T("a9") - 0.2, T("b1") - T("a9"), INOUT) * 0.04})`, transformOrigin: "540px 900px" }}>
+        {t >= T("a7") && t < T("a9") ? <svg width={1080} height={1300} style={{ position: "absolute", left: 0, top: 0 }}><path d={`M${gx(65)} ${gy(SA[0])} ${Array.from({ length: 21 }).map((_, i) => `L${gx(65 + i)} ${gy(SA[i])}`).join(" ")} L${gx(85)} ${GY0} L${gx(65)} ${GY0} Z`} fill={th.ink} opacity={0.05 + 0.12 * Math.abs(Math.sin((t - T("a7")) * 5))} /></svg> : null}
         <Axes at={T("a3") - 0.3} />
         <Series id="a" arr={SA} upto={upto} c={t >= T("a7") ? th.ink : th.sub} />
         {[67, 69, 71, 73, 75, 77, 79, 81, 83].map((a, i) => { const at = interpolate(a, [65, 75, 85], [T("a3"), T("a4") + 0.3, T("a5") + 0.3]); return <Travel key={i} at={at} d={`M${gx(a)} ${gy(at20(SA, a))} L${gx(a) + 6} ${gy(at20(SA, a)) + 90}`} dur={0.45} c={th.sub} r={7} label={i % 3 === 0 ? "−100万" : undefined} ly={150} />; })}
+        <Pulse x={gx(upto)} y={gy(at20(SA, upto))} from={T("a3")} until={T("a9")} r={70} period={0.8} c={t >= T("a7") ? th.ink : th.sub} />
         <Pt age={75} v={SA[10]} at={T("a4") + 0.3} text="約1,060万" c={th.ink} dy={-110} />
         <Pt age={85} v={SA[20]} at={T("a5") + 0.3} text="約90万" c={th.ink} dx={-90} dy={-120} />
+        {t >= T("a6") && t < T("a8") ? <div style={{ position: "absolute", left: 580, top: 405, width: 150, height: 150, opacity: ease(f, T("a6"), 0.3) }}><div style={{ width: 150, height: 150, transform: `scaleX(${Math.cos((t - T("a6")) * 4)})`, borderRadius: "50%", border: `6px solid ${th.sub}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 40, color: th.ink, boxSizing: "border-box" }}>90万</div></div> : null}
         {/* 残高の大きな数字 */}
         {t < T("a6") ? <Abs x={120} y={420}><div style={{ fontFamily: MONO, fontSize: 18, letterSpacing: 3, color: th.sub }}>BALANCE @ {Math.floor(upto)}</div><Odo value={at20(SA, upto)} fs={76} color={th.ink} /></Abs> : null}
         {t >= T("a6") && t < T("a9") ? <Abs x={120} y={420}><div style={{ opacity: ease(f, T("a6"), 0.3) }}><div style={{ fontFamily: MONO, fontSize: 18, letterSpacing: 3, color: th.sub }}>INTEREST / 20Y</div><div style={{ ...K, fontSize: 60, color: th.ink }}>約90万円 <span style={{ fontSize: 30, color: th.sub }}>だけ</span></div></div></Abs> : null}
@@ -417,8 +467,9 @@ const SceneA: React.FC = () => {
         {t >= T("a9") ? <Abs x={120} y={400}><div style={{ position: "relative", display: "inline-block", ...K, fontSize: 44, color: th.sub, opacity: ease(f, T("a9"), 0.3) }}>あと何年 生きられるか
           {t >= T("a10") ? <div style={{ position: "absolute", left: 0, top: "50%", height: 6, width: `${ease(f, T("a10"), 0.3) * 100}%`, background: th.ink }} /> : null}
         </div>{t >= T("a10") + 0.2 ? <div style={{ ...K, fontSize: 58, color: th.ink, marginTop: 6, opacity: ease(f, T("a10") + 0.2, 0.3), transform: `translateY(${(1 - ease(f, T("a10") + 0.2, 0.3)) * 20}px)` }}>あと何年 お金が持つか</div> : null}</Abs> : null}
-      </> : null}
+      </div> : null}
     </div>
+    {t >= T("a9") ? <Spin x={860} y={470} s={150} at={T("a9") + 0.1} /> : null}
     <Plate at={T("a8") - 0.05} dur={1.3} en="WARNING — BALANCE 0" sub="85歳の翌年" main="底をつく" dark />
   </Win>;
 };
@@ -435,12 +486,13 @@ const SceneB: React.FC = () => {
     <Chapter no="02" title="Bさん：半分を 米国債" at={s0} until={s1} hud="CASE B — HALF IN US BONDS" />
     <div style={{ position: "absolute", inset: 0, transform: `translateY(${-trip * 120}px) scale(${1 - trip * 0.15})`, transformOrigin: "50% 30%", opacity: 1 - trip, filter: trip > 0.05 ? `blur(${trip * 10}px)` : undefined }}>
       <Icon k="bank" x={depX} y={rowY} s={190} at={s0 + 0.9} c={th.sub} label="預金 1,000万" hud="DEPOSIT 0.4%" />
-      <Icon k="bond" x={bondX} y={rowY} s={190} at={s0 + 1.15} c={th.acc} label="米国債 1,000万" hud="US BOND 5% / 20Y" badge />
+      <Icon k="bond" x={bondX} y={rowY} s={190} at={s0 + 1.15} c={th.acc} label="米国債 1,000万" hud="US BOND 5% / 20Y" badge bob={6} />
+      <Pulse x={bondX} y={rowY} from={s0 + 1.8} until={T("b6") - 0.4} r={170} period={1.0} />
       {t >= T("b2") ? <><Tag x={bondX - 100} y={rowY + 175} at={T("b2") + 0.6} fs={28}>年5%</Tag><Tag x={bondX + 5} y={rowY + 175} at={T("b2") + 0.85} fs={28} solid={false}>20年満期</Tag></> : null}
       {t >= T("b3") ? <>
         <Icon k="wallet" x={walX} y={walY} s={150} at={T("b3")} c={th.line} label="使うお金" />
         <svg width={1080} height={1300} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><Draw d={`M${bondX} ${rowY + 120} C${bondX} ${walY - 40} ${walX + 140} ${walY - 20} ${walX + 85} ${walY - 20}`} at={T("b3") + 0.1} dur={0.5} c={th.acc} w={3} glow /></svg>
-        {[0, 1, 2, 3].map((i) => <Travel key={i} at={T("b3") + 0.5 + i * 0.6} d={`M${bondX} ${rowY + 120} C${bondX} ${walY - 40} ${walX + 140} ${walY - 20} ${walX + 85} ${walY - 20}`} dur={0.55} label={i === 0 ? "+50万" : undefined} lx={60} />)}
+        <FlowLoop d={`M${bondX} ${rowY + 120} C${bondX} ${walY - 40} ${walX + 140} ${walY - 20} ${walX + 85} ${walY - 20}`} from={T("b3") + 0.5} until={T("b6") - 0.4} period={0.65} dur={0.55} label="+50万" />
       </> : null}
       {t >= T("b4") ? <Abs x={160} y={1060} style={{ width: 760, opacity: 1 - trip }}>
         <div style={{ fontFamily: MONO, fontSize: 18, letterSpacing: 3, color: th.sub, marginBottom: 8 }}>SPEND / YEAR = 100</div>
@@ -455,6 +507,8 @@ const SceneB: React.FC = () => {
       <Travel at={at - 0.45} d={`M540 610 Q${(540 + x) / 2} 640 ${x} 860`} dur={0.45} r={9} />
       <Icon k={k} x={x} y={950} s={170} at={at} c={th.acc} label={l} />
     </React.Fragment>) : null}
+    {t >= T("b6") - 0.3 ? <svg width={1080} height={1300} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><Draw d="M180 1110 C330 1180 450 1050 540 1110 C630 1170 750 1050 900 1110" at={T("b6") + 0.2} dur={1.2} c={th.faint} w={3} /></svg> : null}
+    <FlowLoop d="M180 1110 C330 1180 450 1050 540 1110 C630 1170 750 1050 900 1110" from={T("b6") + 0.8} until={T("b9") - 0.3} period={0.9} dur={1.3} r={10} />
     {t >= T("b6") - 0.3 ? <Abs x={120} y={1200} style={{ width: 840, textAlign: "center" }}><div style={{ fontFamily: MONO, fontSize: 18, letterSpacing: 3, color: th.sub, opacity: ease(f, T("b6") + 0.5) }}>HALF OF EVERY TRIP = INTEREST</div></Abs> : null}
   </Win>;
 };
@@ -475,7 +529,7 @@ const SceneG: React.FC = () => {
     <div style={{ position: "absolute", left: 120, top: 214, ...K, fontSize: 42, color: th.ink, opacity: ease(f, s0, 0.3) }}><span style={{ color: th.acc, fontSize: 64 }}>02</span><span style={{ fontSize: 26, color: th.sub, margin: "0 18px 0 6px" }}>/03</span>Bさんの20年</div>
     <div style={{ position: "absolute", left: 120, top: 284, height: 3, width: 840, background: th.faint }} />
     <Abs x={600} y={330}><div style={{ textAlign: "right", width: 360, opacity: ease(f, s0 + 0.2, 0.3) }}><div style={{ fontFamily: MONO, fontSize: 18, letterSpacing: 3, color: th.sub }}>INTEREST TOTAL</div><Odo value={sum} fs={70} color={th.acc} /></div></Abs>
-    <div style={{ position: "absolute", inset: 0, transform: `scale(${1 - lift * 0.3})`, transformOrigin: "50% 61%" }}>
+    <div style={{ position: "absolute", inset: 0, transform: `scale(${(1 - lift * 0.3) * (1 + ease(f, T("b10") - 0.1, 1.0, INOUT) * 0.12 * (1 - lift))})`, transformOrigin: lift > 0 ? "50% 61%" : `${gx(85)}px ${gy(1000)}px` }}>
       <Axes at={s0 + 0.1} />
       {/* 米国債の帯 */}
       {upto > 65.01 ? <div style={{ position: "absolute", left: gx(65), top: gy(1000), width: gx(upto) - gx(65), height: gy(0) - gy(1000), background: `repeating-linear-gradient(135deg, ${th.acc}${th.glow ? "40" : "30"} 0 14px, ${th.acc}${th.glow ? "22" : "18"} 14px 28px)`, borderTop: `4px solid ${th.acc}`, boxShadow: mature ? `0 0 ${20 + pulse * 40}px ${th.acc}aa` : undefined, display: "flex", alignItems: "center", paddingLeft: 26, overflow: "hidden" }}>
@@ -485,6 +539,7 @@ const SceneG: React.FC = () => {
       {/* 毎年、帯から光が線へ */}
       {Array.from({ length: 10 }).map((_, i) => { const a = 66 + i * 2; const at = interpolate(a, [65, 85], [t0, t1]); return <Travel key={i} at={at} d={`M${gx(a)} ${gy(1000) + 10} Q${gx(a) + 20} ${gy(1000) - 60} ${gx(a + 0.5)} ${gy(at20(SB, a + 0.5) + 1000)}`} dur={0.4} r={8} label={i === 0 ? "+50万" : undefined} />; })}
       {mature ? <Tag x={gx(85) - 300} y={gy(500)} at={T("b11") + 0.8} fs={32}>満期で 1,000万 戻る</Tag> : null}
+      <Pulse x={gx(upto)} y={gy(at20(SB, upto) + 1000)} from={t0} until={T("b13")} r={70} period={0.8} />
       <Pt age={85} v={SB[20] + 1000} at={T("b12")} text="約1,040万" dx={-110} dy={-130} />
     </div>
     {/* 為替の注意（大きく） */}
@@ -495,8 +550,10 @@ const SceneG: React.FC = () => {
     </div></Abs> : null}
     {/* 家族 */}
     {t >= T("b13") - 0.2 ? <>
-      <Icon k="heart" x={330} y={520} s={170} at={T("b13")} c={th.acc} label="妻に残せる" />
+      <Icon k="heart" x={330} y={520} s={170} at={T("b13")} c={th.acc} label="妻に残せる" bob={8} />
       <Icon k="envelope" x={750} y={520} s={170} at={T("b14")} c={th.acc} label="孫にお年玉" />
+      <Pulse x={330} y={520} from={T("b13") + 0.6} until={s1} r={130} period={0.9} />
+      <FlowLoop d={`M${gx(85)} ${gy(1000) - 40} C900 700 800 650 750 600`} from={T("b14") + 0.6} until={s1 - 0.3} period={0.6} dur={0.6} />
       {t >= T("b15") ? <Tag x={540} y={735} at={T("b15")} center fs={40}>余裕がある</Tag> : null}
     </> : null}
   </Win>;
@@ -532,9 +589,11 @@ const SceneC: React.FC = () => {
     <Plate at={T("c2") + 0.5} dur={1.4} en="RESULT — AGE 85" sub="残ったお金の差" main="約960万円" />
     {/* 減っていくお金 vs 入ってくるお金 */}
     {t >= T("c3") - 0.1 ? <>
-      <Icon k="down" x={330} y={930} s={190} at={T("c3")} c={th.sub} label="減っていくお金" hud="DRAWDOWN" />
-      <Icon k="flow" x={750} y={930} s={190} at={T("c4")} c={th.acc} label="入ってくるお金" hud="INCOME" badge />
-      {t >= T("c4") + 0.5 ? Array.from({ length: 5 }).map((_, i) => <Travel key={i} at={T("c4") + 0.5 + i * 0.45} d={`M${660 + i * 40} 760 L${700 + i * 20} 900`} dur={0.4} r={7} />) : null}
+      <Icon k="down" x={330} y={930} s={190} at={T("c3")} c={th.sub} label="減っていくお金" hud="DRAWDOWN" bob={14} />
+      <Icon k="flow" x={750} y={930} s={190} at={T("c4")} c={th.acc} label="入ってくるお金" hud="INCOME" badge bob={8} />
+      <FlowLoop d="M750 760 C760 820 740 860 750 900" from={T("c4") + 0.5} until={END} period={0.45} dur={0.45} r={8} />
+      <FlowLoop d="M330 860 L330 1010" from={T("c3") + 0.5} until={END} period={0.6} dur={0.6} r={7} c={th.sub} />
+      {t >= T("c5") ? <div style={{ position: "absolute", left: 160, width: 760, top: 810 + ((t - T("c5")) * 220) % 380, height: 3, background: `linear-gradient(90deg, transparent, ${th.acc}, transparent)`, opacity: 0.6 }} /> : null}
       {t >= T("c5") ? <Brackets x={140} y={800} w={800} h={400} at={T("c5")} c={th.acc} /> : null}
     </> : null}
   </Win>;
