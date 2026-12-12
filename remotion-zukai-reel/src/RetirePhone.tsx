@@ -88,7 +88,7 @@ const Row: React.FC<{ icon: string; title: string; sub: string; amt: string; c: 
 const Header: React.FC<{ c: string; c2: string; label: string; bal: string; tone?: string; sub?: React.ReactNode; pulse?: number }> = ({ c, c2, label, bal, tone = "#fff", sub, pulse = 0 }) => (
   <div style={{ position: "absolute", left: 22, top: 120, width: SW - 44, height: 300, borderRadius: 36, background: `linear-gradient(135deg, ${c}, ${c2})`, boxShadow: `0 20px 40px ${c}55`, color: "#fff", padding: "30px 34px", boxSizing: "border-box", transform: `scale(${1 + pulse * 0.04})` }}>
     <div style={{ fontFamily: FONT, fontWeight: 700, fontSize: 26, opacity: 0.85 }}>{label}</div>
-    <div style={{ fontFamily: NUM, fontWeight: 800, fontSize: 70, marginTop: 18, color: tone, letterSpacing: -1, whiteSpace: "nowrap" }}>{bal}<span style={{ fontFamily: FONT, fontSize: 34, marginLeft: 6 }}>円</span></div>
+    <div style={{ fontFamily: NUM, fontWeight: 800, fontSize: 64, marginTop: 18, color: tone, letterSpacing: -1, whiteSpace: "nowrap" }}>{bal}<span style={{ fontFamily: FONT, fontSize: 34, marginLeft: 6 }}>円</span></div>
     <div style={{ marginTop: 18 }}>{sub}</div>
   </div>
 );
