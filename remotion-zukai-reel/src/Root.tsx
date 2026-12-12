@@ -76,6 +76,7 @@ import { MoshiHouseZukaiReel, MOSHI_HOUSE_ZUKAI_FRAMES } from "./moshi/HouseZuka
 import { KuriageReel, KURIAGE_FRAMES } from "./moshi/KuriageReel";
 import { BuffettReel, BUFFETT_FRAMES } from "./moshi/BuffettReel";
 import { IzokuReel, IZOKU_FRAMES } from "./IzokuReel";
+import { RetireReel, RETIRE_FRAMES } from "./RetireReel";
 import { TashiReel, TASHI_FRAMES } from "./TashiReel";
 import { EffectsPractice, EFFECTS_FRAMES } from "./EffectsPractice";
 import { JidouFull, JIDOU_FULL_FRAMES, JidouHookOnly, JIDOU_HOOK_FRAMES } from "./JidouHook";
@@ -118,6 +119,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="KuriageReel" component={KuriageReel} durationInFrames={KURIAGE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BuffettReel" component={BuffettReel} durationInFrames={BUFFETT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="IzokuReel" component={IzokuReel} durationInFrames={IZOKU_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="RetireReel" component={RetireReel} durationInFrames={RETIRE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="TashiReel" component={TashiReel} durationInFrames={TASHI_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BondReel" component={BondReel} durationInFrames={BOND_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="EffectsPractice" component={EffectsPractice} durationInFrames={EFFECTS_FRAMES} fps={30} width={1080} height={1920} />
