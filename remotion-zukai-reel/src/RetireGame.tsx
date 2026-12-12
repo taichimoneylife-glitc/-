@@ -226,7 +226,7 @@ export const RetireGame: React.FC = () => {
       <Status who="B" x={555} />
       <Arena />
     </AbsoluteFill>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1272, textAlign: "center", ...K, fontSize: 26, color: DIM }}>{NOTE}</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1226, textAlign: "center" }}><span style={{ display: "inline-block", ...K, fontSize: 30, lineHeight: 1.3, color: "#B9B3D9", background: "#0B0818", border: `3px solid ${DIM}`, padding: "4px 18px", whiteSpace: "pre-line" }}>{NOTE}</span></div>
     <Dialog />
     <div style={{ position: "absolute", inset: 0, backgroundImage: "repeating-linear-gradient(rgba(0,0,0,0.18) 0 2px, transparent 2px 5px)", pointerEvents: "none" }} />
     <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(0,0,0,0.55))", pointerEvents: "none" }} />

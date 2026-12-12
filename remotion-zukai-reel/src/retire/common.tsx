@@ -41,7 +41,7 @@ const R = 0.004;
 export const SA: number[] = [2000], SB: number[] = [1000];
 for (let y = 1; y <= 20; y++) { SA.push(SA[y - 1] * (1 + R) - 100); SB.push(SB[y - 1] * (1 + R) - 100 + 50); }
 export const at20 = (arr: number[], age: number) => { const i = Math.max(0, Math.min(19.999, age - 65)); const a = Math.floor(i); return arr[a] + (arr[a + 1] - arr[a]) * (i - a); };
-export const NOTE = "※イメージ：預金0.4%・米国債5%で計算。税金・為替は考えていません";
+export const NOTE = "※イメージ：預金0.4%・米国債5%で計算\n税金・為替は考えていません";
 
 // 動きの小物
 export const tt = (f: number) => f / 30;
