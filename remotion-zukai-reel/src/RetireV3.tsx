@@ -637,21 +637,23 @@ const EndCards: React.FC = () => {
     </> : null}
   </>;
 };
+// 最後：画角は変えず、同じ図解の中で「老後の暮らし方が 変わる」
 const FlashEnd: React.FC = () => {
   const f = useCurrentFrame();
   const t = tt(f);
   const at = T("c6") - 0.05;
   if (t < at) return null;
-  const w = grow(f, at, 6);
-  const z = 1 + Math.max(0, t - at - 0.6) * 0.025;
-  return <div style={{ position: "absolute", left: -300, top: -400, width: 1680, height: 2700, background: `radial-gradient(circle at 50% 30%, #3DBE7E, ${GRN} 70%)`, clipPath: `inset(0 ${100 - 100 * w}% 0 0)` }}>
-    <div style={{ position: "absolute", left: 300, top: 400 + 470, width: 1080, textAlign: "center", transform: `scale(${z})`, transformOrigin: "50% 40%" }}>
-      <div><Rise at={at + 0.15} text="お金の置き場所ひとつで" step={0.03} style={{ ...K, fontSize: 46, color: "rgba(255,255,255,0.85)" }} /></div>
-      <div style={{ marginTop: 18 }}><Rise at={at + 0.35} text="老後の暮らし方が" step={0.04} style={{ ...K, fontSize: 84, color: "#fff" }} /></div>
-      <div style={{ marginTop: 6 }}><Rise at={at + 0.75} text="変わる" step={0.1} style={{ ...K, fontSize: 230, color: "#FFE27A", textShadow: "0 10px 0 rgba(0,0,0,0.15)" }} /></div>
-    </div>
-    {Array.from({ length: 14 }).map((_, i) => { const d = ((t - at) * 0.5 + rnd(i)) % 1; return <div key={i} style={{ position: "absolute", left: 300 + 100 + rnd(i + 7) * 880, top: 400 + 1300 - d * 1200, width: 12, height: 12, borderRadius: 6, background: "#FFE27A", opacity: Math.sin(d * Math.PI) * 0.8 }} />; })}
-  </div>;
+  const line = grow(f, at + 0.9, 10);
+  return <>
+    <Abs x={0} y={890} style={{ width: 1080, textAlign: "center" }}><Rise at={at} text="老後の暮らし方が" step={0.04} style={{ ...K, fontSize: 76, color: INK }} /></Abs>
+    <Abs x={0} y={985} style={{ width: 1080, textAlign: "center" }}>
+      <div style={{ position: "relative", display: "inline-block" }}>
+        <Rise at={at + 0.45} text="変わる" step={0.1} style={{ ...K, fontSize: 160, color: GRN }} />
+        <div style={{ position: "absolute", left: 0, bottom: 8, height: 14, width: `${100 * line}%`, background: GOLD, borderRadius: 7, opacity: 0.8, zIndex: -1 }} />
+      </div>
+    </Abs>
+    <Burst at={at + 0.75} x={540} y={1070} c={GOLD} n={16} r={200} seed={31} />
+  </>;
 };
 
 // 字幕：1字ずつ光って定着（ばらちゃん）→ 次の行の直前にぼけて消える
@@ -670,7 +672,7 @@ const TypeCap: React.FC = () => {
   const t = tt(f);
   let i = -1;
   SUBS.forEach(([s0], k) => { if (t >= s0) i = k; });
-  if (i < 0 || t > END || t >= T("c6") - 0.05) return null;
+  if (i < 0 || t > END) return null;
   const [st, raw] = SUBS[i];
   const nx = i + 1 < SUBS.length ? SUBS[i + 1][0] : END;
   const out = interpolate(t, [nx - 0.16, nx], [0, 1], clamp);
@@ -715,10 +717,10 @@ export const RetireV3: React.FC = () => {
       </AbsoluteFill>
       {/* 注意書き：最初は大きく、そのあと字幕の上に小さく残す */}
       {t >= T("o4") + 0.6 && t < T("a1") - 0.4 ? <div style={{ position: "absolute", left: 110, top: 1192, width: 860 }}><FlipIn at={T("o4") + 0.6}><div style={{ background: "rgba(255,255,255,0.96)", border: `4px dashed ${SUB}`, borderRadius: 16, padding: "8px 18px", ...K, fontSize: 30, color: INK, lineHeight: 1.3, textAlign: "center" }}>※イメージです。預金金利0.4%・米国債5%で計算。税金・為替は考えていません</div></FlipIn></div> : null}
-      {t >= T("a1") && t < T("c6") - 0.05 ? <div style={{ position: "absolute", left: 0, right: 0, top: 1262, display: "flex", justifyContent: "center" }}>
+      {t >= T("a1") ? <div style={{ position: "absolute", left: 0, right: 0, top: 1262, display: "flex", justifyContent: "center" }}>
         <div style={{ ...B, fontSize: 30, color: INK, background: "#FFFDF6", borderRadius: 12, padding: "4px 18px", whiteSpace: "nowrap" }}>※イメージ（預金0.4%・米国債5%・税金と為替は考えない）</div>
       </div> : null}
-      {t < T("c6") - 0.05 ? <div style={{ position: "absolute", left: 100, width: 880, top: 1322, height: 160, borderRadius: 40, background: "#FFFDF6", boxShadow: "0 8px 24px rgba(90,70,20,0.12)" }} /> : null}
+      {true ? <div style={{ position: "absolute", left: 100, width: 880, top: 1322, height: 160, borderRadius: 40, background: "#FFFDF6", boxShadow: "0 8px 24px rgba(90,70,20,0.12)" }} /> : null}
       <TypeCap />
     </AbsoluteFill>
   );
