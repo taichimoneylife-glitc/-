@@ -421,8 +421,8 @@ const SceneA: React.FC = () => {
   return (
     <div style={{ position: "absolute", left: XA, top: 0, width: 1080, height: 1920, transform: `translate(${shake}px, ${shake * 0.4}px)` }}>
       <ChapMark k="a1" n="01" c={DEP} /><Abs x={226} y={230}><Sticky at={T("a1") - 0.25} c={DEP} size={44}>Aさん：全部 預金</Sticky></Abs>
-      <Abs x={750} y={180}><Person n="rt_man_a" s={230} at={T("a1") + 0.1} out={T("a7")} /></Abs>
-      <Abs x={750} y={180}><Person n="rt_man_a_worry" s={230} at={T("a7")} /></Abs>
+      <Abs x={710} y={150}><Person n="rt_man_a" s={290} at={T("a1") + 0.1} out={T("a7")} /></Abs>
+      <Abs x={710} y={150}><Person n="rt_man_a_worry" s={290} at={T("a7")} /></Abs>
       <Abs x={110} y={370}><FlipIn at={T("a2")} out={T("a9") - 0.3}><Card pad="8px 20px"><span style={{ ...K, fontSize: 34, color: INK, whiteSpace: "nowrap" }}>預金の利息　<span style={{ color: SUB }}>ほとんどつかない</span></span></Card></FlipIn></Abs>
       {/* 2,000万円が預金に入る（枠が描かれてから中身） */}
       <Abs x={110} y={480}><DrawIn at={T("a1") + 0.5} out={T("a3") - 0.3} w={430} h={130} c={DEP}><Block w={430} h={130} c={DEP} fs={52} shine={interpolate(t, [T("a1") + 1.0, T("a1") + 1.8], [0, 1], clamp)}>預金 2,000万円</Block></DrawIn></Abs>
@@ -469,7 +469,7 @@ const SceneB: React.FC = () => {
   return (
     <div style={{ position: "absolute", left: XB, top: 0, width: 1080, height: 1920 }}>
       <ChapMark k="b1" n="02" c={GOLDD} /><Abs x={226} y={230}><Sticky at={T("b1") - 0.25} c={GOLDD} size={44}>Bさん：半分を 米国債</Sticky></Abs>
-      <Abs x={750} y={160}><Person n="rt_man_b" s={230} at={T("b1") + 0.1} k={1} /></Abs>
+      <Abs x={710} y={150}><Person n="rt_man_b" s={290} at={T("b1") + 0.1} k={1} /></Abs>
       {/* 2,000万円 → 預金1,000万＋米国債1,000万 */}
       <div style={{ opacity: boxesOut }}>
         <Abs x={110} y={boxY}><div style={{ textAlign: "center", width: 390 }}><Pop at={T("b1") + 0.1}><div style={{ ...K, fontSize: 34, color: DEP, marginBottom: 8 }}>預金</div></Pop><DrawIn at={T("b1") + 0.1} w={390} h={150} c={DEP}><Block w={390} h={150} c={DEP} fs={56}>1,000万円</Block></DrawIn></div></Abs>
