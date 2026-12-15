@@ -419,6 +419,8 @@ const Stage: React.FC = () => {
     {t >= T("k26") && t < T("k27") ? <Abs x={0} y={395} style={{ width: 1080, textAlign: "center" }}><Pop at={T("k26")} out={T("k27") - 0.1}><span style={{ ...K, fontSize: 48, color: INK }}>いらない<span style={{ color: SUB }}>わけではない</span></span></Pop></Abs> : null}
     {t >= T("k27") && t < T("k31") ? <Abs x={0} y={395} style={{ width: 1080, textAlign: "center" }}><Pop at={T("k27") + 0.2} out={T("k31") - 0.3}><span style={{ ...K, fontSize: 56, color: INK }}>月 <span style={{ color: GOLDD }}>5,000円</span></span></Pop></Abs> : null}
     {t >= T("k27") + 0.8 && t < T("k31") ? <Abs x={110} y={1080} style={{ width: 860, textAlign: "center" }}><Pop at={T("k27") + 0.8} out={T("k31") - 0.3}><Chip c={PINK} fs={36}>あなたの将来のお金だよ</Chip></Pop></Abs> : null}
+    {/* 月5,000円がコツコツ入っていく */}
+    {[0, 1, 2, 3, 4].map((i) => <CoinArc key={"m" + i} at={T("k27") + 1.0 + i * 0.55} x0={250 + i * 25} y0={480} x1={540} y1={780} h={140} dur={0.5} s={44} label={i === 0 ? "+5,000円" : undefined} seed={i + 11} />)}
     {/* 選択肢が広がる（かもしれない）：びんから枝が3本 */}
     {t >= T("k27b") && t < T("k28") + 0.3 ? (() => {
       const items: [string, number, number][] = [["進学", 790, 600], ["留学", 830, 760], ["やりたいこと", 790, 920]];
@@ -506,7 +508,7 @@ const CUES = () => [
   sf("u02s", TEND("k05") - 0.4), sf("u05s", TEND("k07") - 0.2, 0.14), sf("u02s", T("k08") + 0.2),
   sf("u02s", T("k11") + 0.1), sf("u02s", T("k12") + 0.4), sf("u02s", T("k13")), sf("u02s", T("k14") + 0.6),
   sf("u02s", T("k17")), sf("u02s", T("k21")), sf("u03s", T("k22") - 0.1, 0.14), sf("u02s", T("k23") + 0.9), sf("u02s", T("k24") + 0.4),
-  sf("u02s", T("k27") + 0.4), sf("u02s", T("k30") + 0.1), sf("u02s", T("k32") + 0.3), sf("u02s", T("k27b") + 0.3), sf("u04", T("k39"), 0.14),
+  sf("u02s", T("k27") + 0.4), ...[0, 1, 2, 3, 4].map((i) => sf("u10", T("k27") + 1.45 + i * 0.55, i ? 0.07 : 0.1)), sf("u02s", T("k30") + 0.1), sf("u02s", T("k32") + 0.3), sf("u02s", T("k27b") + 0.3), sf("u04", T("k39"), 0.14),
 ];
 export const KODOMO_NISA_FRAMES = F(END + 0.4);
 export const KodomoNisaReel: React.FC = () => {
