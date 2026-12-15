@@ -552,20 +552,36 @@ const Scene5: React.FC = () => {
 };
 
 // ════════ まとめ：2つのNISAの役割 ════════
-const NisaCard: React.FC<{ at: number; x: number; c: string; title: string; name: string; photo: string; purpose: string; k: number }> = ({ at, x, c, title, name, photo, purpose, k }) => {
+// 「プッ」と弾む（大きく→少し縮む→もとへ）
+const punch = (f: number, at: number, amp = 0.12) => { const d = f - F(at); if (d < 0) return 1; return interpolate(d, [0, 3, 7, 12], [1, 1 + amp, 1 - amp * 0.35, 1], clamp); };
+const NisaCard: React.FC<{ at: number; x: number; c: string; title: string; name: string; photo: string; purpose: string; k: number; enter?: "draw" | "jump"; pops: number[] }> = ({ at, x, c, title, name, photo, purpose, k, enter = "draw", pops }) => {
   const f = useCurrentFrame();
   const t = tt(f);
-  return <Abs x={x} y={330}><DrawIn at={at} w={410} h={580} c={c} r={26}>
-    <div style={{ width: 410, height: 580, background: "#fff", border: `5px solid ${INK}`, borderRadius: 26, boxSizing: "border-box", overflow: "hidden", boxShadow: "0 18px 36px rgba(90,70,20,0.16)" }}>
-      <div style={{ height: 80, background: c, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 40, color: "#fff", borderBottom: `5px solid ${INK}`, whiteSpace: "nowrap" }}>{title}</div>
-      <div style={{ ...K, fontSize: 30, color: SUB, textAlign: "center", marginTop: 12 }}>{name}</div>
-      <div style={{ display: "flex", justifyContent: "center", marginTop: 6 }}><GenSlot name={photo} size={230} /></div>
-      <div style={{ position: "absolute", left: 20, right: 20, bottom: 22, height: 118, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        {t >= T("k38") + 0.3 && t < T("k39") + 0.5 ? <div style={{ opacity: t < T("k39") + 0.2 ? 1 : fadeOut(f, T("k39") + 0.2, 6) }}><Pop at={T("k38") + 0.3 + k * 0.3}><Chip dash fs={40}>目的：？</Chip></Pop></div> : null}
-        {t >= T("k39") + 0.3 ? <Pop at={T("k39") + 0.3 + k * 0.35}><div style={{ background: c, color: "#fff", borderRadius: 16, padding: "8px 18px", ...K, fontSize: 34, textAlign: "center", lineHeight: 1.25, border: `4px solid ${INK}` }}>{purpose.split("|").map((s, i) => <div key={i}>{s}</div>)}</div></Pop> : null}
-      </div>
+  if (t < at) return null;
+  // 弾み：名前を呼ばれた時・答えが出た時・最後にそろって
+  let sc = 1; for (const p of pops) sc *= punch(f, p);
+  const js = enter === "jump" ? spr(f, at, 9, 150) : 1;
+  const bob = t >= T("k38") ? Math.sin(f / 8 + k * Math.PI) * 7 : 0;
+  const tilt = t >= T("k38") ? Math.sin(f / 11 + k * Math.PI) * 1.2 : 0;
+  const ansAt = T("k39") + 0.3 + k * 0.35;
+  const flip = t >= ansAt ? spr(f, ansAt, 10, 170) : 0;
+  const glow = t >= T("k39") + 1.3 ? 0.5 + 0.5 * Math.sin(f / 6 + k * Math.PI) : 0;
+  const card = <div style={{ width: 410, height: 580, background: "#fff", border: `5px solid ${INK}`, borderRadius: 26, boxSizing: "border-box", overflow: "hidden", boxShadow: `0 18px 36px rgba(90,70,20,0.16), 0 0 ${30 * glow}px ${8 * glow}px ${c}66` }}>
+    <div style={{ height: 80, background: c, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 40, color: "#fff", borderBottom: `5px solid ${INK}`, whiteSpace: "nowrap" }}>{title}</div>
+    <div style={{ ...K, fontSize: 30, color: SUB, textAlign: "center", marginTop: 12 }}>{name}</div>
+    <div style={{ display: "flex", justifyContent: "center", marginTop: 6 }}><GenSlot name={photo} size={230} /></div>
+    <div style={{ position: "absolute", left: 20, right: 20, bottom: 22, height: 118, display: "flex", alignItems: "center", justifyContent: "center", perspective: 700 }}>
+      {t >= T("k38") + 0.3 && t < ansAt + 0.1 ? <div style={{ transform: `rotate(${Math.sin(f / 2.6 + k) * 5}deg) rotateY(${t >= ansAt - 0.2 ? interpolate(t, [ansAt - 0.2, ansAt], [0, 90], clamp) : 0}deg)` }}><Pop at={T("k38") + 0.3 + k * 0.3}><Chip dash fs={40}>目的：？</Chip></Pop></div> : null}
+      {t >= ansAt ? <div style={{ transform: `rotateY(${(1 - flip) * -90}deg) scale(${punch(f, ansAt + 0.25, 0.15)})` }}><div style={{ background: c, color: "#fff", borderRadius: 16, padding: "8px 18px", ...K, fontSize: 34, textAlign: "center", lineHeight: 1.25, border: `4px solid ${INK}` }}>{purpose.split("|").map((s, i) => <div key={i}>{s}</div>)}</div></div> : null}
     </div>
-  </DrawIn></Abs>;
+  </div>;
+  return <Abs x={x} y={330}>
+    <div style={{ transform: `translateY(${(1 - js) * 420 + bob}px) rotate(${(1 - js) * (k ? 10 : -10) + tilt}deg) scale(${sc * (0.7 + 0.3 * Math.min(1, js))})`, transformOrigin: "50% 60%", opacity: Math.min(1, js * 2.5) }}>
+      {enter === "draw" ? <DrawIn at={at} w={410} h={580} c={c} r={26}>{card}</DrawIn> : card}
+    </div>
+    <Burst at={ansAt + 0.15} x={205} y={510} c={c} n={14} r={120} seed={70 + k} />
+    {pops.map((p, i) => <Burst key={i} at={p} x={205} y={40} c={i === pops.length - 1 ? GOLD : c} n={10} r={150} seed={80 + k * 5 + i} />)}
+  </Abs>;
 };
 const Scene6: React.FC = () => {
   const f = useCurrentFrame();
@@ -574,13 +590,17 @@ const Scene6: React.FC = () => {
   return <div style={{ position: "absolute", left: XP[6], top: 0, width: 1080, height: 1920 }}>
     <Abs x={110} y={230}><Sticky at={T("k31") - 0.2} out={T("k37") - 0.2} c={GRN}>教育費を 親が準備するなら</Sticky></Abs>
     <Abs x={110} y={230}><Sticky at={T("k37")} c={INK}><span style={{ color: GRN }}>新NISA</span> と <span style={{ color: DEP }}>こどもNISA</span></Sticky></Abs>
-    <NisaCard at={T("k31") + 0.2} x={560} c={GRN} title="新NISA" name="名義：親（パパとママ）" photo="kn18_parents_relief" purpose="教育費|夫婦の老後" k={1} />
+    <NisaCard at={T("k31") + 0.2} x={560} c={GRN} title="新NISA" name="名義：親（パパとママ）" photo="kn18_parents_relief" purpose="教育費|夫婦の老後" k={1} pops={[T("k37") + 0.1, T("k39") + 1.3]} />
     {t >= T("k31") + 0.3 && t < T("k37") + 0.2 ? <Abs x={110} y={340}><FlipIn at={T("k31") + 0.3} out={T("k37") - 0.1}><Card c={DEP} w={420} pad="14px 20px"><div style={{ display: "flex", alignItems: "center", gap: 14 }}><Icon k="school" s={96} c={DEP} at={T("k31") + 0.4} /><div><div style={{ ...K, fontSize: 30, color: SUB }}>教育費を</div><div style={{ ...K, fontSize: 42, color: INK, whiteSpace: "nowrap" }}>親が準備</div></div></div></Card></FlipIn></Abs> : null}
     {[0, 1, 2].map((i) => <CoinArc key={i} at={T("k32") + 0.2 + i * 0.35} x0={420} y0={410} x1={765} y1={700} h={140} dur={0.55} s={44} seed={i + 60} />)}
     {t >= T("k32") + 0.3 && t < T("k38") + 0.2 ? <Abs x={560} y={790} style={{ width: 410, textAlign: "center" }}><Pop at={T("k32") + 0.3} out={T("k38") - 0.1}><Chip c={GRN} fs={36}>教育費は ここで</Chip></Pop></Abs> : null}
     <Abs x={130} y={500}><Photo n="kn18_parents_tuition" s={300} at={T("k32") - 0.1} out={T("k37") - 0.1} rot={-3} cap="学費は 親の口座から" /></Abs>
     {t >= T("k33") + 0.3 && t < T("k37") + 0.2 ? <Abs x={110} y={975} style={{ width: 860 }}><FlipIn at={T("k33") + 0.3} out={T("k37") - 0.1}><Card c={GRN} w={860} pad="12px 26px"><div style={{ ...K, fontSize: 50, color: INK, whiteSpace: "nowrap", textAlign: "center" }}>使い道を <span style={{ color: GRN }}>親が 決めやすい</span></div></Card></FlipIn></Abs> : null}
-    <NisaCard at={T("k37") + 0.1} x={110} c={DEP} title="こどもNISA" name="名義：子ども" photo="kn18_mom_daughter_study" purpose="子どもの将来|お金の勉強" k={0} />
+    <NisaCard at={T("k37") + 0.6} x={110} c={DEP} title="こどもNISA" name="名義：子ども" photo="kn18_mom_daughter_study" purpose="子どもの将来|お金の勉強" k={0} enter="jump" pops={[T("k39") + 1.3]} />
+    {/* 2枚の間で跳ねる「？」 */}
+    {t >= T("k38") + 0.2 && t < T("k39") + 0.6 ? <Abs x={485} y={520}><Pop at={T("k38") + 0.2} out={T("k39") + 0.2} rot={30}><div style={{ transform: `translateY(${-Math.abs(Math.sin(f / 5)) * 40}px) rotate(${Math.sin(f / 7) * 12}deg)`, width: 110, height: 110, borderRadius: "50%", background: GOLD, border: `5px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 76, color: INK, boxShadow: "0 12px 24px rgba(90,70,20,0.2)" }}>？</div></Pop></Abs> : null}
+    {/* 答えが出たら、2枚を結ぶ「目的」 */}
+    {t >= T("k39") + 1.0 ? <Abs x={0} y={560} style={{ width: 1080, textAlign: "center" }}><Pop at={T("k39") + 1.0} rot={-15}><span style={{ display: "inline-block", background: "#FFE58A", border: `4px solid ${INK}`, borderRadius: 999, padding: "6px 22px", ...K, fontSize: 34, color: INK, boxShadow: "0 10px 20px rgba(90,70,20,0.2)", transform: `scale(${1 + Math.sin(f / 5) * 0.04})` }}>目的</span></Pop></Abs> : null}
     <Abs x={405} y={925}><Photo n="kn18_couple_talk" s={210} at={T("k38") + 0.2} rot={-2} cap="目的を 決めておく" capC={GRN} /></Abs>
   </div>;
 };
@@ -656,7 +676,7 @@ const CUES = () => [
   ...[0, 1, 2, 3].map((i) => sf("u10", T("k17") + 0.8 + i * 0.25, 0.07)), sf("u02s", T("k20") + 0.4), sf("u02s", T("k21") + 0.1),
   sf("u02s", T("k23") + 0.3), sf("u02s", T("k24") + 0.3), sf("u04", T("k26") + 0.15, 0.12),
   ...[0, 1, 2, 3, 4].map((i) => sf("u10", T("k27") + 1.6 + i * 0.55, i ? 0.06 : 0.09)),
-  sf("u02s", T("k27b") + 0.45), sf("u02s", T("k30") + 0.1), sf("u02s", T("k33") + 0.4), sf("u02s", T("k38") + 0.3), sf("u04", T("k39") + 0.3, 0.13),
+  sf("u02s", T("k27b") + 0.45), sf("u02s", T("k30") + 0.1), sf("u02s", T("k33") + 0.4), sf("u02s", T("k37") + 0.1), sf("u02s", T("k37") + 0.6), sf("u02s", T("k38") + 0.3), sf("u04", T("k39") + 0.3, 0.13), sf("u02s", T("k39") + 0.65), sf("u05s", T("k39") + 1.3, 0.12),
 ];
 
 export const KODOMO_NISA_V2_FRAMES = F(END + 0.3);
