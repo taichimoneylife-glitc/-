@@ -15,3 +15,4 @@
 | 遺族年金2028改正 得する人・損する人 | assets/script_izoku_2028.md | 台本内の注意書き・出典 | 台本確定（2026-12-08・たいちさん版）・公開前に3点を原資料で確認 |
 | 僕に相談できることまとめ | assets/script_soudan_matome.md | — | 本文確定（2026-12-08）・冒頭未定 |
 | 多子世帯の大学無償化（A解説・B申し込み） | assets/script_tashi_daigaku.md | references/facts-tashi-daigaku.md | 台本確定（2026-12-09）・2本 |
+| もしも こどもNISAで貯めた600万円を18歳の子どもが自由に使えたら | assets/moshi/script_kodomo_nisa_moshi.md | 台本内の根拠（SBI証券 留意事項 2026年8月ほか） | 台本確定（2026-12-15）・AI音声・全部図解・画像指示中 |
