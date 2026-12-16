@@ -80,6 +80,7 @@ import { RetireReel, RETIRE_FRAMES } from "./RetireReel";
 import { KodomoNisaReel, KODOMO_NISA_FRAMES } from "./moshi/KodomoNisaReel";
 import { KodomoNisaV2, KODOMO_NISA_V2_FRAMES } from "./moshi/KodomoNisaV2";
 import { KodomoNisaBara, KODOMO_NISA_BARA_FRAMES } from "./moshi/KodomoNisaBara";
+import { SouzokuReel, SOUZOKU_FRAMES } from "./moshi/SouzokuReel";
 import { RetireV3, RETIRE_V3_FRAMES } from "./RetireV3";
 import { RetireReport, RETIRE_REPORT_FRAMES } from "./RetireReport";
 import { RetireRiver, RETIRE_RIVER_FRAMES } from "./RetireRiver";
@@ -128,6 +129,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="KuriageReel" component={KuriageReel} durationInFrames={KURIAGE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BuffettReel" component={BuffettReel} durationInFrames={BUFFETT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="IzokuReel" component={IzokuReel} durationInFrames={IZOKU_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="SouzokuMoshi" component={SouzokuReel} durationInFrames={SOUZOKU_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="KodomoNisaBara" component={KodomoNisaBara} durationInFrames={KODOMO_NISA_BARA_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="KodomoNisaV2" component={KodomoNisaV2} durationInFrames={KODOMO_NISA_V2_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="KodomoNisaMoshi" component={KodomoNisaReel} durationInFrames={KODOMO_NISA_FRAMES} fps={30} width={1080} height={1920} />
