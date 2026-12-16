@@ -25,17 +25,17 @@ const LINES: [string, string][] = [
   ["s07", "A家は、父が亡くなってから考えました"], ["s08", "子ども2人は「母は実家に住んで、|名義は長男にしよう」と決めます"],
   ["s09", "でも遺言がなければ、遺産の分け方は|!相続人全員の話し合い!で決めるもの"], ["s10", "母を抜いて決めることも、|子どもが勝手に母の代わりに署名することもできません"],
   ["s11", "名義変更も、預金の手続きも、思うように進みません"], ["s12", "母の介護費に父の預金を使いたくても、|すぐには使えないこともあります"],
-  ["s13", "進めるには、家庭裁判所に申し立てて、|母に成年後見人などをつけてもらう方法があります"], ["s14", "ただ、後見人が守るのは!母の利益!"], ["s15", "家族の希望どおりに分けられるとは限りません"],
+  ["s13", "進めるには、家庭裁判所に申し立てて、|母に成年後見人などをつけてもらう方法があります"], ["s14", "ただ、家族の希望どおりに分けられるとは限りません"],
   ["s16", "B家は、父が元気なうちに、家族で話し合っていました"], ["s17", "選んだのは*家族信託*"], ["s18", "契約するのは、父と長男なので"], ["s19", "母が認知症でも、父が判断できるうちなら|選べる場合があります"],
   ["s20", "父が生きている間は父のために"], ["s21", "亡くなったあとは、母のために長男が管理する契約です"], ["s22", "だから父が亡くなっても、託した財産は"], ["s23", "遺産分割の話し合いをせずに、|*長男が管理を続けられます*"], ["s24", "母の介護費も、託したお金から払えています"],
   ["s25", "相続は、家族構成や財産の状況によって、|必要な対策が大きく変わります"], ["s26", "正解はご家庭ごとに違いますが、|*親が元気なうちだからこそ*選べる対策もあります"], ["s27", "年末年始は、家族でこういう話ができる、|数少ない機会です"],
 ];
-// 声（public/souzoku-narration.wav：AI音声・長い間を詰めて111.8秒→89.4秒）の各行の始まりの秒
+// 声（public/souzoku-narration.wav：AI音声3本目・長い間を詰めて108.4秒→89.7秒・音量をそろえた）の各行の始まりの秒
 const VOICE: Record<string, number> = {
-  s01: 0.15, s02: 3.22, s03: 6.54, s04: 7.63, s05: 11.37, s06: 13.7, s07: 16.79, s08: 19.33, s09: 23.37, s10: 28.38, s11: 32.59, s12: 36.22, s13: 40.2, s14: 45.6, s15: 47.94,
-  s16: 50.46, s17: 53.69, s18: 55.31, s19: 57.23, s20: 61.15, s21: 63.06, s22: 66.46, s23: 68.72, s24: 72.42, s25: 75.31, s26: 80.11, s27: 85.19,
+  s01: 0.14, s02: 3.27, s03: 6.62, s04: 7.69, s05: 11.89, s06: 14.27, s07: 17.81, s08: 20.27, s09: 24.46, s10: 29.83, s11: 34.11, s12: 37.68, s13: 42.03, s14: 47.44,
+  s16: 50.46, s17: 53.7, s18: 55.46, s19: 57.59, s20: 61.5, s21: 63.44, s22: 66.78, s23: 69.29, s24: 72.9, s25: 75.52, s26: 80.63, s27: 85.33,
 };
-const VOICE_END = 88.88;
+const VOICE_END = 89.15;
 const TM: Record<string, number> = {}, TE: Record<string, number> = {};
 const SUBS: [number, string][] = [];
 LINES.forEach(([k, s], i) => { TM[k] = VOICE[k]; SUBS.push([VOICE[k], s]); const nx = i + 1 < LINES.length ? VOICE[LINES[i + 1][0]] : VOICE_END + 0.2; TE[k] = nx - 0.2; });
@@ -52,9 +52,8 @@ const CHAP = (): [number, string, string, number][] => [
 // 強調：そこだけ明るく、他は暗く＋ズーム（場面の中の座標）
 type Focus = { a: number; b: number; x: number; y: number; w: number; h: number; z: number };
 const FOCUS = (): Focus[] => [
-  { a: T("s09") + 0.6, b: T("s10") - 0.15, x: 110, y: 500, w: 860, h: 110, z: 1.12 },
-  { a: T("s14") + 0.4, b: TEND("s15") + 0.1, x: 150, y: 560, w: 780, h: 600, z: 1.0 },
-  { a: T("s19") + 0.3, b: T("s20") - 0.2, x: 300, y: 1075, w: 480, h: 115, z: 1.12 },
+  { a: T("s14") + 0.4, b: TEND("s14") + 0.1, x: 150, y: 560, w: 780, h: 600, z: 1.0 },
+  { a: T("s19") + 0.3, b: T("s20") - 0.2, x: 300, y: 1075, w: 480, h: 115, z: 1.0 },
   { a: T("s23") + 0.2, b: T("s24") - 0.15, x: 100, y: 860, w: 880, h: 370, z: 1.0 },
 ];
 
@@ -164,16 +163,28 @@ const Sticky: React.FC<{ at: number; c: string; children: React.ReactNode; size?
   </div>;
 };
 // テープで留めた写真カード（落ちてきて、ふわっと揺れる）
+// きらっと横切る光（2秒に1回くらい・0.5秒で通り抜ける）
+const Shine: React.FC<{ period?: number; off?: number; w?: number; op?: number }> = ({ period = 2.2, off = 0, w = 90, op = 0.7 }) => {
+  const f = useCurrentFrame();
+  const ph = (((f / 30 + off) % period) + period) % period;
+  if (ph > 0.55) return null;
+  const x = interpolate(ph, [0, 0.55], [-30, 130]);
+  return <div style={{ position: "absolute", top: "-20%", bottom: "-20%", left: `${x}%`, width: w, background: `linear-gradient(90deg, transparent, rgba(255,255,255,${op}), transparent)`, transform: "skewX(-20deg)", pointerEvents: "none" }} />;
+};
+const March: React.FC<{ c: string; r?: number; w?: number }> = ({ c, r = 22, w = 5 }) => {
+  const f = useCurrentFrame();
+  return <svg style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", overflow: "visible", pointerEvents: "none" }}><rect x={w / 2} y={w / 2} width="calc(100% - 5px)" height="calc(100% - 5px)" rx={r} fill="none" stroke={c} strokeWidth={w} strokeDasharray="14 10" strokeDashoffset={-f * 2.4} /></svg>;
+};
 const Photo: React.FC<{ n: string; s: number; at: number; out?: number; rot?: number; cap?: string; capC?: string; k?: number }> = ({ n, s, at, out, rot = -3, cap, capC = INK, k = 0 }) => {
   const f = useCurrentFrame();
   if (tt(f) < at || (out !== undefined && tt(f) > out + 0.4)) return null;
   const p = spr(f, at, 12, 120);
   const o = out !== undefined ? fadeOut(f, out, 8) : 1;
-  const sway = Math.sin(f / 22 + k) * 0.8;
-  return <div style={{ opacity: Math.min(1, p * 2.5) * o, transform: `translateY(${(1 - p) * -70 + Math.sin(f / 17 + k) * 4}px) rotate(${rot + (1 - p) * rot * 3 + sway}deg) scale(${0.85 + 0.15 * p})`, transformOrigin: "50% 0%" }}>
+  const sway = 0;
+  return <div style={{ opacity: Math.min(1, p * 2.5) * o, transform: `translateY(${(1 - p) * -70}px) rotate(${rot + (1 - p) * rot * 3 + sway}deg) scale(${0.85 + 0.15 * p})`, transformOrigin: "50% 0%" }}>
     <div style={{ position: "relative", background: "#fff", padding: `16px 16px ${cap ? 12 : 16}px`, boxShadow: `0 ${18 + (1 - p) * 20}px ${34 + (1 - p) * 20}px rgba(90,70,20,0.20), 0 3px 0 rgba(90,70,20,0.08)`, borderRadius: 6 }}>
       <div style={{ position: "absolute", left: "50%", top: -16, width: 120, height: 34, marginLeft: -60, background: "rgba(255,229,138,0.85)", transform: `rotate(${-rot * 1.5 + 2}deg)`, boxShadow: "0 2px 4px rgba(0,0,0,0.06)" }} />
-      <div style={{ width: s, height: s, background: "linear-gradient(180deg, #FFF8E8, #F6EBD0)", borderRadius: 2, display: "flex", alignItems: "flex-end", justifyContent: "center", overflow: "hidden" }}><GenSlot name={n} size={s * 0.96} /></div>
+      <div style={{ position: "relative", width: s, height: s, background: "linear-gradient(180deg, #FFF8E8, #F6EBD0)", borderRadius: 2, display: "flex", alignItems: "flex-end", justifyContent: "center", overflow: "hidden" }}><GenSlot name={n} size={s * 0.96} /><Shine off={k * 0.5 + at} w={s * 0.22} period={1.5} /></div>
       {cap ? <div style={{ ...K, fontSize: 32, color: capC, textAlign: "center", marginTop: 10, whiteSpace: "nowrap" }}>{cap}</div> : null}
     </div>
   </div>;
@@ -285,11 +296,11 @@ const focusAt = (t: number) => {
 const camZoom = (t: number) => {
   const fo = focusAt(t);
   let last = 0; for (const [c0] of CHAP()) if (t >= c0) last = c0;
-  const push = 1 + Math.min(0.035, Math.max(0, t - last) * 0.0028) + Math.sin(t * 1.3) * 0.008;
+  const push = 1 + 0 * last;
   if (!fo) return { zk: push, tx: (1 - push) * 540, ty: (1 - push) * 760, fo };
   const { q, k } = fo;
   const cx = q.x + q.w / 2, cy = q.y + q.h / 2;
-  const zk = push * (1 + (q.z - 1) * k) * (1 + 0.02 * Math.min(2.5, Math.max(0, t - q.a)) * k);
+  const zk = push * (1 + (q.z - 1) * k);
   return { zk, tx: cx + (540 - cx) * 0.55 * k - cx * zk, ty: cy + (760 - cy) * 0.55 * k - cy * zk, fo };
 };
 const Spot: React.FC = () => {
@@ -363,6 +374,7 @@ const Asset: React.FC<{ k: "house" | "book"; label: string; at: number; w?: numb
     <div style={{ position: "relative", width: w, height: 130, borderRadius: 18, background: `linear-gradient(160deg, rgba(255,255,255,0.45), rgba(255,255,255,0) 50%), ${c}`, border: `4px solid ${INK}`, boxSizing: "border-box", display: "flex", alignItems: "center", gap: 16, padding: "0 22px", boxShadow: "0 14px 28px rgba(90,70,20,0.18)", filter: lockAt !== undefined && t >= lockAt ? `saturate(${1 - 0.7 * grow(f, lockAt, 10)})` : undefined }}>
       <Ico k={k} s={84} c={INK} at={at + 0.2} />
       <div><div style={{ ...K, fontSize: 46, color: INK, lineHeight: 1.05 }}>{label}</div>{sub ? <div style={{ ...K, fontSize: 26, color: SUB }}>{sub}</div> : null}</div>
+      {lockAt === undefined || t < lockAt ? <div style={{ position: "absolute", inset: 0, overflow: "hidden", borderRadius: 14 }}><Shine off={at * 3} w={70} op={0.8} period={1.8} /></div> : null}
       {lockAt !== undefined && t >= lockAt ? <div style={{ position: "absolute", right: 16, top: 18, transform: `translateY(${(1 - spr(f, lockAt, 10, 180)) * -60}px)`, opacity: Math.min(1, spr(f, lockAt) * 2) }}><Icon k="lock" s={86} c={RED} at={lockAt} /></div> : null}
     </div>
   </DrawIn>;
@@ -379,6 +391,7 @@ const Band: React.FC<{ y: number; at: number; pins: { x: number; at: number; c: 
       {glow > 0 ? <rect x={BX0 - 8} y={y - 8} width={BMID - BX0 + 16} height={50} rx={14} fill="none" stroke={GRN} strokeWidth={4} opacity={glow * (0.6 + 0.4 * Math.sin(f / 5))} /> : null}
       <rect x={BMID} y={y} width={(BX1 - BMID) * Math.max(0, g * 2 - 1)} height={34} rx={10} fill="#C9C1AE" />
       <line x1={BMID} x2={BMID} y1={y - 30} y2={y + 64} stroke={INK} strokeWidth={5} opacity={g} />
+      {g >= 1 ? (() => { const ph = ((tt(f) - at) / 2.4) % 1; return <><circle cx={BX0 + (BX1 - BX0) * ph} cy={y + 17} r={22} fill="#fff" opacity={0.5} /><circle cx={BX0 + (BX1 - BX0) * ph} cy={y + 17} r={11} fill="#fff" stroke={INK} strokeWidth={4} /></>; })() : null}
       <text x={BMID} y={y - 40} textAnchor="middle" fontSize={28} fontWeight={900} fill={INK} fontFamily={FONT} opacity={g}>父が亡くなる</text>
       <text x={(BX0 + BMID) / 2} y={y + 72} textAnchor="middle" fontSize={28} fontWeight={900} fill={GRN} fontFamily={FONT} opacity={g}>父が元気なうち</text>
       <text x={(BMID + BX1) / 2} y={y + 72} textAnchor="middle" fontSize={28} fontWeight={900} fill={SUB} fontFamily={FONT} opacity={g}>亡くなったあと</text>
@@ -416,7 +429,7 @@ const Cover: React.FC = () => {
   const end = T("s03") - 0.35;
   if (t > end + 0.6) return null;
   const go = interpolate(t, [end, end + 0.5], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const zoom = 1 + 0.035 * Math.min(1, t / end);
+  const zoom = 1;
   const l1 = "もしも 父が亡くなった時", l2 = "母がすでに認知症だったら";
   const typ = (s: string, a: number, b: number) => s.slice(0, Math.floor(interpolate(t, [a, b], [0, s.length], clamp)));
   const s2 = T("s02"), strike = s2 + 1.1, lock = s2 + 1.4;
@@ -463,7 +476,7 @@ const Scene1: React.FC = () => {
     <Abs x={140} y={970}><Asset k="house" label="実家" at={T("s05") + 0.3} w={380} /></Abs>
     <Abs x={560} y={970}><Asset k="book" label="預金" at={T("s05") + 0.9} w={380} /></Abs>
     {/* 両家の母に「？」 */}
-    {[[350, T("s06") + 0.4], [755, T("s06") + 0.7]].map(([x, at], i) => t >= at ? <Abs key={i} x={x - 40} y={400}><Pop at={at} rot={20}><div style={{ transform: `translateY(${Math.sin(f / 6 + i) * 8}px)`, width: 80, height: 80, borderRadius: "50%", background: "#fff", border: `5px solid ${RED}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 52, color: RED, boxShadow: "0 10px 20px rgba(90,70,20,0.18)" }}>？</div></Pop></Abs> : null)}
+    {[[350, T("s06") + 0.4], [755, T("s06") + 0.7]].map(([x, at], i) => t >= at ? <Abs key={i} x={x - 40} y={400}><Pop at={at} rot={20}><div style={{ width: 80, height: 80, borderRadius: "50%", background: "#fff", border: `5px solid ${RED}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 52, color: RED, boxShadow: "0 10px 20px rgba(90,70,20,0.18)" }}>？</div></Pop></Abs> : null)}
     {t >= T("s06") + 1.0 ? <Abs x={0} y={1130} style={{ width: 1080, textAlign: "center" }}><FlipIn at={T("s06") + 1.0}><Chip c={RED} fs={34}>どちらの母も 話し合いの理解が難しい</Chip></FlipIn></Abs> : null}
   </div>;
 };
@@ -474,7 +487,7 @@ const Scene2: React.FC = () => {
   const t = tt(f);
   if (t < T("s07") - 1.0 || t > T("s16") + 0.5) return null;
   const s09 = T("s09"), s10 = T("s10"), s11 = T("s11"), s12 = T("s12"), s13 = T("s13"), s14 = T("s14");
-  const tilt = t >= s14 + 0.3 ? 14 * grow(f, s14 + 0.3, 18) + Math.sin(f / 9) * 1.5 : 0;
+  const tilt = t >= s14 + 0.3 ? 14 * grow(f, s14 + 0.3, 18) : 0;
   return <div style={{ position: "absolute", left: XP[2], top: 0, width: 1080, height: 1920 }}>
     <ChapMark i={1} /><Abs x={226} y={230}><Sticky at={T("s07") - 0.3} c={RED}>A家　亡くなってから考えた</Sticky></Abs>
     <Band y={400} at={T("s07") + 0.1} pins={[{ x: 760, at: T("s07") + 0.7, c: RED, label: "A家が考えた" }]} />
@@ -485,7 +498,7 @@ const Scene2: React.FC = () => {
     {/* 相続人全員の話し合い */}
     {t >= s09 && t < s11 + 0.4 ? <div style={{ position: "absolute", inset: 0, opacity: 1 - grow(f, s11 - 0.1, 8) }}>
       <Abs x={110} y={505} style={{ width: 860, textAlign: "center" }}><FlipIn at={s09 + 0.1}><Card c={INK} w={860} pad="10px 20px"><span style={{ ...K, fontSize: 38, color: INK }}>遺言がない → <span style={{ color: RED }}>相続人 全員で話し合い</span></span></Card></FlipIn></Abs>
-      <svg width={1080} height={1300} style={{ position: "absolute", left: 0, top: 0 }}>{[[540, 700], [330, 950], [750, 950]].map(([x, y], i) => t >= s09 + 0.8 + i * 0.2 ? <line key={i} x1={x} y1={y} x2={540} y2={870} stroke={SUB} strokeWidth={5} strokeDasharray="10 10" opacity={grow(f, s09 + 0.8 + i * 0.2, 8)} /> : null)}</svg>
+      <svg width={1080} height={1300} style={{ position: "absolute", left: 0, top: 0 }}>{[[540, 700], [330, 950], [750, 950]].map(([x, y], i) => t >= s09 + 0.8 + i * 0.2 ? <line key={i} x1={x} y1={y} x2={540} y2={870} stroke={SUB} strokeWidth={6} strokeDasharray="12 10" strokeDashoffset={f * 2.4} opacity={grow(f, s09 + 0.8 + i * 0.2, 8)} /> : null)}{t >= s09 + 1.4 ? [0, 1, 2, 3, 4, 5].map((j) => { const i = j % 3; const [x, y] = [[540, 700], [330, 950], [750, 950]][i]; const ph = ((t - s09 - 1.4) / 0.8 + i / 3 + (j > 2 ? 0.5 : 0)) % 1; return <circle key={"d" + j} cx={x + (540 - x) * ph} cy={y + (870 - y) * ph} r={20} fill={i ? INK : RED} opacity={Math.sin(ph * Math.PI)} />; }) : null}</svg>
       {t >= s09 + 0.6 ? <Abs x={440} y={830}><Pop at={s09 + 0.6}><div style={{ width: 200, height: 80, borderRadius: 40, background: "#E8D9B5", border: `4px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 30, color: INK }}>話し合い</div></Pop></Abs> : null}
       <Node x={540} y={700} at={s09 + 0.8} label="母" c={RED} />
       <Node x={330} y={950} at={s09 + 1.0} label="長男" />
@@ -533,7 +546,7 @@ const Scene2: React.FC = () => {
         </g>
       </svg>
       {t >= s14 + 0.3 ? <Abs x={0} y={995} style={{ width: 1080, textAlign: "center" }}><Pop at={s14 + 0.3}><Chip c={RED} fs={34}>後見人が守るのは 母の利益</Chip></Pop></Abs> : null}
-      {t >= T("s15") + 0.2 ? <Abs x={0} y={1095} style={{ width: 1080, textAlign: "center" }}><Rise at={T("s15") + 0.2} text="家族の希望どおりとは 限らない" style={{ ...K, fontSize: 52, color: INK }} /></Abs> : null}
+      {t >= s14 + 1.0 ? <Abs x={0} y={1095} style={{ width: 1080, textAlign: "center" }}><Rise at={s14 + 1.0} text="家族の希望どおりとは 限らない" style={{ ...K, fontSize: 52, color: INK }} /></Abs> : null}
     </div> : null}
   </div>;
 };
@@ -555,7 +568,7 @@ const Scene3: React.FC = () => {
       <Abs x={110} y={720}><FlipIn at={s18 + 0.1}><Card c={GOLDD} w={240} pad="12px 10px"><div style={{ textAlign: "center", ...K, fontSize: 42, color: INK }}>父</div><div style={{ textAlign: "center", ...K, fontSize: 26, color: SUB }}>たのむ人</div></Card></FlipIn></Abs>
       <Abs x={730} y={720}><FlipIn at={s18 + 0.5}><Card c={GRN} w={240} pad="12px 10px"><div style={{ textAlign: "center", ...K, fontSize: 42, color: INK }}>長男</div><div style={{ textAlign: "center", ...K, fontSize: 26, color: SUB }}>管理する人</div></Card></FlipIn></Abs>
       <Abs x={380} y={680}><Photo n="sk_b_contract" s={290} at={s18 + 0.3} rot={-2} cap="契約は 父と長男" /></Abs>
-      <Abs x={300} y={1082}><FlipIn at={T("s19") + 0.1}><div style={{ width: 480, border: `5px dashed ${PINK}`, borderRadius: 22, background: "#fff", padding: "10px 16px", boxSizing: "border-box", textAlign: "center" }}><div style={{ ...K, fontSize: 34, color: PINK }}>母（認知症）</div><div style={{ ...K, fontSize: 30, color: INK }}>契約の外なので 選べる場合あり</div></div></FlipIn></Abs>
+      <Abs x={300} y={1082}><FlipIn at={T("s19") + 0.1}><div style={{ position: "relative", width: 480, border: `5px solid transparent`, borderRadius: 22, background: "#fff", padding: "10px 16px", boxSizing: "border-box", textAlign: "center" }}><March c={PINK} /><div style={{ ...K, fontSize: 34, color: PINK }}>母（認知症）</div><div style={{ ...K, fontSize: 30, color: INK }}>契約の外なので 選べる場合あり</div></div></FlipIn></Abs>
       {t >= T("s19") + 1.4 ? <Abs x={0} y={1198}><Pop at={T("s19") + 1.4}><div style={{ width: 1080, textAlign: "center" }}><Note>※父に判断する力があるうちに契約が必要です</Note></div></Pop></Abs> : null}
     </div> : null}
     {/* 父のため → 母のため／長男がずっと管理 */}
@@ -568,8 +581,9 @@ const Scene3: React.FC = () => {
         {t >= s21 ? <text x={745} y={718} textAnchor="middle" fontSize={36} fontWeight={900} fill={INK} fontFamily={FONT} opacity={grow(f, s21 + 0.3, 8)}>母のために</text> : null}
         {t >= s21 + 0.8 ? <><line x1={130} x2={130 + 820 * grow(f, s21 + 0.8, 16)} y1={790} y2={790} stroke={GRN} strokeWidth={14} strokeLinecap="round" />{(() => { const ph = ((t - s21 - 0.8) / 1.6) % 1; return t >= s21 + 1.3 ? <circle cx={130 + 820 * ph} cy={790} r={14} fill="#fff" stroke={GRN} strokeWidth={6} /> : null; })()}<text x={540} y={835} textAnchor="middle" fontSize={32} fontWeight={900} fill={GRN} fontFamily={FONT} opacity={grow(f, s21 + 1.2, 8)}>ずっと 長男が管理</text></> : null}
       </svg>
+      {t >= s20 + 0.4 ? <div style={{ position: "absolute", left: 130, top: 665, width: 820, height: 80, borderRadius: 16, overflow: "hidden" }}><Shine w={120} period={1.3} op={0.75} /></div> : null}
       {/* 関所：A家は止まる／B家は通らずに管理が続く */}
-      {t >= s22 ? <Abs x={110} y={890}><FlipIn at={s22 + 0.1} out={s24 - 0.1}><div style={{ width: 440, border: `5px dashed ${RED}`, borderRadius: 22, background: "#fff", padding: "12px 16px", boxSizing: "border-box", opacity: 0.85 }}><div style={{ ...K, fontSize: 28, color: SUB }}>A家は</div><div style={{ display: "flex", alignItems: "center", gap: 8 }}><Icon k="lock" s={60} c={RED} at={s22 + 0.3} /><span style={{ ...K, fontSize: 31, color: RED, whiteSpace: "nowrap" }}>遺産分割の話し合い</span></div></div></FlipIn></Abs> : null}
+      {t >= s22 ? <Abs x={110} y={890}><FlipIn at={s22 + 0.1} out={s24 - 0.1}><div style={{ position: "relative", width: 440, border: `5px solid transparent`, borderRadius: 22, background: "#fff", padding: "12px 16px", boxSizing: "border-box", opacity: 0.85 }}><March c={RED} /><div style={{ ...K, fontSize: 28, color: SUB }}>A家は</div><div style={{ display: "flex", alignItems: "center", gap: 8 }}><Icon k="lock" s={60} c={RED} at={s22 + 0.3} /><span style={{ ...K, fontSize: 31, color: RED, whiteSpace: "nowrap" }}>遺産分割の話し合い</span></div></div></FlipIn></Abs> : null}
       <Abs x={630} y={870}><Photo n="sk_b_son_mom" s={270} at={s22 + 0.5} rot={3} cap="長男が管理を続ける" capC={GRN} k={1} /></Abs>
       {t >= T("s23") + 0.2 && t < s24 + 0.4 ? <Abs x={110} y={1040} style={{ width: 510, whiteSpace: "nowrap" }}><Pop at={T("s23") + 0.2} out={s24 - 0.1} origin="0% 50%"><Note>※信託していない財産は<br />話し合いが必要。遺留分にも注意</Note></Pop></Abs> : null}
       {/* 介護費も払える */}
@@ -587,11 +601,11 @@ const FamCard: React.FC<{ x: number; at: number; c: string; title: string; photo
   if (t < at) return null;
   const js = spr(f, at, 10, 150);
   let sc = 1; for (const p of pops) sc *= punch(f, p);
-  const bob = Math.sin(f / 9 + k * Math.PI) * 6;
-  return <Abs x={x} y={340}><div style={{ transform: `translateY(${(1 - js) * 300 + bob}px) rotate(${(1 - js) * (k ? 10 : -10) + Math.sin(f / 12 + k * Math.PI) * 1}deg) scale(${sc})`, opacity: Math.min(1, js * 2.5), transformOrigin: "50% 60%" }}>
+  const bob = 0;
+  return <Abs x={x} y={340}><div style={{ transform: `translateY(${(1 - js) * 300 + bob}px) rotate(${(1 - js) * (k ? 10 : -10) }deg) scale(${sc})`, opacity: Math.min(1, js * 2.5), transformOrigin: "50% 60%" }}>
     <div style={{ width: 410, height: 500, background: "#fff", border: `5px solid ${INK}`, borderRadius: 26, boxSizing: "border-box", overflow: "hidden", boxShadow: "0 18px 36px rgba(90,70,20,0.16)" }}>
       <div style={{ height: 76, background: c, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 40, color: "#fff", borderBottom: `5px solid ${INK}` }}>{title}</div>
-      <div style={{ display: "flex", justifyContent: "center", marginTop: 8 }}><GenSlot name={photo} size={250} /></div>
+      <div style={{ position: "relative", display: "flex", justifyContent: "center", marginTop: 8, overflow: "hidden" }}><GenSlot name={photo} size={250} /><Shine off={k * 0.75} w={80} period={1.5} /></div>
       <div style={{ textAlign: "center", ...K, fontSize: 32, color: INK, lineHeight: 1.35, marginTop: 4 }}>{lines.map((l, i) => <div key={i} style={{ color: i ? c : INK }}>{l}</div>)}</div>
     </div>
   </div></Abs>;
@@ -612,7 +626,7 @@ const Scene4: React.FC = () => {
     </div> : null}
     {/* 年末年始 */}
     <Abs x={244} y={450}><Photo n="sk_newyear" s={560} at={s27 + 0.2} rot={-2} cap="年末年始は 家族で話せる機会" /></Abs>
-    {topics.map((w, i) => { const at = s27 + 0.9 + i * 0.6; const x = [130, 640, 380][i], y = [355, 370, 1120][i]; return t >= at ? <Abs key={w} x={x} y={y}><Pop at={at} rot={i % 2 ? 10 : -10}><div style={{ transform: `translateY(${Math.sin(f / 7 + i * 2) * 8}px) rotate(${Math.sin(f / 11 + i) * 2}deg)` }}><Bubble c={[DEP, GRN, PINK][i]} tail={i === 2 ? "b" : i ? "r" : "l"}>{w}</Bubble></div></Pop></Abs> : null; })}
+    {topics.map((w, i) => { const at = s27 + 0.9 + i * 0.6; const x = [130, 640, 380][i], y = [355, 370, 1120][i]; return t >= at ? <Abs key={w} x={x} y={y}><Pop at={at} rot={i % 2 ? 10 : -10}><div style={{ transform: "none" }}><div style={{ transform: `scale(${punch(f, at + 1.2 + Math.floor(Math.max(0, t - at - 1.2) / 1.2) * 1.2 + i * 0.0, 0.1)})` }}><Bubble c={[DEP, GRN, PINK][i]} tail={i === 2 ? "b" : i ? "r" : "l"}>{w}</Bubble></div></div></Pop></Abs> : null; })}
   </div>;
 };
 
@@ -623,7 +637,7 @@ const World: React.FC = () => {
   const L = camAt(t);
   const fx = cutFx(t);
   const { zk, tx: cx, ty: cy } = camZoom(t);
-  const sw = Math.sin(f / 37) * 6, swy = Math.cos(f / 47) * 7;
+  const sw = 0, swy = 0;
   return <>
     <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transform: `translate(${sw}px, ${swy}px) scale(${fx.sc})`, transformOrigin: "50% 45%", filter: fx.blur > 0.6 ? `blur(${fx.blur}px)` : undefined, opacity: fx.op }}>
       <div style={{ position: "absolute", left: -300, top: -500, width: 1700, height: 2900, background: A2.bg, backgroundImage: "repeating-linear-gradient(transparent 0 62px, rgba(176,146,60,0.22) 62px 64px)" }} />
