@@ -391,7 +391,6 @@ const Band: React.FC<{ y: number; at: number; pins: { x: number; at: number; c: 
       {glow > 0 ? <rect x={BX0 - 8} y={y - 8} width={BMID - BX0 + 16} height={50} rx={14} fill="none" stroke={GRN} strokeWidth={4} opacity={glow * (0.6 + 0.4 * Math.sin(f / 5))} /> : null}
       <rect x={BMID} y={y} width={(BX1 - BMID) * Math.max(0, g * 2 - 1)} height={34} rx={10} fill="#C9C1AE" />
       <line x1={BMID} x2={BMID} y1={y - 30} y2={y + 64} stroke={INK} strokeWidth={5} opacity={g} />
-      {g >= 1 ? (() => { const ph = ((tt(f) - at) / 2.4) % 1; return <><circle cx={BX0 + (BX1 - BX0) * ph} cy={y + 17} r={22} fill="#fff" opacity={0.5} /><circle cx={BX0 + (BX1 - BX0) * ph} cy={y + 17} r={11} fill="#fff" stroke={INK} strokeWidth={4} /></>; })() : null}
       <text x={BMID} y={y - 40} textAnchor="middle" fontSize={28} fontWeight={900} fill={INK} fontFamily={FONT} opacity={g}>父が亡くなる</text>
       <text x={(BX0 + BMID) / 2} y={y + 72} textAnchor="middle" fontSize={28} fontWeight={900} fill={GRN} fontFamily={FONT} opacity={g}>父が元気なうち</text>
       <text x={(BMID + BX1) / 2} y={y + 72} textAnchor="middle" fontSize={28} fontWeight={900} fill={SUB} fontFamily={FONT} opacity={g}>亡くなったあと</text>
@@ -404,11 +403,11 @@ const Band: React.FC<{ y: number; at: number; pins: { x: number; at: number; c: 
   </div>;
 };
 // 人のまる（相続人）
-const Node: React.FC<{ x: number; y: number; at: number; label: string; c?: string; dash?: boolean }> = ({ x, y, at, label, c = INK, dash }) => {
+const Node: React.FC<{ x: number; y: number; at: number; label: string; c?: string; dash?: boolean; pops?: number[] }> = ({ x, y, at, label, c = INK, dash, pops = [] }) => {
   const f = useCurrentFrame();
   if (tt(f) < at) return null;
   const s = spr(f, at, 10, 170);
-  return <div style={{ position: "absolute", left: x - 75, top: y - 75, width: 150, height: 150, borderRadius: "50%", background: "#fff", border: `6px ${dash ? "dashed" : "solid"} ${c}`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 40, color: c, transform: `scale(${s})`, boxShadow: "0 12px 24px rgba(90,70,20,0.16)" }}>{label}</div>;
+  return <div style={{ position: "absolute", left: x - 75, top: y - 75, width: 150, height: 150, borderRadius: "50%", background: "#fff", border: `6px ${dash ? "dashed" : "solid"} ${c}`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 40, color: c, transform: `scale(${s * pops.reduce((a, p) => a * punch(f, p, 0.14), 1)})`, boxShadow: "0 12px 24px rgba(90,70,20,0.16)" }}>{label}</div>;
 };
 // ×を線で描く
 const Cross: React.FC<{ x: number; y: number; s: number; at: number; c?: string }> = ({ x, y, s, at, c = RED }) => {
@@ -498,11 +497,11 @@ const Scene2: React.FC = () => {
     {/* 相続人全員の話し合い */}
     {t >= s09 && t < s11 + 0.4 ? <div style={{ position: "absolute", inset: 0, opacity: 1 - grow(f, s11 - 0.1, 8) }}>
       <Abs x={110} y={505} style={{ width: 860, textAlign: "center" }}><FlipIn at={s09 + 0.1}><Card c={INK} w={860} pad="10px 20px"><span style={{ ...K, fontSize: 38, color: INK }}>遺言がない → <span style={{ color: RED }}>相続人 全員で話し合い</span></span></Card></FlipIn></Abs>
-      <svg width={1080} height={1300} style={{ position: "absolute", left: 0, top: 0 }}>{[[540, 700], [330, 950], [750, 950]].map(([x, y], i) => t >= s09 + 0.8 + i * 0.2 ? <line key={i} x1={x} y1={y} x2={540} y2={870} stroke={SUB} strokeWidth={6} strokeDasharray="12 10" strokeDashoffset={f * 2.4} opacity={grow(f, s09 + 0.8 + i * 0.2, 8)} /> : null)}{t >= s09 + 1.4 ? [0, 1, 2, 3, 4, 5].map((j) => { const i = j % 3; const [x, y] = [[540, 700], [330, 950], [750, 950]][i]; const ph = ((t - s09 - 1.4) / 0.8 + i / 3 + (j > 2 ? 0.5 : 0)) % 1; return <circle key={"d" + j} cx={x + (540 - x) * ph} cy={y + (870 - y) * ph} r={20} fill={i ? INK : RED} opacity={Math.sin(ph * Math.PI)} />; }) : null}</svg>
+      <svg width={1080} height={1300} style={{ position: "absolute", left: 0, top: 0 }}>{[[540, 700], [330, 950], [750, 950]].map(([x, y], i) => t >= s09 + 0.8 + i * 0.2 ? <line key={i} x1={x} y1={y} x2={540} y2={870} stroke={SUB} strokeWidth={6} strokeDasharray="12 10" strokeDashoffset={f * 2.4} opacity={grow(f, s09 + 0.8 + i * 0.2, 8)} /> : null)}</svg>
       {t >= s09 + 0.6 ? <Abs x={440} y={830}><Pop at={s09 + 0.6}><div style={{ width: 200, height: 80, borderRadius: 40, background: "#E8D9B5", border: `4px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 30, color: INK }}>話し合い</div></Pop></Abs> : null}
-      <Node x={540} y={700} at={s09 + 0.8} label="母" c={RED} />
-      <Node x={330} y={950} at={s09 + 1.0} label="長男" />
-      <Node x={750} y={950} at={s09 + 1.2} label="長女" />
+      <Node x={540} y={700} at={s09 + 0.8} label="母" c={RED} pops={[s09 + 2.6, s10 + 0.6]} />
+      <Node x={330} y={950} at={s09 + 1.0} label="長男" pops={[s09 + 2.95, s10 + 2.0]} />
+      <Node x={750} y={950} at={s09 + 1.2} label="長女" pops={[s09 + 3.3, s10 + 2.0]} />
       {/* 母を抜く ✗・代わりに署名 ✗ */}
       {t >= s10 ? <Abs x={110} y={1080} style={{ width: 860, display: "flex", justifyContent: "space-between" }}>
         <FlipIn at={s10 + 0.1}><div style={{ position: "relative" }}><Chip c={INK} fs={32}>母を抜いて決める</Chip></div></FlipIn>
@@ -579,7 +578,7 @@ const Scene3: React.FC = () => {
         <line x1={540} x2={540} y1={650} y2={760} stroke={INK} strokeWidth={5} opacity={grow(f, s20 + 0.2, 8)} />
         <text x={335} y={718} textAnchor="middle" fontSize={36} fontWeight={900} fill={INK} fontFamily={FONT} opacity={grow(f, s20 + 0.4, 8)}>父のために</text>
         {t >= s21 ? <text x={745} y={718} textAnchor="middle" fontSize={36} fontWeight={900} fill={INK} fontFamily={FONT} opacity={grow(f, s21 + 0.3, 8)}>母のために</text> : null}
-        {t >= s21 + 0.8 ? <><line x1={130} x2={130 + 820 * grow(f, s21 + 0.8, 16)} y1={790} y2={790} stroke={GRN} strokeWidth={14} strokeLinecap="round" />{(() => { const ph = ((t - s21 - 0.8) / 1.6) % 1; return t >= s21 + 1.3 ? <circle cx={130 + 820 * ph} cy={790} r={14} fill="#fff" stroke={GRN} strokeWidth={6} /> : null; })()}<text x={540} y={835} textAnchor="middle" fontSize={32} fontWeight={900} fill={GRN} fontFamily={FONT} opacity={grow(f, s21 + 1.2, 8)}>ずっと 長男が管理</text></> : null}
+        {t >= s21 + 0.8 ? <><line x1={130} x2={130 + 820 * grow(f, s21 + 0.8, 16)} y1={790} y2={790} stroke={GRN} strokeWidth={14} strokeLinecap="round" /><text x={540} y={835} textAnchor="middle" fontSize={32} fontWeight={900} fill={GRN} fontFamily={FONT} opacity={grow(f, s21 + 1.2, 8)}>ずっと 長男が管理</text></> : null}
       </svg>
       {t >= s20 + 0.4 ? <div style={{ position: "absolute", left: 130, top: 665, width: 820, height: 80, borderRadius: 16, overflow: "hidden" }}><Shine w={120} period={1.3} op={0.75} /></div> : null}
       {/* 関所：A家は止まる／B家は通らずに管理が続く */}
