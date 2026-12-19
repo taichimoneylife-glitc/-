@@ -224,13 +224,12 @@ const Scene2: React.FC = () => {
     {/* 補足（厚労省「遺族厚生年金の見直しについて」より）：下の空きを使って、上乗せの大きさと「5年後も続く場合」を具体的に（12/19） */}
     {t >= i04 + 2.0 ? <Abs x={110} y={828} style={{ width: 860 }}><Pop at={i04 + 2.0} origin="0% 50%"><Note>
       ※5年間は 金額が<span style={{ color: GRN }}>約1.3倍</span>に（有期給付加算）<br />
-      ※5年後も <span style={{ color: RED }}>続く場合あり</span>（継続給付）<br />
+      ※5年後も <span style={{ color: RED }}>続く場合あり</span>（継続給付・最長65歳まで）<br />
       <span style={{ color: SUB }}>　・</span>障害年金を受けている方<br />
-      <span style={{ color: SUB }}>　・</span>単身で 働いた収入が年122万円以下なら全額<br />
-      <span style={{ color: SUB }}>　　</span>収入が増えると減額（月20〜30万円超で停止）
+      <span style={{ color: SUB }}>　・</span>収入が十分でない方
     </Note></Pop></Abs> : null}
     {/* 対象 */}
-    {t >= i05 ? <Abs x={110} y={1074}><FlipIn at={i05 + 0.05}><div style={{ position: "relative", width: 860, background: "#fff", borderRadius: 24, border: "5px solid transparent", boxSizing: "border-box", padding: "8px 22px", display: "flex", alignItems: "center", gap: 18, boxShadow: "0 16px 34px rgba(90,70,20,0.14)" }}>
+    {t >= i05 ? <Abs x={110} y={1040}><FlipIn at={i05 + 0.05}><div style={{ position: "relative", width: 860, background: "#fff", borderRadius: 24, border: "5px solid transparent", boxSizing: "border-box", padding: "8px 22px", display: "flex", alignItems: "center", gap: 18, boxShadow: "0 16px 34px rgba(90,70,20,0.14)" }}>
       <March c={RED} r={24} w={5} />
       <div style={{ position: "relative", width: 150, height: 150, borderRadius: 16, overflow: "hidden", background: "linear-gradient(180deg, #FFF8E8, #F6EBD0)", display: "flex", alignItems: "flex-end", justifyContent: "center", flexShrink: 0 }}><GenSlot name="iz_wife_30s_worry" size={146} /></div>
       <div>
