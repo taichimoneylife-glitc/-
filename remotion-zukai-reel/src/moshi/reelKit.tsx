@@ -273,3 +273,16 @@ export const Count: React.FC<{ at: number; from?: number; to: number; dur?: numb
 };
 // 黄色いノートの背景（罫線）
 export const Paper: React.FC<{ bg: string }> = ({ bg }) => <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, background: bg, backgroundImage: "repeating-linear-gradient(transparent 0 62px, rgba(176,146,60,0.22) 62px 64px)" }} />;
+// 背景を抜いた絵を、図の部品として直接置く（写真カードは人物の場面だけ・12/19）
+export const Part: React.FC<{ n: string; s: number; at: number; out?: number; rot?: number; cap?: string; capC?: string; from?: "drop" | "pop" }> = ({ n, s, at, out, rot = 0, cap, capC = INK, from = "pop" }) => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  if (t < at || (out !== undefined && t > out + 0.3)) return null;
+  const p = spr(f, at, 10, 150);
+  const o = Math.min(1, p * 2) * (out !== undefined ? fadeOut(f, out, 8) : 1);
+  const tr = from === "drop" ? `translateY(${(1 - p) * -90}px) rotate(${rot + (1 - p) * 8}deg)` : `scale(${0.5 + 0.5 * p}) rotate(${rot + (1 - p) * -10}deg)`;
+  return <div style={{ width: s, textAlign: "center", opacity: o, transform: tr, transformOrigin: "50% 100%" }}>
+    <div style={{ filter: "drop-shadow(0 14px 12px rgba(90,70,20,0.22))", display: "flex", justifyContent: "center" }}><GenSlot name={n} size={s} /></div>
+    {cap ? <div style={{ display: "inline-block", marginTop: 4, background: "#fff", border: `3px solid ${capC}`, borderRadius: 12, padding: "2px 14px", ...K, fontSize: 30, color: capC, whiteSpace: "nowrap" }}>{cap}</div> : null}
+  </div>;
+};
