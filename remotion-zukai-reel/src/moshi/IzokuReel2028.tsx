@@ -175,8 +175,9 @@ const Scene1: React.FC = () => {
   return <Phase a={0} b={P2()}>
     <Abs x={110} y={180}><Sticky at={0.05} c={INK}>会社員の夫が 亡くなったケース</Sticky></Abs>
     <Abs x={110} y={330}><div style={{ filter: `grayscale(${gone * 0.85})`, opacity: 1 - gone * 0.35 }}><Photo n="iz_family" s={390} at={0.1} rot={-3} cap="夫：会社員" /></div></Abs>
-    <Arrow at={i01 + 1.9} d="M535 580 C 555 545 565 545 580 580" c={INK} />
     <Abs x={575} y={330}><Photo n="iz_wife_child" s={390} at={i01 + 2.1} rot={3} cap="妻と子どもが 残された" k={2} /></Abs>
+    {/* 夫が亡くなって → 妻と子が残された：写真の上に弧を描く矢印（写真より手前） */}
+    <Arrow at={i01 + 1.9} d="M400 318 C 480 250 600 250 690 312" c={INK} w={8} />
     {gone > 0 ? <Abs x={330} y={360}><Pop at={i01 + 1.7}><div style={{ width: 66, height: 66, borderRadius: "50%", background: "#fff", border: `5px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 34, color: INK, boxShadow: "0 8px 16px rgba(90,70,20,0.18)" }}>喪</div></Pop></Abs> : null}
     {[["夫：会社員", 0.5], ["妻：35歳", 0.8], ["子ども：3歳", 1.1]].map(([w, at], i) => t >= (at as number) ? <Abs key={i} x={110 + i * 290} y={850}><FlipIn at={at as number}><Chip fs={36} c={i ? PINKD : INK}>{w as string}</Chip></FlipIn></Abs> : null)}
     {/* 遺族年金は2つ：基礎（変わらない）／厚生（ここが変わる） */}
