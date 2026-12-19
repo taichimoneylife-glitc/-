@@ -317,7 +317,6 @@ const Scene4: React.FC = () => {
       <Abs x={(AX(55) + AX(65)) / 2 - 130} y={830}><Part n="iz_umbrella_gap" s={260} at={i09 + 1.2} out={i11 + 0.25} cap="カバーできない" capC={RED} from="drop" /></Abs>
       <Abs x={(AX(55) + AX(65)) / 2 - 130} y={830}><Part n="iz_umbrella_wife" s={260} at={i11 + 0.5} cap="65歳まで 守る" capC={GRN} /></Abs>
       {t >= i09 + 1.2 ? <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}><line x1={(AX(55) + AX(65)) / 2} x2={(AX(55) + AX(65)) / 2} y1={Y1 + 330} y2={Y1 + 330 + 30 * grow(f, i09 + 1.2, 8)} stroke={t >= i11 + 0.5 ? GRN : RED} strokeWidth={5} strokeDasharray="8 8" /></svg> : null}
-      {t >= i11 + 1.6 ? <Abs x={0} y={1222} style={{ width: 1080, textAlign: "center" }}><Pop at={i11 + 1.6}><Note>※保障を長くすると 保険料は上がります</Note></Pop></Abs> : null}
   </Phase>;
 };
 const PINKISH = "#FBD3DD", PINKD = "#C2577A";
