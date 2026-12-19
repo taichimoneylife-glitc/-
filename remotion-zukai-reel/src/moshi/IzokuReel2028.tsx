@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { A2 } from "../components/kit2";
 import { FONT } from "../components/font";
 import { GenSlot } from "../MileLifePlan";
@@ -26,17 +26,23 @@ const LINES: [string, string][] = [
   ["i05", "対象は、2029年3月末の時点で|40歳になっていない奥さん"],
   ["i06", "例えば、奥さん35歳で子ども3歳なら"],
   ["i07", "55歳から65歳までの10年、|!遺族年金がない期間!ができます"],
-  ["i08", "20歳で産んでいたら、!22年!"],
+  ["i08", "20歳で産んでいたら、|!22年!の空白期間"],
+  ["i08b", "親の年齢にもよりますが"],
   ["i09", "子どもの独立までの収入保障保険だと、|この期間はカバーできません"],
   ["i10", "奥さんが一人で生活していくのが|厳しい場合は"],
-  ["i11", "*65歳まで*にするという|選択肢もあります"],
+  ["i11", "収入保障保険を*65歳まで*にする|という選択肢もあります"],
   ["i12", "今の保険が何歳までの保障か|確認してみてください"],
-  ["i13", "この内容と、ほかの遺族年金の変更点は|スライドにまとめました"],
-  ["i14", "欲しい方はプロフィールのリンクから|公式LINEを追加して受け取ってください"],
+  ["i13", "この内容と、ほかの遺族年金の変更点を|スライドにまとめました"],
+  ["i14", "欲しい方はプロフのリンクから|公式LINEを追加して"],
+  ["i15", "ここから受け取ってください"],
 ];
 // 声が届いたら、ここに各行の始まりの秒を入れる（null の間は文字数から見積もり）
-const VOICE: Record<string, number> | null = null;
-const VOICE_END: number | null = null;
+// たいちさんの声（public/izoku2028-narration.wav：間はもともと詰まっている・音量をそろえた）の各行の始まり
+const VOICE: Record<string, number> | null = {
+  i01: 0.0, i02: 3.82, i03: 6.56, i04: 9.44, i05: 13.6, i06: 18.04, i07: 20.62, i08: 24.34, i08b: 26.74, i09: 28.52,
+  i10: 32.26, i11: 35.06, i12: 38.86, i13: 42.04, i14: 45.68, i15: 48.56,
+};
+const VOICE_END: number | null = 49.8;
 const { T, TEND, SUBS, VOICE_END: VE } = buildTiming(LINES, VOICE, VOICE_END);
 const END = VE + 2.6; // 締めの案内（プロフ→リッチメニュー→特典）を見せきる分、少し長め
 // 録画（7.2秒）を締めの終わりまでで流しきる速さ
@@ -231,10 +237,10 @@ const Scene3: React.FC = () => {
 const Scene4: React.FC = () => {
   const f = useCurrentFrame();
   const t = tt(f);
-  const i09 = T("i09") + 0.45, i10 = T("i10"), i11 = T("i11"); // ページ送りが終わってから出す
+  const i09 = T("i09") + 0.1, i10 = T("i10"), i11 = T("i11"); // ページ送りが終わってから出す
   const Y1 = 470;
   const ext = t >= i11 + 0.3 ? grow(f, i11 + 0.3, 16) : 0;
-  const b0 = T("i09") - 0.25;
+  const b0 = T("i08b") - 0.25;
   return <Phase a={b0}>
     <Abs x={110} y={180}><Sticky at={b0 + 0.3} c={DEP}>子どもの独立までの 保険だと？</Sticky></Abs>
     <Pin x={AX(50)} y={Y1 - 64} at={b0}>子が高校卒業</Pin>
@@ -299,8 +305,8 @@ const Cta: React.FC = () => {
   if (t < a) return null;
   const inP = grow(f, a, 10);
   // i14 を3つに分ける（プロフ → リッチメニュー → 特典）
-  const st = i14, d = (END - 0.3 - i14) / 3;
-  const s1 = st, s2 = st + d, s3 = st + d * 2;
+  const i15 = T("i15");
+  const s1 = i14, sL = i14 + 1.55, s2 = i15 - 0.05, s3 = i15 + (END - 0.3 - i15) / 2;
   return <div style={{ position: "absolute", inset: 0 }}>
     {/* 背景：スライドの画面録画（全面）＋紙の色を薄くかける */}
     <div style={{ position: "absolute", inset: 0, opacity: inP, transform: `scale(${1.06 - 0.06 * inP})` }}>
@@ -315,10 +321,10 @@ const Cta: React.FC = () => {
     </div> : null}
     {/* 1：プロフのリンク */}
     {/* 1：プロフのリンク → リンク一覧の「公式LINE」 */}
-    <TapCard at={s1} until={s1 + d / 2 - 0.1} src="cta_common/igprofile.jpg" iw={1179} ih={872} x={90} y={380} w={900} hit={[0.035, 0.915, 0.47, 0.07]} dimAt={s1 + 0.2} tapAt={s1 + 0.55} label={<>プロフの<span style={{ color: RED }}>リンク</span>から</>} labelAt={s1 + 0.3} labelTop={1110} labelLeft={130} />
-    <TapCard at={s1 + d / 2} until={s2 - 0.12} src="cta_common/links.jpg" iw={1179} ih={692} x={90} y={420} w={900} hit={[0.03, 0.25, 0.65, 0.16]} dimAt={s1 + d / 2 + 0.15} tapAt={s1 + d / 2 + 0.45} label={<><span style={{ color: LINE }}>公式LINE</span>を追加</>} labelAt={s1 + d / 2 + 0.25} labelTop={1020} labelLeft={150} />
+    <TapCard at={s1} until={sL - 0.1} src="cta_common/igprofile.jpg" iw={1179} ih={872} x={90} y={380} w={900} hit={[0.035, 0.915, 0.47, 0.07]} dimAt={s1 + 0.2} tapAt={s1 + 0.55} label={<>プロフの<span style={{ color: RED }}>リンク</span>から</>} labelAt={s1 + 0.3} labelTop={1110} labelLeft={130} />
+    <TapCard at={sL} until={s2 - 0.12} src="cta_common/links.jpg" iw={1179} ih={692} x={90} y={420} w={900} hit={[0.03, 0.25, 0.65, 0.16]} dimAt={sL + 0.15} tapAt={sL + 0.45} label={<><span style={{ color: LINE }}>公式LINE</span>を追加</>} labelAt={sL + 0.25} labelTop={1020} labelLeft={150} />
     {/* 2：公式LINEのリッチメニュー「特典はこちら」 */}
-    <TapCard at={s2} until={s3 - 0.12} src="cta_common/richmenu.jpg" iw={1179} ih={802} x={90} y={400} w={900} hit={[0.37, 0.83, 0.26, 0.085]} dimAt={s2 + 0.25} tapAt={s2 + 0.65} label={<>リッチメニューの<span style={{ color: RED }}>特典はこちら</span></>} labelAt={s2 + 0.35} labelTop={1090} labelLeft={110} rot={1} />
+    <TapCard at={s2} until={s3 - 0.12} src="cta_common/richmenu.jpg" iw={1179} ih={802} x={90} y={400} w={900} hit={[0.37, 0.83, 0.26, 0.085]} dimAt={s2 + 0.2} tapAt={s2 + 0.5} label={<>リッチメニューの<span style={{ color: RED }}>特典はこちら</span></>} labelAt={s2 + 0.25} labelTop={1090} labelLeft={110} rot={1} />
     {/* 3：特典（No.14 のカード → PDFを読む） */}
     <TapCard at={s3} src="cta_common/tokuten_no14.jpg" iw={989} ih={1140} x={240} y={300} w={600} hit={[0.08, 0.855, 0.28, 0.07]} dimAt={s3 + 0.25} tapAt={s3 + 0.7} label={<>特典 <span style={{ color: RED }}>No.14</span> を受け取る</>} labelAt={s3 + 0.4} labelTop={1060} labelLeft={300} rot={1.5} />
     {/* 手順の番号（上にずっと出す） */}
@@ -336,8 +342,8 @@ const CUES = () => [
   sf("u02s", T("i01") + 1.7), sf("u02s", T("i01") + 2.1), sf("u02s", T("i02") + 0.6), sf("u05s", T("i02") + 1.9, 0.12),
   sf("u03s", P2(), 0.12), sf("u02s", T("i03") + 1.3), sf("u02s", T("i04") + 1.4), sf("u04", T("i04") + 1.9, 0.1), sf("u02s", T("i05") + 0.05),
   sf("u03s", P3(), 0.12), sf("u02s", T("i06") + 0.3), sf("u04", T("i07") + 0.2, 0.1), sf("u02s", T("i07") + 1.3), sf("u04", T("i08") + 0.8, 0.1), sf("u02s", T("i08") + 1.1),
-  sf("u02s", T("i09") + 0.3), sf("u04", T("i09") + 1.6, 0.1), sf("u02s", T("i10") + 0.05), sf("u05s", T("i11") + 1.0, 0.12),
-  sf("u03s", P5(), 0.12), sf("u02s", T("i12") + 1.0), sf("u02s", T("i12") + 1.6), sf("u03s", T("i13") - 0.15, 0.12), sf("u02s", T("i13") + 0.5), sf("u02s", T("i14")), sf("u02s", T("i14") + (END - 0.3 - T("i14")) / 3), sf("u05s", T("i14") + (END - 0.3 - T("i14")) * 2 / 3, 0.12),
+  sf("u03s", T("i08b") - 0.25, 0.12), sf("u02s", T("i09") + 0.4), sf("u04", T("i09") + 1.7, 0.1), sf("u02s", T("i10") + 0.05), sf("u05s", T("i11") + 1.0, 0.12),
+  sf("u03s", P5(), 0.12), sf("u02s", T("i12") + 1.0), sf("u02s", T("i12") + 1.6), sf("u03s", T("i13") - 0.15, 0.12), sf("u02s", T("i13") + 0.5), sf("u02s", T("i14")), sf("u02s", T("i14") + 1.55), sf("u02s", T("i15") - 0.05), sf("u05s", T("i15") + (END - 0.3 - T("i15")) / 2, 0.12),
 ];
 
 const PANELS: Panel[] = [{ id: "p1", col: 0, row: 0 }, { id: "p2", col: 1, row: 0 }, { id: "p3", col: 2, row: 0 }, { id: "p4", col: 2, row: 1 }, { id: "p5", col: 1, row: 1 }];
@@ -347,7 +353,7 @@ const STOPS = (): Stop[] => [
   { id: "p1", trans: 0 },
   { id: "p2", trans: T("i03") - 0.6, kind: "kick" },
   { id: "p3", trans: T("i06") - 0.6, kind: "kick" },
-  { id: "p4", trans: T("i09") - 0.25, kind: "kick" },
+  { id: "p4", trans: T("i08b") - 0.25, kind: "kick" },
   { id: "__map", trans: T("i12") - 0.35, scale: 0.27 },
   { id: "p5", trans: T("i12") + 1.15, kind: "kick" },
 ];
@@ -356,7 +362,7 @@ const StepBox: React.FC = () => {
   const f = useCurrentFrame();
   const t = tt(f);
   if (t > T("i13") - 0.2) return null;
-  const steps = [0.1, T("i05"), T("i06"), T("i09"), T("i12")];
+  const steps = [0.1, T("i05"), T("i06"), T("i08b"), T("i12")];
   const labels = ["変更点", "対象", "例", "保険", "確認"];
   let cur = 0; steps.forEach((s0, i) => { if (t >= s0) cur = i; });
   return <div style={{ position: "absolute", left: 0, top: 1506, width: 1080, display: "flex", justifyContent: "center", alignItems: "center", gap: 8, opacity: Math.min(1, t / 0.3) }}>
@@ -369,7 +375,7 @@ const StepBox: React.FC = () => {
 export const IZOKU2028_FRAMES = F(END + 0.3);
 export const IzokuReel2028: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: A2.bg, fontFamily: FONT, overflow: "hidden" }}>
-    {/* 声が届いたら <Audio src={staticFile("izoku2028-narration.wav")} /> を入れる */}
+    <Audio src={staticFile("izoku2028-narration.wav")} />
     <SfxTrack cues={CUES()} />
     {/* 1枚の地図：5ページを点線でつなぎ、ページ送りで渡る。「確認」の前に一度、全体を引いて見せる */}
     <Board panels={PANELS} stops={STOPS()} links={LINKS} streaks paper={PAPER}>
