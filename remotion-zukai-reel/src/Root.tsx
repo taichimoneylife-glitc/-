@@ -82,6 +82,7 @@ import { KodomoNisaV2, KODOMO_NISA_V2_FRAMES } from "./moshi/KodomoNisaV2";
 import { KodomoNisaBara, KODOMO_NISA_BARA_FRAMES } from "./moshi/KodomoNisaBara";
 import { SouzokuReel, SOUZOKU_FRAMES } from "./moshi/SouzokuReel";
 import { SouzokuSplit, SOUZOKU_SPLIT_FRAMES } from "./moshi/SouzokuSplit";
+import { IzokuReel2028, IZOKU2028_FRAMES } from "./moshi/IzokuReel2028";
 import { RetireV3, RETIRE_V3_FRAMES } from "./RetireV3";
 import { RetireReport, RETIRE_REPORT_FRAMES } from "./RetireReport";
 import { RetireRiver, RETIRE_RIVER_FRAMES } from "./RetireRiver";
@@ -130,6 +131,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="KuriageReel" component={KuriageReel} durationInFrames={KURIAGE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BuffettReel" component={BuffettReel} durationInFrames={BUFFETT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="IzokuReel" component={IzokuReel} durationInFrames={IZOKU_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="Izoku2028" component={IzokuReel2028} durationInFrames={IZOKU2028_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="SouzokuSplit" component={SouzokuSplit} durationInFrames={SOUZOKU_SPLIT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="SouzokuMoshi" component={SouzokuReel} durationInFrames={SOUZOKU_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="KodomoNisaBara" component={KodomoNisaBara} durationInFrames={KODOMO_NISA_BARA_FRAMES} fps={30} width={1080} height={1920} />
