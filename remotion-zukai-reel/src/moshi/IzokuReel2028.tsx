@@ -53,6 +53,21 @@ const Phase: React.FC<{ a: number; b?: number; children: React.ReactNode }> = ({
   return <div style={{ position: "absolute", inset: 0 }}>{children}</div>;
 };
 
+
+// 背景を抜いた絵を、図の部品として直接置く（写真カードは人物の場面だけ・12/19）
+const Part: React.FC<{ n: string; s: number; at: number; out?: number; rot?: number; cap?: string; capC?: string; from?: "drop" | "pop" }> = ({ n, s, at, out, rot = 0, cap, capC = INK, from = "pop" }) => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  if (t < at || (out !== undefined && t > out + 0.3)) return null;
+  const p = spr(f, at, 10, 150);
+  const o = Math.min(1, p * 2) * (out !== undefined ? fadeOut(f, out, 8) : 1);
+  const tr = from === "drop" ? `translateY(${(1 - p) * -90}px) rotate(${rot + (1 - p) * 8}deg)` : `scale(${0.5 + 0.5 * p}) rotate(${rot + (1 - p) * -10}deg)`;
+  return <div style={{ width: s, textAlign: "center", opacity: o, transform: tr, transformOrigin: "50% 100%" }}>
+    <div style={{ filter: "drop-shadow(0 14px 12px rgba(90,70,20,0.22))", display: "flex", justifyContent: "center" }}><GenSlot name={n} size={s} /></div>
+    {cap ? <div style={{ display: "inline-block", marginTop: 4, background: "#fff", border: `3px solid ${capC}`, borderRadius: 12, padding: "2px 14px", ...K, fontSize: 30, color: capC, whiteSpace: "nowrap" }}>{cap}</div> : null}
+  </div>;
+};
+
 // 妻の年齢 → 横の位置（20歳〜70歳）
 const AX = (age: number) => 130 + (age - 20) * 16.4;
 type Seg = { a0: number; a1: number; c: string; at: number; label?: string; fs?: number; hatch?: boolean; ink?: string };
@@ -152,7 +167,7 @@ const Scene2: React.FC = () => {
     {row(410, i03 + 0.1, "今", INK)}
     {seg(130, GX, 470, i03 + 0.4, GRN, "遺族厚生年金")}
     {seg(GX, 950, 470, i03 + 1.3, GRN, "卒業後も 続く", 16)}
-    {t < i04 + 0.3 ? <Abs x={330} y={720}><Photo n="iz_wife_graduation" s={360} at={i03 + 1.0} out={i04 - 0.25} rot={-2} cap="卒業後も 遺族厚生年金は続く" capC={GRN} /></Abs> : null}
+    {t < i04 + 0.3 ? <Abs x={GX - 190} y={790}><Part n="iz_wife_graduation" s={340} at={i03 + 1.0} out={i04 - 0.15} cap="卒業後も 続く" capC={GRN} /></Abs> : null}
     {row(630, i04 + 0.05, "2028年から", RED)}
     {seg(130, GX, 690, i04 + 0.3, GRN, "遺族厚生年金")}
     {seg(GX, endX, 690, i04 + 1.4, LGRN, "5年", 10)}
@@ -196,8 +211,8 @@ const Scene3: React.FC = () => {
     <Tick age={65} y={Y1 + 104} at={i07 + 0.9} c={RED} />
     <div style={{ position: "absolute", inset: 0 }}>
       <Brace a0={55} a1={65} y={Y1 + 172} at={i07 + 1.2} big={<span style={{ ...K, fontSize: 84, color: RED, lineHeight: 1, textShadow: "0 4px 0 #fff" }}><Count at={i07 + 1.3} to={10} dur={0.6} />年</span>} />
-      <Abs x={110} y={Y1 + 190}><Photo n="iz_wife_child" s={250} at={i06 + 0.6} out={i07 + 1.3} rot={-3} /></Abs>
-      <Abs x={110} y={Y1 + 190}><Photo n="iz_wife_55" s={250} at={i07 + 1.6} rot={-3} k={1} /></Abs>
+      <Abs x={150} y={Y1 + 150}><Part n="iz_wife_child" s={250} at={i06 + 0.6} out={i07 + 1.2} cap="35歳" /></Abs>
+      <Abs x={150} y={Y1 + 150}><Part n="iz_wife_55" s={250} at={i07 + 1.5} cap="55歳で 終わる" capC={RED} /></Abs>
       {/* 2本目：20歳で産んでいたら */}
       {t >= i08 ? <Abs x={110} y={950}><Pop at={i08} origin="0% 50%"><span style={{ display: "inline-block", background: PINKISH, color: INK, ...K, fontSize: 32, borderRadius: 12, padding: "2px 18px", border: `3px solid ${INK}` }}>20歳で産んでいたら（妻23歳・子3歳）</span></Pop></Abs> : null}
       <Bar y={1010} h={84} segs={[
@@ -237,11 +252,13 @@ const Scene4: React.FC = () => {
       {t >= i11 + 1.0 ? <Abs x={(AX(55) + AX(65)) / 2 - 40} y={Y1 + 240}><Pop at={i11 + 1.0} rot={-20}><div style={{ width: 80, height: 80, borderRadius: "50%", background: GRN, border: `4px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 52, color: "#fff" }}>✓</div></Pop></Abs> : null}
       <Burst at={i11 + 1.0} x={(AX(55) + AX(65)) / 2} y={Y1 + 280} c={GRN} />
       {/* 下の写真：傘に穴 → 一人で働く → 傘が直る ／ 保険の紙 */}
-      <Abs x={110} y={830}><Photo n="iz_umbrella_gap" s={260} at={i09 + 0.6} out={i10 - 0.1} rot={-3} cap="この期間は カバーできない" capC={RED} /></Abs>
-      <Abs x={110} y={830}><Photo n="iz_wife_work" s={260} at={i10 + 0.05} out={i11 + 0.2} rot={-3} cap="一人で生活するなら？" /></Abs>
-      <Abs x={110} y={830}><Photo n="iz_umbrella_wife" s={260} at={i11 + 0.4} rot={-3} cap="65歳まで 守る" capC={GRN} k={1} /></Abs>
-      <Abs x={560} y={830}><Photo n="iz_insurance_paper" s={260} at={i09 + 0.9} out={i11 + 0.2} rot={3} k={2} /></Abs>
-      <Abs x={560} y={830}><Photo n="iz_insurance_paper65" s={260} at={i11 + 0.4} rot={3} k={3} /></Abs>
+      {/* 絵は図の部品：保険の紙（左）／一人で働く妻（中）／穴の空いた傘は「ない期間」の真下 → 65歳までにしたら傘が直る */}
+      <Abs x={110} y={850}><Part n="iz_insurance_paper" s={270} at={i09 + 0.6} out={i11 + 0.25} rot={-4} from="drop" /></Abs>
+      <Abs x={110} y={850}><Part n="iz_insurance_paper65" s={270} at={i11 + 0.4} rot={-4} from="drop" /></Abs>
+      <Abs x={390} y={880}><Part n="iz_wife_work" s={250} at={i10 + 0.05} cap="一人で生活" /></Abs>
+      <Abs x={(AX(55) + AX(65)) / 2 - 130} y={830}><Part n="iz_umbrella_gap" s={260} at={i09 + 1.2} out={i11 + 0.25} cap="カバーできない" capC={RED} from="drop" /></Abs>
+      <Abs x={(AX(55) + AX(65)) / 2 - 130} y={830}><Part n="iz_umbrella_wife" s={260} at={i11 + 0.5} cap="65歳まで 守る" capC={GRN} /></Abs>
+      {t >= i09 + 1.2 ? <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}><line x1={(AX(55) + AX(65)) / 2} x2={(AX(55) + AX(65)) / 2} y1={Y1 + 330} y2={Y1 + 330 + 30 * grow(f, i09 + 1.2, 8)} stroke={t >= i11 + 0.5 ? GRN : RED} strokeWidth={5} strokeDasharray="8 8" /></svg> : null}
       {t >= i11 + 1.6 ? <Abs x={0} y={1222} style={{ width: 1080, textAlign: "center" }}><Pop at={i11 + 1.6}><Note>※保障を長くすると 保険料は上がります</Note></Pop></Abs> : null}
   </Phase>;
 };
@@ -257,7 +274,7 @@ const Scene5: React.FC = () => {
   return <Phase a={P5()} b={T("i13") - 0.1}>
     <Abs x={110} y={180}><Sticky at={P5() + 0.1} c={DEP}>今の保険は 何歳まで？</Sticky></Abs>
     {t < i13 + 0.3 ? <div style={{ position: "absolute", inset: 0, opacity: 1 - grow(f, i13 - 0.1, 8) }}>
-      <Abs x={110} y={350}><Photo n="iz_wife_insurance" s={420} at={i12 + 0.05} rot={-2} /></Abs>
+      <Abs x={110} y={360}><Part n="iz_wife_insurance" s={440} at={i12 + 0.05} /></Abs>
       <Abs x={600} y={380}><Pop at={i12 + 0.5} rot={10}><Bubble c={DEP} tail="l">何歳までの保障？</Bubble></Pop></Abs>
       {[["子どもの独立まで", i12 + 1.0, SUB], ["65歳まで", i12 + 1.6, GRN]].map(([w, at, c], i) => t >= (at as number) ? <Abs key={i} x={600} y={540 + i * 130}><FlipIn at={at as number}><div style={{ display: "flex", alignItems: "center", gap: 14 }}>
         <div style={{ width: 64, height: 64, borderRadius: 12, border: `5px solid ${INK}`, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 48, color: c as string }}>{t >= (at as number) + 0.4 ? "✓" : ""}</div>
