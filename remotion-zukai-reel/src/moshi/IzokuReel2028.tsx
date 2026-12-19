@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { IZ_MOUTH } from "../izoku2028Mouth";
+import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { A2 } from "../components/kit2";
 import { FONT } from "../components/font";
 import { GenSlot } from "../MileLifePlan";
@@ -124,6 +125,47 @@ const Brace: React.FC<{ a0: number; a1: number; y: number; at: number; big: Reac
   </>;
 };
 
+// 割れて落ちる帯（「これまでなら 続く」→ 2028年からは ない）：割れる前に小さく震え、ヒビが入って落ちる
+const Break: React.FC<{ a0: number; a1: number; y: number; at: number; tc: number }> = ({ a0, a1, y, at, tc }) => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  if (t < at || t > tc + 0.9) return null;
+  const g = grow(f, at, 12);
+  const x0 = AX(a0), w = AX(a1) - x0;
+  const shake = t > tc - 0.3 && t < tc ? Math.sin(f * 2.6) * 5 : 0;
+  const d = Math.max(0, t - tc);
+  const fall = Easing.in(Easing.quad)(Math.min(1, d / 0.75));
+  const crack = interpolate(t, [tc - 0.3, tc], [0, 1], clamp);
+  return <div style={{ position: "absolute", left: x0 + shake, top: y + fall * 640, width: w * g, height: 100, transform: `rotate(${fall * 28}deg)`, transformOrigin: "0% 0%", opacity: 1 - Math.max(0, fall - 0.6) / 0.4 }}>
+    <div style={{ position: "absolute", inset: 0, boxSizing: "border-box", border: `4px dashed ${INK}`, borderRadius: 14, background: `linear-gradient(160deg, rgba(255,255,255,0.45), rgba(255,255,255,0) 50%), #9FD9B4`, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", ...K, fontSize: 26, color: INK, whiteSpace: "pre", textAlign: "center", lineHeight: 1.15 }}>{g > 0.85 ? "これまでなら\n続く" : ""}</div>
+    {crack > 0 ? <svg width={w} height={100} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><path d={`M6 -6 L26 30 L12 52 L34 76 L18 108`} fill="none" stroke={INK} strokeWidth={6} strokeLinejoin="round" pathLength={1} style={{ strokeDasharray: `${crack} 1` }} /></svg> : null}
+  </div>;
+};
+
+// たいちキャラ（昔の技）：「22年」で驚く／「確認してみてください」は声に合わせて口パクで話す
+const Chara: React.FC = () => {
+  const f = useCurrentFrame();
+  const APPEAR: [number, number, string, number][] = [
+    [T("i08") + 1.0, T("i08b") - 0.4, "taichi_shock", 96],
+    [T("i12") + 0.05, T("i13") - 0.3, "__talk", 830],
+  ];
+  const a = APPEAR.find(([s0, e]) => f >= F(s0) - 2 && f < F(e) + 8);
+  if (!a) return null;
+  const [s0, e, name, x] = a;
+  const side = x < 540 ? -1 : 1;
+  const inP = interpolate(f, [F(s0) - 2, F(s0) + 8], [0, 1], { ...clamp, easing: Easing.out(Easing.back(1.6)) });
+  const outP = interpolate(f, [F(e), F(e) + 8], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  let img = name;
+  if (name === "__talk") {
+    const lv = IZ_MOUTH.charCodeAt(Math.min(IZ_MOUTH.length - 1, f)) - 48;
+    const blink = f % 84 >= 80 && lv === 0;
+    img = blink ? "taichi_blink" : lv >= 2 ? (Math.floor(f / 2) % 3 === 0 ? "taichi_talk_mid" : "taichi_talk_open") : lv === 1 ? "taichi_talk_mid" : "taichi_talk_closed";
+  }
+  const sq = interpolate(f - F(s0), [6, 10, 14], [1, 0.94, 1], clamp);
+  const S = 210;
+  return <div style={{ position: "absolute", left: x + side * ((1 - inP) * 380 + outP * 380), top: 1112, width: S, height: S, transform: `scaleY(${sq}) scaleX(${2 - sq})`, transformOrigin: "50% 100%" }}><GenSlot name={img} size={S} /></div>;
+};
+
 // ════════ 1：前提（会社員の夫が亡くなった・妻と子が残された）＋変わるのは遺族厚生年金 ════════
 const Scene1: React.FC = () => {
   const f = useCurrentFrame();
@@ -208,7 +250,7 @@ const Scene3: React.FC = () => {
     <Bar y={Y1} segs={[
       { a0: 35, a1: 50, c: GRN, at: i06 + 0.3, label: "遺族厚生年金", fs: 34 },
       { a0: 50, a1: 55, c: LGRN, at: i06 + 1.3, label: "5年", fs: 30 },
-      { a0: 55, a1: 65, c: "#fff", at: i07 + 0.2, label: "なし", fs: 36, hatch: true },
+      { a0: 55, a1: 65, c: "#fff", at: i07 + 2.25, label: "なし", fs: 36, hatch: true },
       { a0: 65, a1: 70, c: GOLD, at: i07 + 1.6, label: "老齢", fs: 28 },
     ]} />
     <Tick age={35} y={Y1 + 104} at={i06 + 0.3} />
@@ -216,7 +258,10 @@ const Scene3: React.FC = () => {
     <Tick age={55} y={Y1 + 104} at={i07 + 0.1} c={RED} />
     <Tick age={65} y={Y1 + 104} at={i07 + 0.9} c={RED} />
     <div style={{ position: "absolute", inset: 0 }}>
-      <Brace a0={55} a1={65} y={Y1 + 172} at={i07 + 1.2} big={<span style={{ ...K, fontSize: 84, color: RED, lineHeight: 1, textShadow: "0 4px 0 #fff" }}><Count at={i07 + 1.3} to={10} dur={0.6} />年</span>} />
+      <Brace a0={55} a1={65} y={Y1 + 172} at={i07 + 1.2} big={<span style={{ display: "inline-block", ...K, fontSize: 130, color: RED, lineHeight: 1, textShadow: "0 5px 0 #fff", transform: `scale(${punch(f, i07 + 2.25, 0.18)})` }}><Count at={i07 + 1.3} to={10} dur={0.6} />年</span>} />
+      {/* ★山場：これまでなら続いていた年金が、55歳の所でバキッと割れて落ちる */}
+      <Break a0={55} a1={65} y={Y1} at={i07 + 0.2} tc={i07 + 2.2} />
+      <Burst at={i07 + 2.2} x={AX(55)} y={Y1 + 50} c={RED} n={14} r={110} />
       <Abs x={150} y={Y1 + 150}><Part n="iz_wife_child" s={250} at={i06 + 0.6} out={i07 + 1.2} cap="35歳" /></Abs>
       <Abs x={150} y={Y1 + 150}><Part n="iz_wife_55" s={250} at={i07 + 1.5} cap="55歳で 終わる" capC={RED} /></Abs>
       {/* 2本目：20歳で産んでいたら */}
@@ -228,7 +273,8 @@ const Scene3: React.FC = () => {
       ]} />
       <Tick age={43} y={1098} at={i08 + 0.8} c={RED} />
       <Tick age={65} y={1098} at={i08 + 1.0} c={RED} />
-      {t >= i08 + 1.1 ? <Abs x={AX(54) - 130} y={1098} style={{ width: 260, textAlign: "center" }}><Pop at={i08 + 1.1} from={0.2}><span style={{ ...K, fontSize: 84, color: RED, lineHeight: 1, textShadow: "0 4px 0 #fff" }}><Count at={i08 + 1.15} to={22} dur={0.6} />年</span></Pop></Abs> : null}
+      {t >= i08 + 1.0 ? <Abs x={AX(54) - 200} y={1146} style={{ width: 400, textAlign: "center" }}><Pop at={i08 + 1.0} from={0.2}><span style={{ display: "inline-block", ...K, fontSize: 128, color: RED, lineHeight: 1, textShadow: "0 6px 0 #fff", transform: `scale(${punch(f, i08 + 1.55, 0.2)})` }}><Count at={i08 + 1.0} from={10} to={22} dur={0.55} />年</span></Pop></Abs> : null}
+      <Burst at={i08 + 1.55} x={AX(54)} y={1210} c={RED} n={16} r={150} seed={3} />
     </div>
   </Phase>;
 };
@@ -341,7 +387,7 @@ const sf = (file: string, t: number, volume = 0.15) => ({ file: `user/${file}`, 
 const CUES = () => [
   sf("u02s", T("i01") + 1.7), sf("u02s", T("i01") + 2.1), sf("u02s", T("i02") + 0.6), sf("u05s", T("i02") + 1.9, 0.12),
   sf("u03s", P2(), 0.12), sf("u02s", T("i03") + 1.3), sf("u02s", T("i04") + 1.4), sf("u04", T("i04") + 1.9, 0.1), sf("u02s", T("i05") + 0.05),
-  sf("u03s", P3(), 0.12), sf("u02s", T("i06") + 0.3), sf("u04", T("i07") + 0.2, 0.1), sf("u02s", T("i07") + 1.3), sf("u04", T("i08") + 0.8, 0.1), sf("u02s", T("i08") + 1.1),
+  sf("u03s", P3(), 0.12), sf("u02s", T("i06") + 0.3), sf("u04", T("i07") + 2.2, 0.13), sf("u02s", T("i07") + 1.3), sf("u04", T("i08") + 0.8, 0.1), sf("u05s", T("i08") + 1.55, 0.13),
   sf("u03s", T("i08b") - 0.25, 0.12), sf("u02s", T("i09") + 0.4), sf("u04", T("i09") + 1.7, 0.1), sf("u02s", T("i10") + 0.05), sf("u05s", T("i11") + 1.0, 0.12),
   sf("u03s", P5(), 0.12), sf("u02s", T("i12") + 1.0), sf("u02s", T("i12") + 1.6), sf("u03s", T("i13") - 0.15, 0.12), sf("u02s", T("i13") + 0.5), sf("u02s", T("i14")), sf("u02s", T("i14") + 1.55), sf("u02s", T("i15") - 0.05), sf("u05s", T("i15") + (END - 0.3 - T("i15")) / 2, 0.12),
 ];
@@ -381,6 +427,7 @@ export const IzokuReel2028: React.FC = () => (
     <Board panels={PANELS} stops={STOPS()} links={LINKS} streaks paper={PAPER}>
       {(id) => id === "p1" ? <Scene1 /> : id === "p2" ? <Scene2 /> : id === "p3" ? <Scene3 /> : id === "p4" ? <Scene4 /> : <Scene5 />}
     </Board>
+    <Chara />
     <StepBox />
     <Cta />
     <div style={{ position: "absolute", left: 100, width: 880, top: 1322, height: 160, borderRadius: 40, background: CREAM, boxShadow: "0 8px 24px rgba(90,70,20,0.12)" }} />
