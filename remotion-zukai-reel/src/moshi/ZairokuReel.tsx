@@ -151,17 +151,17 @@ const Chart: React.FC = () => {
       </React.Fragment>)}
       {/* 前のルール：5万オーバー → 半分の2.5万が止まる */}
       <Fall x={170} w={260} v0={53.5} v1={56} at={T("z08") + 1.4} />
-      {t >= T("z08") + 0.4 ? <Abs x={110} y={300}><div style={{ opacity: t >= z11 ? 1 - 0.7 * grow(f, z11, 10) : 1 }}><Pop at={T("z08") + 1.1} rot={-6}><span style={{ display: "inline-block", background: "#fff", border: `5px solid ${RED}`, borderRadius: 18, padding: "6px 20px", ...K, fontSize: 40, color: RED, whiteSpace: "nowrap" }}>
-        {t < T("z08") + 2.9 ? <>月<Count at={T("z08") + 1.1} to={2.5} dp={1} dur={0.5} />万円 減る</> : <>年<Count at={T("z08") + 3.0} from={2.5} to={30} dur={0.6} />万円 減る</>}
+      {/* ★山場：前のルールは「年30万円減る」→ 今は「1円も減らない」を棒の上に大きく（12/19） */}
+      {t >= T("z08") + 1.1 ? <Abs x={110} y={975} style={{ width: 370, textAlign: "center" }}><div style={{ opacity: t >= z11 ? 1 - grow(f, z11 - 0.2, 8) : 1 }}><Pop at={T("z08") + 1.1} rot={-6} from={0.3}><span style={{ display: "inline-block", background: "#fff", border: `6px solid ${RED}`, borderRadius: 20, padding: "6px 18px", ...K, fontSize: 60, color: RED, lineHeight: 1.1, whiteSpace: "nowrap", transform: `rotate(-3deg) scale(${punch(f, T("z08") + 3.0, 0.14)})`, boxShadow: "0 12px 24px rgba(90,70,20,0.18)" }}>
+        {t < T("z08") + 2.9 ? <>月<Count at={T("z08") + 1.1} to={2.5} dp={1} dur={0.5} />万円</> : <>年<Count at={T("z08") + 3.0} from={2.5} to={30} dur={0.6} />万円</>}<br />減る
       </span></Pop></div></Abs> : null}
-      {/* 今のルール：1円も減らない */}
-      {t >= T("z09") + 0.4 ? <Abs x={560} y={290}><Pop at={T("z09") + 0.4} rot={10} from={0.2}><span style={{ display: "inline-block", background: "#EAF7EF", border: `6px solid ${GRN}`, borderRadius: 18, padding: "6px 22px", ...K, fontSize: 46, color: GRN, transform: "rotate(-4deg)", whiteSpace: "nowrap" }}>1円も 減らない</span></Pop></Abs> : null}
-      <Burst at={T("z09") + 0.4} x={750} y={330} c={GRN} />
+      {t >= T("z09") + 0.4 ? <Abs x={560} y={975} style={{ width: 310, textAlign: "center" }}><Pop at={T("z09") + 0.4} rot={12} from={0.2}><span style={{ display: "inline-block", background: "#EAF7EF", border: `7px solid ${GRN}`, borderRadius: 20, padding: "6px 18px", ...K, fontSize: 64, color: GRN, lineHeight: 1.1, whiteSpace: "nowrap", transform: `rotate(-4deg) scale(${punch(f, T("z09") + 0.75, 0.16)})`, boxShadow: "0 12px 24px rgba(90,70,20,0.18)" }}>1円も<br />減らない</span></Pop></Abs> : null}
+      <Burst at={T("z09") + 0.4} x={715} y={1045} c={GRN} n={16} r={170} />
       {/* 足すのは厚生年金だけ：老齢基礎年金は足さない */}
       {t >= z10 + 2.1 ? <Abs x={423} y={Y(56) - 10}><Pop at={z10 + 2.1} rot={-8}><div style={{ position: "relative", width: 184, height: 110, borderRadius: 12, border: `4px dashed ${SUB}`, background: "#F1EDE2", display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 28, color: SUB, textAlign: "center", lineHeight: 1.2 }}>＋老齢<br />基礎年金</div></Pop></Abs> : null}
       <Cross x={515} y={Y(56) + 45} s={120} at={z10 + 2.9} />
       {t >= z10 + 3.1 ? <Abs x={415} y={Y(56) + 110} style={{ width: 200, textAlign: "center" }}><Pop at={z10 + 3.1}><Tag c={RED} fs={30}>足さない</Tag></Pop></Abs> : null}
-      {t >= z10 + 1.0 ? <Abs x={590} y={Y(51)} style={{ width: 250, height: 90, pointerEvents: "none" }}><div style={{ position: "absolute", inset: -8, border: `6px solid ${GOLDD}`, borderRadius: 14, opacity: grow(f, z10 + 1.0, 8), transform: `scale(${punch(f, z10 + 1.0, 0.08)})` }} /></Abs> : null}
+      {t >= z10 + 1.0 ? <Abs x={590} y={Y(56)} style={{ width: 250, height: 90, pointerEvents: "none" }}><div style={{ position: "absolute", inset: -8, border: `6px solid ${GOLDD}`, borderRadius: 14, opacity: grow(f, z10 + 1.0, 8), transform: `scale(${punch(f, z10 + 1.0, 0.08)})` }} /></Abs> : null}
       {/* 基礎年金だけの人 */}
       <Abs x={110} y={560}><Part n="zr_woman_basic" s={300} at={z11 + 0.2} cap="基礎年金だけ → 関係なし" capC={GRN} /></Abs>
     </> : null}
@@ -200,6 +200,8 @@ const Kaitei: React.FC = () => {
     {t >= a + 0.9 && t < z18 + 2.6 ? <div style={{ position: "absolute", left: 130, top: BY + 58, width: 810 * grow(f, a + 0.9, 18), height: 62, borderRadius: 14, border: `4px solid ${INK}`, background: `linear-gradient(160deg, rgba(255,255,255,0.4), rgba(255,255,255,0) 50%), #BFE6CB`, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", opacity: 1 - grow(f, z18 + 2.2, 8) }}><span style={{ ...K, fontSize: 32, color: INK, whiteSpace: "nowrap", opacity: grow(f, a + 1.6, 8) }}>会社で 厚生年金に入って働く（5年）</span><Shine off={a + 1.6} w={70} period={2.4} op={0.5} /></div> : null}
     {t >= z14 + 0.3 ? <Abs x={112} y={BY - 92}><Pop at={z14 + 0.3} origin="0% 50%"><Tag c={GOLDD} fs={26}><span style={{ whiteSpace: "pre", display: "inline-block", textAlign: "center", lineHeight: 1.15 }}>{"増える\n年金(年)"}</span></Tag></Pop></Abs> : null}
     {/* 毎年10月に反映 */}
+    {/* 出だし：65歳からも会社で働く人（帯だけで寂しかった所） */}
+    <Abs x={320} y={540}><Part n="zr_worker_happy" s={420} at={a + 0.7} out={z14 + 0.05} cap="65歳からも 会社で働く" capC={GRN} /></Abs>
     <Abs x={110} y={430}><Part n="zr_calendar_oct" s={210} at={z16 + 1.2} cap="毎年10月に反映" capC={GOLDD} /></Abs>
     {/* 例：月給20万円で1年 */}
     <Abs x={400} y={430}><Part n="zr_salary_slip" s={200} at={z17 + 0.4} cap="月給20万円で1年" capC={DEP} /></Abs>
@@ -267,7 +269,7 @@ const Chara: React.FC = () => {
   }
   const sq = interpolate(f - F(s0), [6, 10, 14], [1, 0.94, 1], clamp);
   const S = 200;
-  return <div style={{ position: "absolute", left: 830 + (1 - inP) * 380 + outP * 380, top: 1122, width: S, height: S, transform: `scaleY(${sq}) scaleX(${2 - sq})`, transformOrigin: "50% 100%" }}><GenSlot name={img} size={S} /></div>;
+  return <div style={{ position: "absolute", left: 795 + (1 - inP) * 380 + outP * 380, top: 1122, width: S, height: S, transform: `scaleY(${sq}) scaleX(${2 - sq})`, transformOrigin: "50% 100%" }}><GenSlot name={img} size={S} /></div>;
 };
 
 const sf = (file: string, t: number, volume = 0.15) => ({ file: `user/${file}`, at: F(t), volume });
