@@ -210,7 +210,7 @@ const Scene2: React.FC = () => {
   return <Phase a={P2()} b={P3()}>
     <Abs x={110} y={180}><Sticky at={P2() + 0.1} c={GRN}>遺族厚生年金は いつまで？</Sticky></Abs>
     {/* 子どもが高校卒業の線 */}
-    {t >= i03 + 0.1 ? <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}><line x1={GX} x2={GX} y1={400} y2={400 + 520 * grow(f, i03 + 0.1, 14)} stroke={DEP} strokeWidth={5} strokeDasharray="14 10" /></svg> : null}
+    {t >= i03 + 0.1 ? <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}><line x1={GX} x2={GX} y1={400} y2={400 + 400 * grow(f, i03 + 0.1, 14)} stroke={DEP} strokeWidth={5} strokeDasharray="14 10" /></svg> : null}
     <Pin x={GX} y={336} at={i03 + 0.2}>子どもが高校卒業</Pin>
     {row(410, i03 + 0.1, "今", INK)}
     {seg(130, GX, 470, i03 + 0.4, GRN, "遺族厚生年金")}
@@ -221,16 +221,22 @@ const Scene2: React.FC = () => {
     {seg(GX, endX, 690, i04 + 1.4, LGRN, "5年", 10)}
     {t >= i04 + 1.9 ? <div style={{ position: "absolute", left: endX + 6, top: 690, width: (950 - endX - 6) * grow(f, i04 + 1.9, 8), height: 100, boxSizing: "border-box", border: `4px dashed ${SUB}`, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 34, color: SUB, overflow: "hidden", whiteSpace: "nowrap" }}>なし</div> : null}
     {t >= i04 + 1.9 ? <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}><line x1={endX + 3} x2={endX + 3} y1={672} y2={672 + 136 * grow(f, i04 + 1.9, 6)} stroke={RED} strokeWidth={9} strokeLinecap="round" /></svg> : null}
-    {t >= i04 + 1.4 ? <Abs x={GX + 20} y={800}><Pop at={i04 + 1.5} rot={-8}><div style={{ position: "relative" }}><GenSlot name="iz_calendar5" size={160} /></div></Pop></Abs> : null}
-    {t >= i04 + 2.4 && t < i05 + 0.3 ? <Abs x={110} y={990} style={{ width: 860 }}><Pop at={i04 + 2.4} out={i05 - 0.1} origin="0% 50%"><Note>※5年間は 金額が上乗せされます<br />※収入が少ないなどの場合は 5年後も続く仕組みあり</Note></Pop></Abs> : null}
+    {/* 補足（厚労省「遺族厚生年金の見直しについて」より）：下の空きを使って、上乗せの大きさと「5年後も続く場合」を具体的に（12/19） */}
+    {t >= i04 + 2.0 ? <Abs x={110} y={828} style={{ width: 860 }}><Pop at={i04 + 2.0} origin="0% 50%"><Note>
+      ※5年間は 金額が<span style={{ color: GRN }}>約1.3倍</span>に（有期給付加算）<br />
+      ※5年後も <span style={{ color: RED }}>続く場合あり</span>（継続給付）<br />
+      <span style={{ color: SUB }}>　・</span>障害年金を受けている方<br />
+      <span style={{ color: SUB }}>　・</span>単身で 働いた収入が年122万円以下なら全額<br />
+      <span style={{ color: SUB }}>　　</span>収入が増えると減額（月20〜30万円超で停止）
+    </Note></Pop></Abs> : null}
     {/* 対象 */}
-    {t >= i05 ? <Abs x={110} y={985}><FlipIn at={i05 + 0.05}><div style={{ position: "relative", width: 860, background: "#fff", borderRadius: 24, border: "5px solid transparent", boxSizing: "border-box", padding: "14px 22px", display: "flex", alignItems: "center", gap: 18, boxShadow: "0 16px 34px rgba(90,70,20,0.14)" }}>
+    {t >= i05 ? <Abs x={110} y={1074}><FlipIn at={i05 + 0.05}><div style={{ position: "relative", width: 860, background: "#fff", borderRadius: 24, border: "5px solid transparent", boxSizing: "border-box", padding: "8px 22px", display: "flex", alignItems: "center", gap: 18, boxShadow: "0 16px 34px rgba(90,70,20,0.14)" }}>
       <March c={RED} r={24} w={5} />
-      <div style={{ position: "relative", width: 190, height: 190, borderRadius: 16, overflow: "hidden", background: "linear-gradient(180deg, #FFF8E8, #F6EBD0)", display: "flex", alignItems: "flex-end", justifyContent: "center", flexShrink: 0 }}><GenSlot name="iz_wife_30s_worry" size={186} /></div>
+      <div style={{ position: "relative", width: 150, height: 150, borderRadius: 16, overflow: "hidden", background: "linear-gradient(180deg, #FFF8E8, #F6EBD0)", display: "flex", alignItems: "flex-end", justifyContent: "center", flexShrink: 0 }}><GenSlot name="iz_wife_30s_worry" size={146} /></div>
       <div>
         <span style={{ display: "inline-block", background: RED, color: "#fff", ...K, fontSize: 30, borderRadius: 10, padding: "0 14px" }}>対象</span>
         <div style={{ ...K, fontSize: 38, color: INK, marginTop: 6, whiteSpace: "nowrap" }}>2029年3月末の時点で</div>
-        <div style={{ ...K, fontSize: 56, color: RED, lineHeight: 1.15, whiteSpace: "nowrap" }}>40歳未満の 妻</div>
+        <div style={{ ...K, fontSize: 50, color: RED, lineHeight: 1.1, whiteSpace: "nowrap" }}>40歳未満の 妻</div>
         <div style={{ ...K, fontSize: 30, color: SUB, whiteSpace: "nowrap" }}>40歳以上の方は これまでどおり</div>
       </div>
     </div></FlipIn></Abs> : null}
