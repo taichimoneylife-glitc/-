@@ -255,14 +255,7 @@ const Scene5: React.FC = () => {
 
 
 // ════════ 締めの案内：スライドの画面録画を背景に → プロフ → リッチメニュー → 特典 ════════
-// たいちさんの画面の画像（届いたら public/cta_izoku/ に置いて true にする）
-const HAS_PROFILE = false, HAS_RICHMENU = false;
-const Placeholder: React.FC<{ at: number; until?: number; title: string; y?: number }> = ({ at, until = 999, title, y = 420 }) => {
-  const f = useCurrentFrame();
-  const t = tt(f);
-  if (t < at || t > until + 0.3) return null;
-  return <Abs x={140} y={y} style={{ opacity: Math.min(1, spr(f, at) * 2) * fadeOut(f, until, 8) }}><div style={{ width: 800, height: 520, borderRadius: 24, border: `6px dashed ${INK}`, background: "rgba(255,253,246,0.92)", display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 44, color: SUB, textAlign: "center", lineHeight: 1.5 }}>{title}<br />（画像が届いたら差し替え）</div></Abs>;
-};
+// たいちさんの画面（public/cta_common/：消えないようにGitHubに保存してある）
 const Cta: React.FC = () => {
   const f = useCurrentFrame();
   const t = tt(f);
@@ -286,15 +279,13 @@ const Cta: React.FC = () => {
       {["遺族年金の基本", "有期給付のしくみ", "家庭のモデルケース", "その他の改正"].map((w, i) => t >= i13 + 1.0 + i * 0.3 ? <Abs key={w} x={i % 2 ? 560 : 130} y={920 + Math.floor(i / 2) * 100}><FlipIn at={i13 + 1.0 + i * 0.3}><Chip c={[DEP, GOLDD, RED, GRN][i]} fs={36}><span style={{ opacity: 0.6, marginRight: 8 }}>{`0${i + 1}`}</span>{w}</Chip></FlipIn></Abs> : null)}
     </div> : null}
     {/* 1：プロフのリンク */}
-    {HAS_PROFILE
-      ? <TapCard at={s1} until={s2 - 0.15} src="cta_izoku/igprofile.jpg" iw={1178} ih={915} x={90} y={380} w={900} hit={[0.03, 0.9, 0.52, 0.085]} dimAt={s1 + 0.25} tapAt={s1 + 0.7} label={<>プロフの<span style={{ color: RED }}>リンク</span>から</>} labelAt={s1 + 0.4} />
-      : <Placeholder at={s1} until={s2 - 0.15} title="インスタのプロフ画面" />}
-    {/* 2：公式LINEのリッチメニュー */}
-    {HAS_RICHMENU
-      ? <TapCard at={s2} until={s3 - 0.15} src="cta_izoku/richmenu.jpg" iw={2000} ih={1349} x={90} y={400} w={900} hit={[0.34, 0.52, 0.32, 0.45]} dimAt={s2 + 0.25} tapAt={s2 + 0.7} label={<>リッチメニューの<span style={{ color: RED }}>ここ</span></>} labelAt={s2 + 0.4} labelTop={1050} labelLeft={110} rot={1} />
-      : <Placeholder at={s2} until={s3 - 0.15} title="公式LINEのリッチメニュー" />}
+    {/* 1：プロフのリンク → リンク一覧の「公式LINE」 */}
+    <TapCard at={s1} until={s1 + d / 2 - 0.1} src="cta_common/igprofile.jpg" iw={1179} ih={872} x={90} y={380} w={900} hit={[0.035, 0.915, 0.47, 0.07]} dimAt={s1 + 0.2} tapAt={s1 + 0.55} label={<>プロフの<span style={{ color: RED }}>リンク</span>から</>} labelAt={s1 + 0.3} labelTop={1110} labelLeft={130} />
+    <TapCard at={s1 + d / 2} until={s2 - 0.12} src="cta_common/links.jpg" iw={1179} ih={692} x={90} y={420} w={900} hit={[0.03, 0.25, 0.65, 0.16]} dimAt={s1 + d / 2 + 0.15} tapAt={s1 + d / 2 + 0.45} label={<><span style={{ color: LINE }}>公式LINE</span>を追加</>} labelAt={s1 + d / 2 + 0.25} labelTop={1020} labelLeft={150} />
+    {/* 2：公式LINEのリッチメニュー「特典はこちら」 */}
+    <TapCard at={s2} until={s3 - 0.12} src="cta_common/richmenu.jpg" iw={1179} ih={802} x={90} y={400} w={900} hit={[0.37, 0.83, 0.26, 0.085]} dimAt={s2 + 0.25} tapAt={s2 + 0.65} label={<>リッチメニューの<span style={{ color: RED }}>特典はこちら</span></>} labelAt={s2 + 0.35} labelTop={1090} labelLeft={110} rot={1} />
     {/* 3：特典（No.14 のカード → PDFを読む） */}
-    <TapCard at={s3} src="cta_izoku/tokuten_card.jpg" iw={989} ih={1140} x={240} y={300} w={600} hit={[0.08, 0.855, 0.28, 0.07]} dimAt={s3 + 0.25} tapAt={s3 + 0.7} label={<>特典 <span style={{ color: RED }}>No.14</span> を受け取る</>} labelAt={s3 + 0.4} labelTop={1060} labelLeft={300} rot={1.5} />
+    <TapCard at={s3} src="cta_common/tokuten_no14.jpg" iw={989} ih={1140} x={240} y={300} w={600} hit={[0.08, 0.855, 0.28, 0.07]} dimAt={s3 + 0.25} tapAt={s3 + 0.7} label={<>特典 <span style={{ color: RED }}>No.14</span> を受け取る</>} labelAt={s3 + 0.4} labelTop={1060} labelLeft={300} rot={1.5} />
     {/* 手順の番号（上にずっと出す） */}
     {t >= s1 ? <Abs x={0} y={170} style={{ width: 1080, display: "flex", justifyContent: "center", gap: 14 }}>
       {["プロフ", "リッチメニュー", "特典"].map((w, i) => { const on = t >= [s1, s2, s3][i]; return <div key={w} style={{ display: "flex", alignItems: "center", gap: 14 }}>
