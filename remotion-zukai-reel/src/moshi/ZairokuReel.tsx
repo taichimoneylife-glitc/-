@@ -50,7 +50,7 @@ const VOICE: Record<string, number> = {
 };
 const { T, SUBS } = buildTiming(LINES, VOICE, 62.3);
 const VE = 62.3;
-const END = VE + 2.2;
+const END = VE + 0.4; // 「ご相談ください」の声で切る（12/19）
 
 // ── チャート（給料＋年金の積み上げ棒）：1万円＝9px、下の線 y=1150 ──
 const BASE = 1150, U = 9;
@@ -233,7 +233,7 @@ const Cta: React.FC = () => {
   const t = tt(f);
   const s1 = T("z21") - 0.1;
   if (t < s1) return null;
-  const d = (END - 0.3 - s1) / 3, s2 = s1 + d, s3 = s1 + d * 2;
+  const s2 = T("z22") + 0.45, s3 = T("z22") + 1.5; // プロフ→公式LINE→面談予約（声が終わるまでに）
   return <div style={{ position: "absolute", inset: 0 }}>
     <TapCard at={s1} until={s2 - 0.12} src="cta_common/igprofile.jpg" iw={1179} ih={872} x={90} y={380} w={900} hit={[0.035, 0.915, 0.47, 0.07]} dimAt={s1 + 0.25} tapAt={s1 + 0.6} label={<>プロフの<span style={{ color: RED }}>リンク</span>から</>} labelAt={s1 + 0.35} labelTop={1110} labelLeft={130} />
     <TapCard at={s2} until={s3 - 0.12} src="cta_common/links.jpg" iw={1179} ih={692} x={90} y={420} w={900} hit={[0.03, 0.25, 0.65, 0.16]} dimAt={s2 + 0.15} tapAt={s2 + 0.45} label={<><span style={{ color: LINEG }}>公式LINE</span>を追加</>} labelAt={s2 + 0.25} labelTop={1020} labelLeft={150} />

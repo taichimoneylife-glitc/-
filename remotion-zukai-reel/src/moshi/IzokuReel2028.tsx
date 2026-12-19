@@ -45,7 +45,7 @@ const VOICE: Record<string, number> | null = {
 };
 const VOICE_END: number | null = 49.8;
 const { T, TEND, SUBS, VOICE_END: VE } = buildTiming(LINES, VOICE, VOICE_END);
-const END = VE + 2.6; // 締めの案内（プロフ→リッチメニュー→特典）を見せきる分、少し長め
+const END = VE + 0.4; // たいちさんは「受け取ってください」の声で切る → 案内は声の中で見せきる（12/19）
 // 録画（7.2秒）を締めの終わりまでで流しきる速さ
 const SLIDE_RATE = () => Math.max(0.6, Math.min(1, 7.2 / (END - T("i13") - 0.2)));
 
@@ -352,7 +352,7 @@ const Cta: React.FC = () => {
   const inP = grow(f, a, 10);
   // i14 を3つに分ける（プロフ → リッチメニュー → 特典）
   const i15 = T("i15");
-  const s1 = i14, sL = i14 + 1.55, s2 = i15 - 0.05, s3 = i15 + (END - 0.3 - i15) / 2;
+  const s1 = i14 - 0.1, sL = i14 + 0.95, s2 = i14 + 2.2, s3 = i15 + 0.3; // プロフ→公式LINE→リッチメニュー→特典（声が終わるまでに）
   return <div style={{ position: "absolute", inset: 0 }}>
     {/* 背景：スライドの画面録画（全面）＋紙の色を薄くかける */}
     <div style={{ position: "absolute", inset: 0, opacity: inP, transform: `scale(${1.06 - 0.06 * inP})` }}>
@@ -372,7 +372,7 @@ const Cta: React.FC = () => {
     {/* 2：公式LINEのリッチメニュー「特典はこちら」 */}
     <TapCard at={s2} until={s3 - 0.12} src="cta_common/richmenu.jpg" iw={1179} ih={802} x={90} y={400} w={900} hit={[0.37, 0.83, 0.26, 0.085]} dimAt={s2 + 0.2} tapAt={s2 + 0.5} label={<>リッチメニューの<span style={{ color: RED }}>特典はこちら</span></>} labelAt={s2 + 0.25} labelTop={1090} labelLeft={110} rot={1} />
     {/* 3：特典（No.14 のカード → PDFを読む） */}
-    <TapCard at={s3} src="cta_common/tokuten_no14.jpg" iw={989} ih={1140} x={240} y={300} w={600} hit={[0.08, 0.855, 0.28, 0.07]} dimAt={s3 + 0.25} tapAt={s3 + 0.7} label={<>特典 <span style={{ color: RED }}>No.14</span> を受け取る</>} labelAt={s3 + 0.4} labelTop={1060} labelLeft={300} rot={1.5} />
+    <TapCard at={s3} src="cta_common/tokuten_no14.jpg" iw={989} ih={1140} x={240} y={300} w={600} hit={[0.08, 0.855, 0.28, 0.07]} dimAt={s3 + 0.15} tapAt={s3 + 0.45} label={<>特典 <span style={{ color: RED }}>No.14</span> を受け取る</>} labelAt={s3 + 0.25} labelTop={1060} labelLeft={300} rot={1.5} />
     {/* 手順の番号（上にずっと出す） */}
     {t >= s1 ? <Abs x={0} y={170} style={{ width: 1080, display: "flex", justifyContent: "center", gap: 14 }}>
       {["プロフ", "リッチメニュー", "特典"].map((w, i) => { const on = t >= [s1, s2, s3][i]; return <div key={w} style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -389,7 +389,7 @@ const CUES = () => [
   sf("u03s", P2(), 0.12), sf("u02s", T("i03") + 1.3), sf("u02s", T("i04") + 1.4), sf("u04", T("i04") + 1.9, 0.1), sf("u02s", T("i05") + 0.05),
   sf("u03s", P3(), 0.12), sf("u02s", T("i06") + 0.3), sf("u04", T("i07") + 2.2, 0.13), sf("u02s", T("i07") + 1.3), sf("u04", T("i08") + 0.8, 0.1), sf("u05s", T("i08") + 1.55, 0.13),
   sf("u03s", T("i08b") - 0.25, 0.12), sf("u02s", T("i09") + 0.4), sf("u04", T("i09") + 1.7, 0.1), sf("u02s", T("i10") + 0.05), sf("u05s", T("i11") + 1.0, 0.12),
-  sf("u03s", P5(), 0.12), sf("u02s", T("i12") + 1.0), sf("u02s", T("i12") + 1.6), sf("u03s", T("i13") - 0.15, 0.12), sf("u02s", T("i13") + 0.5), sf("u02s", T("i14")), sf("u02s", T("i14") + 1.55), sf("u02s", T("i15") - 0.05), sf("u05s", T("i15") + (END - 0.3 - T("i15")) / 2, 0.12),
+  sf("u03s", P5(), 0.12), sf("u02s", T("i12") + 1.0), sf("u02s", T("i12") + 1.6), sf("u03s", T("i13") - 0.15, 0.12), sf("u02s", T("i13") + 0.5), sf("u02s", T("i14")), sf("u02s", T("i14") + 0.95), sf("u02s", T("i14") + 2.2), sf("u05s", T("i15") + 0.3, 0.12),
 ];
 
 const PANELS: Panel[] = [{ id: "p1", col: 0, row: 0 }, { id: "p2", col: 1, row: 0 }, { id: "p3", col: 2, row: 0 }, { id: "p4", col: 2, row: 1 }, { id: "p5", col: 1, row: 1 }];
