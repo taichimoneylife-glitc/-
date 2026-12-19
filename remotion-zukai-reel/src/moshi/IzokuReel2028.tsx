@@ -5,6 +5,7 @@ import { FONT } from "../components/font";
 import { GenSlot } from "../MileLifePlan";
 import { SfxTrack } from "../components/sfx";
 import { TapCard } from "../components/tapCard";
+import { Board, type Panel, type Stop } from "../components/board";
 import {
   F, K, clamp, INK, RED, SUB, GRN, GOLD, GOLDD, DEP, CREAM, tt, spr, grow, fadeOut, punch, Abs, buildTiming,
   Pop, FlipIn, Rise, Sticky, Shine, March, Photo, Card, Block, Chip, Bubble, Arrow, Note, Cross, Count, Paper, TypeCap, Burst,
@@ -47,9 +48,9 @@ const P2 = () => T("i03") - 0.2, P3 = () => T("i06") - 0.2, P5 = () => T("i12") 
 const Phase: React.FC<{ a: number; b?: number; children: React.ReactNode }> = ({ a, b, children }) => {
   const f = useCurrentFrame();
   const t = tt(f);
-  if (t < a || (b !== undefined && t > b + 0.3)) return null;
-  const o = b !== undefined ? fadeOut(f, b, 9) : 1;
-  return <div style={{ position: "absolute", inset: 0, opacity: o, transform: `translateY(${(1 - o) * -30}px)` }}>{children}</div>;
+  // 1枚の地図：ページは消さずに地図の上に残す（b は使わない）
+  if (t < a - 1.2 && b !== -1) return null;
+  return <div style={{ position: "absolute", inset: 0 }}>{children}</div>;
 };
 
 // 妻の年齢 → 横の位置（20歳〜70歳）
@@ -177,10 +178,9 @@ const Scene2: React.FC = () => {
 const Scene3: React.FC = () => {
   const f = useCurrentFrame();
   const t = tt(f);
-  const i06 = T("i06"), i07 = T("i07"), i08 = T("i08"), i09 = T("i09"), i10 = T("i10"), i11 = T("i11");
+  const i06 = T("i06"), i07 = T("i07"), i08 = T("i08");
   const Y1 = 470;
-  const ext = t >= i11 + 0.3 ? grow(f, i11 + 0.3, 16) : 0;
-  return <Phase a={P3()} b={P5()}>
+  return <Phase a={P3()}>
     <Abs x={110} y={180}><Sticky at={P3() + 0.1} c={INK}>例：妻35歳・子ども3歳</Sticky></Abs>
     {/* 1本目の帯（最後まで置き続ける） */}
     <Pin x={AX(50)} y={Y1 - 64} at={i06 + 1.2}>子が高校卒業</Pin>
@@ -194,7 +194,7 @@ const Scene3: React.FC = () => {
     <Tick age={50} y={Y1 + 104} at={i06 + 1.3} />
     <Tick age={55} y={Y1 + 104} at={i07 + 0.1} c={RED} />
     <Tick age={65} y={Y1 + 104} at={i07 + 0.9} c={RED} />
-    {t < i09 + 0.3 ? <div style={{ position: "absolute", inset: 0, opacity: 1 - grow(f, i09 - 0.1, 8) }}>
+    <div style={{ position: "absolute", inset: 0 }}>
       <Brace a0={55} a1={65} y={Y1 + 172} at={i07 + 1.2} big={<span style={{ ...K, fontSize: 84, color: RED, lineHeight: 1, textShadow: "0 4px 0 #fff" }}><Count at={i07 + 1.3} to={10} dur={0.6} />年</span>} />
       <Abs x={110} y={Y1 + 190}><Photo n="iz_wife_child" s={250} at={i06 + 0.6} out={i07 + 1.3} rot={-3} /></Abs>
       <Abs x={110} y={Y1 + 190}><Photo n="iz_wife_55" s={250} at={i07 + 1.6} rot={-3} k={1} /></Abs>
@@ -208,9 +208,28 @@ const Scene3: React.FC = () => {
       <Tick age={43} y={1098} at={i08 + 0.8} c={RED} />
       <Tick age={65} y={1098} at={i08 + 1.0} c={RED} />
       {t >= i08 + 1.1 ? <Abs x={AX(54) - 130} y={1098} style={{ width: 260, textAlign: "center" }}><Pop at={i08 + 1.1} from={0.2}><span style={{ ...K, fontSize: 84, color: RED, lineHeight: 1, textShadow: "0 4px 0 #fff" }}><Count at={i08 + 1.15} to={22} dur={0.6} />年</span></Pop></Abs> : null}
-    </div> : null}
-    {/* 収入保障保険：子どもの独立まで（妻54歳）→ 65歳まで */}
-    {t >= i09 ? <>
+    </div>
+  </Phase>;
+};
+
+// ════════ 4：収入保障保険（子どもの独立まで → 65歳まで）。同じ年齢の帯を上に置いたまま ════════
+const Scene4: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  const i09 = T("i09") + 0.45, i10 = T("i10"), i11 = T("i11"); // ページ送りが終わってから出す
+  const Y1 = 470;
+  const ext = t >= i11 + 0.3 ? grow(f, i11 + 0.3, 16) : 0;
+  const b0 = T("i09") - 0.25;
+  return <Phase a={b0}>
+    <Abs x={110} y={180}><Sticky at={b0 + 0.3} c={DEP}>子どもの独立までの 保険だと？</Sticky></Abs>
+    <Pin x={AX(50)} y={Y1 - 64} at={b0}>子が高校卒業</Pin>
+    <Bar y={Y1} segs={[
+      { a0: 35, a1: 50, c: GRN, at: b0, label: "遺族厚生年金", fs: 34 },
+      { a0: 50, a1: 55, c: LGRN, at: b0, label: "5年", fs: 30 },
+      { a0: 55, a1: 65, c: "#fff", at: b0, label: "なし", fs: 36, hatch: true },
+      { a0: 65, a1: 70, c: GOLD, at: b0, label: "老齢", fs: 28 },
+    ]} />
+    {[35, 50, 55, 65].map((a) => <Tick key={a} age={a} y={Y1 + 104} at={b0} c={a < 55 ? INK : RED} />)}
       <Abs x={110} y={Y1 + 172}><Pop at={i09 + 0.1} origin="0% 50%"><span style={{ display: "inline-block", background: DEP, color: "#fff", ...K, fontSize: 32, borderRadius: 12, padding: "2px 18px", border: `3px solid ${INK}` }}>収入保障保険</span></Pop></Abs>
       <Bar y={Y1 + 232} h={96} segs={[{ a0: 35, a1: 54 + 11 * ext, c: "#A8D0F2", at: i09 + 0.3, label: ext > 0.5 ? "65歳まで 保障" : "子どもの独立まで", fs: 30 }]} />
       {t >= i09 + 1.4 && ext < 1 ? <div style={{ position: "absolute", left: AX(55), top: Y1 + 232, width: AX(65) - AX(55), height: 96, boxSizing: "border-box", border: `5px dashed ${RED}`, borderRadius: 14, opacity: grow(f, i09 + 1.4, 8) * (1 - ext) }} /> : null}
@@ -224,7 +243,6 @@ const Scene3: React.FC = () => {
       <Abs x={560} y={830}><Photo n="iz_insurance_paper" s={260} at={i09 + 0.9} out={i11 + 0.2} rot={3} k={2} /></Abs>
       <Abs x={560} y={830}><Photo n="iz_insurance_paper65" s={260} at={i11 + 0.4} rot={3} k={3} /></Abs>
       {t >= i11 + 1.6 ? <Abs x={0} y={1222} style={{ width: 1080, textAlign: "center" }}><Pop at={i11 + 1.6}><Note>※保障を長くすると 保険料は上がります</Note></Pop></Abs> : null}
-    </> : null}
   </Phase>;
 };
 const PINKISH = "#FBD3DD", PINKD = "#C2577A";
@@ -305,13 +323,42 @@ const CUES = () => [
   sf("u03s", P5(), 0.12), sf("u02s", T("i12") + 1.0), sf("u02s", T("i12") + 1.6), sf("u03s", T("i13") - 0.15, 0.12), sf("u02s", T("i13") + 0.5), sf("u02s", T("i14")), sf("u02s", T("i14") + (END - 0.3 - T("i14")) / 3), sf("u05s", T("i14") + (END - 0.3 - T("i14")) * 2 / 3, 0.12),
 ];
 
+const PANELS: Panel[] = [{ id: "p1", col: 0, row: 0 }, { id: "p2", col: 1, row: 0 }, { id: "p3", col: 2, row: 0 }, { id: "p4", col: 2, row: 1 }, { id: "p5", col: 1, row: 1 }];
+const LINKS: [string, string][] = [["p1", "p2"], ["p2", "p3"], ["p3", "p4"], ["p4", "p5"]];
+const PAPER: React.CSSProperties = { background: A2.bg, backgroundImage: "repeating-linear-gradient(transparent 0 62px, rgba(176,146,60,0.22) 62px 64px)" };
+const STOPS = (): Stop[] => [
+  { id: "p1", trans: 0 },
+  { id: "p2", trans: T("i03") - 0.6, kind: "kick" },
+  { id: "p3", trans: T("i06") - 0.6, kind: "kick" },
+  { id: "p4", trans: T("i09") - 0.25, kind: "kick" },
+  { id: "__map", trans: T("i12") - 0.35, scale: 0.27 },
+  { id: "p5", trans: T("i12") + 1.15, kind: "kick" },
+];
+// 下の進み具合（今いる所が赤くなる・字は30px）
+const StepBox: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  if (t > T("i13") - 0.2) return null;
+  const steps = [0.1, T("i05"), T("i06"), T("i09"), T("i12")];
+  const labels = ["変更点", "対象", "例", "保険", "確認"];
+  let cur = 0; steps.forEach((s0, i) => { if (t >= s0) cur = i; });
+  return <div style={{ position: "absolute", left: 0, top: 1506, width: 1080, display: "flex", justifyContent: "center", alignItems: "center", gap: 8, opacity: Math.min(1, t / 0.3) }}>
+    {labels.map((l, i) => <React.Fragment key={l}>
+      <span style={{ display: "inline-block", ...K, fontSize: 30, padding: "2px 16px", borderRadius: 999, border: `3px solid ${i <= cur ? INK : "#C9C1AE"}`, background: i === cur ? RED : i < cur ? "#F6C9C0" : "#fff", color: i === cur ? "#fff" : i < cur ? INK : "#A89F8A", transform: `scale(${punch(f, steps[i], 0.18)})` }}>{l}</span>
+      {i < labels.length - 1 ? <span style={{ width: 18, height: 4, background: i < cur ? RED : "#C9C1AE", borderRadius: 2 }} /> : null}
+    </React.Fragment>)}
+  </div>;
+};
 export const IZOKU2028_FRAMES = F(END + 0.3);
 export const IzokuReel2028: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: A2.bg, fontFamily: FONT, overflow: "hidden" }}>
     {/* 声が届いたら <Audio src={staticFile("izoku2028-narration.wav")} /> を入れる */}
     <SfxTrack cues={CUES()} />
-    <Paper bg={A2.bg} />
-    <Scene1 /><Scene2 /><Scene3 /><Scene5 />
+    {/* 1枚の地図：5ページを点線でつなぎ、ページ送りで渡る。「確認」の前に一度、全体を引いて見せる */}
+    <Board panels={PANELS} stops={STOPS()} links={LINKS} streaks paper={PAPER}>
+      {(id) => id === "p1" ? <Scene1 /> : id === "p2" ? <Scene2 /> : id === "p3" ? <Scene3 /> : id === "p4" ? <Scene4 /> : <Scene5 />}
+    </Board>
+    <StepBox />
     <Cta />
     <div style={{ position: "absolute", left: 100, width: 880, top: 1322, height: 160, borderRadius: 40, background: CREAM, boxShadow: "0 8px 24px rgba(90,70,20,0.12)" }} />
     <TypeCap subs={SUBS} end={END} />
