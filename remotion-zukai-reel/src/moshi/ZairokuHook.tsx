@@ -134,7 +134,7 @@ const Telop: React.FC = () => {
         <Chars text="と" at={W.to} step={0.06} fs={72} />
         <Stamp />
         <Chars text="するのか" at={W.suru} step={0.06} fs={72} />
-        <span style={{ display: "inline-block", ...K, fontSize: 110, color: RED, lineHeight: 0.95, transform: `scale(${t < W.q ? 0 : spr(f, W.q, 6, 220)}) rotate(${12 - 12 * Math.min(1, spr(f, W.q, 6, 220))}deg)` }}>？</span>
+        <span style={{ display: "inline-block", ...K, fontSize: 110, color: RED, lineHeight: 0.95, transform: `scale(${t < W.q ? 0 : spr(f, W.q, 6, 220)}) rotate(${12 - 12 * Math.min(1, spr(f, W.q, 6, 220))}deg) translateY(${t > W.q ? Math.sin((t - W.q) * 16) * 8 : 0}px)` }}>？</span>
       </div>
     </div>
     </div>
@@ -182,7 +182,7 @@ export const ZairokuHook: React.FC = () => {
       <Dust x={960} y={1318} dir={1} />
       <Choice />
     </AbsoluteFill>
-    <QWipe />
+    {/* ？で画面を埋める切り替えは入れない：フックの後は たいちさんの別の実写トークが続く（12/20） */}
     {/* 最初の1秒は効果音なし（決まり）。着地は揺れだけ。損のハンコ・YES/NO・？ */}
     <SfxTrack cues={[sf("u02s", W.hataraku, 0.1), sf("u04", W.son, 0.12), sf("u02s", BTN, 0.08), sf("u02s", W.q, 0.1)]} />
   </AbsoluteFill>;
