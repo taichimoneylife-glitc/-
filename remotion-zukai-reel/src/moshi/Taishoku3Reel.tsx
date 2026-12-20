@@ -30,7 +30,6 @@ const LINES: [string, string][] = [
   ["d5", "しかも株が安い年ほど"], ["d6", "同じ100万円をつくるのに、|たくさん売ることになります"],
   ["e1", "Cさんは、暴落の年も"], ["e2", "ドルでは毎年同じ額"], ["e3", "約50万円の利息が入るだけ"], ["e4", "使う100万円の半分は利息から"],
   ["e5", "夫婦で温泉に"], ["e6", "孫を連れて家族旅行に"], ["e7", "予定はそのまま"],
-  ["e8", "ただ米ドルなので、円高になると"], ["e9", "利息も満期のお金も、|円では減ることがあります"], ["e10", "満期の前に売ると、|元本を下回ることもあります"],
   ["f1", "そして85歳"], ["f2", "この計算では、Aさんの残りは!約90万円!"], ["f3", "あと何年生きられるかではなく"], ["f4", "あと何年お金が持つのかが|気になり始めます"],
   ["f5", "Cさんは満期で1,000万円が戻って"], ["f6", "約1,040万円"], ["f7", "Bさんは約*1,500万円*"], ["f8", "一番多く残ったのはBさん"],
   ["g1", "増やす力が一番大きいのは株"], ["g2", "でも、暴落の年は|暮らしも気持ちも揺れる"], ["g3", "銀行だけだと、物価が上がれば"], ["g4", "買えるものはさらに減っていく"],
@@ -42,11 +41,11 @@ const VOICE: Record<string, number> = {
   o1: 0.00, o2: 1.88, o3: 3.75, o4: 5.29, p1: 7.82, p2: 9.55, p3: 12.22, b1: 16.45, b2: 18.35, b3: 21.35, a1: 25.63,
   c1: 28.81, c2: 30.33, c3: 33.77, c4: 34.91, c5: 37.11, c6: 38.48, c7: 40.51, c8: 43.29, c9: 45.03,
   d1: 46.54, d2: 48.29, d3: 50.21, d4: 51.93, d5: 54.08, d6: 55.66,
-  e1: 58.63, e2: 60.26, e3: 61.88, e4: 64.09, e5: 66.45, e6: 67.86, e7: 69.51, e8: 70.63, e9: 72.60, e10: 75.44,
-  f1: 78.42, f2: 79.61, f3: 82.56, f4: 84.32, f5: 87.08, f6: 89.50, f7: 90.87, f8: 92.91,
-  g1: 94.68, g2: 96.80, g3: 99.80, g4: 101.58, g5: 103.66, h1: 107.09, h2: 108.01, h3: 109.14, h4: 110.37, h5: 111.77,
+  e1: 58.63, e2: 60.26, e3: 61.88, e4: 64.09, e5: 66.45, e6: 67.86, e7: 69.51,
+  f1: 70.46, f2: 71.65, f3: 74.60, f4: 76.36, f5: 79.12, f6: 81.54, f7: 82.91, f8: 84.95,
+  g1: 86.72, g2: 88.84, g3: 91.84, g4: 93.62, g5: 95.70, h1: 99.13, h2: 100.05, h3: 101.18, h4: 102.41, h5: 103.81,
 };
-const { T, TEND, SUBS, VOICE_END } = buildTiming(LINES, VOICE, 113.25);
+const { T, TEND, SUBS, VOICE_END } = buildTiming(LINES, VOICE, 105.29);
 export const T3_END = VOICE_END + 0.35;
 export const TAISHOKU3_FRAMES = Math.ceil(T3_END * 30);
 
@@ -74,7 +73,7 @@ const Y = (v: number) => CYB - (v / VMAX) * (CYB - CYT);
 // ── 時間 → 年齢（声に合わせて進む） ──
 const AGEK = (): [number, number][] => [
   [T("b1") - 0.1, 65], [T("c1") - 0.15, 71], [T("c1") + 0.35, 71.05], [T("c2") + 0.3, 72], [T("c8"), 72], [T("c9") + 0.9, 74.3],
-  [T("d1"), 74.6], [T("d2") + 0.6, 75.8], [T("d5"), 76.1], [T("d6") + 0.9, 77], [T("e1"), 77], [T("e8"), 84], [T("f1"), 84], [T("f1") + 0.5, 85],
+  [T("d1"), 74.6], [T("d2") + 0.6, 75.8], [T("d5"), 76.1], [T("d6") + 0.9, 77], [T("e1"), 77], [T("f1") - 0.05, 84], [T("f1") + 0.5, 85],
 ];
 const ageAt = (t: number) => { const k = AGEK(); if (t <= k[0][0]) return 65; for (let i = 1; i < k.length; i++) { if (t <= k[i][0]) { const [t0, a0] = k[i - 1], [t1, a1] = k[i]; return a0 + (a1 - a0) * ((t - t0) / Math.max(0.001, t1 - t0)); } } return 85; };
 
@@ -202,7 +201,23 @@ const Chart: React.FC = () => {
       <div style={{ ...K, fontSize: 36, color: "#fff" }}>歳</div>
     </div>
     {/* 注記 */}
-    <div style={{ position: "absolute", left: 0, right: 0, top: 386, textAlign: "center" }}><Note>※株の値動きは仮の数字。銀行の金利は年0.4%<br />税金・手数料と為替の変動は考えない計算です</Note></div>
+    {(() => {
+      // C（債券）の場面だけ、注記を「円高・満期前に売る」の注意に入れ替える（声では読まず図で見せる）
+      const ca = T("e2"), cb = T("f1") - 0.1;
+      const k = interpolate(t, [ca - 0.25, ca, cb, cb + 0.25], [0, 1, 1, 0], clamp);
+      return <>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 386, textAlign: "center", opacity: 1 - k }}><Note>※株は均すと年約5%（途中で1度−42%の暴落）の仮の値動き<br />銀行は年0.4%。税金・手数料・為替の変動は考えない計算</Note></div>
+        {k > 0 ? <div style={{ position: "absolute", left: 90, top: 380, width: 900, opacity: k, transform: `scale(${0.92 + 0.08 * k})`, transformOrigin: "50% 0%" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 14, background: "#fff", border: `5px solid ${ORG}`, borderRadius: 20, padding: "8px 18px", boxShadow: "0 8px 18px rgba(90,70,20,0.12)" }}>
+            <GenSlot name="t3_obj_yen_dollar" size={96} />
+            <div style={{ ...K, fontSize: 31, color: INK, lineHeight: 1.4 }}>
+              <div>※米ドルなので<span style={{ color: RED }}>円高</span>になると、利息も満期の<br />　お金も<span style={{ color: RED }}>円では減る</span>ことがあります</div>
+              <div style={{ opacity: interpolate(t, [ca + 1.2, ca + 1.6], [0, 1], clamp) }}>※満期の前に売ると、<span style={{ color: RED }}>元本を下回る</span>ことも</div>
+            </div>
+          </div>
+        </div> : null}
+      </>;
+    })()}
     {/* 軸 */}
     <svg width={1080} height={1300} style={{ position: "absolute", left: 0, top: 0 }}>
       {[0, 500, 1000, 1500, 2000, 2500].map((v) => <line key={v} x1={CX0} x2={CX1} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? INK : "rgba(46,44,38,0.13)"} strokeWidth={v === 0 ? 5 : 3} />)}
@@ -276,7 +291,7 @@ const Chart: React.FC = () => {
             <Face p={p} s={FS} />
             <div style={{ position: "absolute", left: -16, top: -16, width: 50, height: 50, borderRadius: "50%", background: rk === 1 ? GOLD : "#fff", border: `4px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 24, color: INK }}>{rk}位</div>
           </div>
-          {t >= la && t < S_SUM() ? <div style={{ position: "absolute", right: 1080 - (X(age) - 26), top: y - 46 }}><Pop at={la} origin="100% 50%"><div style={{ background: "#fff", border: `5px solid ${lc}`, borderRadius: 18, padding: "0 16px", ...K, fontSize: 56, color: lc, whiteSpace: "nowrap", boxShadow: "0 6px 0 rgba(0,0,0,0.12)" }}>{lt}</div></Pop></div> : null}
+          {t >= la && t < S_SUM() ? <div style={{ position: "absolute", right: 1080 - (X(age) - 26), top: y - 46 }}><Pop at={la} origin="100% 50%"><div style={{ background: "#fff", border: `5px solid ${lc}`, borderRadius: 18, padding: "0 16px", ...K, fontSize: 56, color: lc, whiteSpace: "nowrap", boxShadow: "0 6px 0 rgba(0,0,0,0.12)" }}>{lt}</div>{p === "B" ? <div style={{ position: "absolute", right: 0, bottom: "100%", marginBottom: 6, background: GRND, color: "#fff", borderRadius: 10, padding: "0 12px", ...K, fontSize: 30, whiteSpace: "nowrap", opacity: interpolate(t, [la + 0.4, la + 0.7], [0, 1], clamp) }}>年平均 約5%で計算</div> : null}</Pop></div> : null}
         </React.Fragment>;
       });
     })()}
@@ -295,7 +310,7 @@ const WINS = (): Win[] => [
   { a: T("e1"), b: T("e3"), n: "t3_c_calm", x: 100, cap: "暴落の年も", c: ORG },
   { a: T("e3"), b: T("e5"), n: "t3_c_interest", x: 480, cap: "利息 約50万円", c: ORG },
   { a: T("e5"), b: T("e6"), n: "rt_onsen", x: 100, cap: "夫婦で温泉", c: ORG },
-  { a: T("e6"), b: T("e8"), n: "rt_family_trip", x: 480, cap: "孫と家族旅行", c: ORG },
+  { a: T("e6"), b: T("f1") - 0.05, n: "rt_family_trip", x: 480, cap: "孫と家族旅行", c: ORG },
   { a: T("f2"), b: T("f5"), n: "t3_a_85_worry", x: 100, cap: "85歳のAさん", c: DEP },
   { a: T("f5"), b: T("f8"), n: "t3_c_85_maturity", x: 480, cap: "満期で戻る", c: ORG },
   { a: T("f8"), b: S_SUM(), n: "t3_three_85", x: 290, cap: "85歳の3人", c: INK },
@@ -344,15 +359,7 @@ const SideFigs: React.FC = () => {
       <div style={{ display: "flex", alignItems: "center", gap: 6 }}><span style={{ ...K, fontSize: 30, color: "#fff", background: GOLDD, borderRadius: 12, padding: "2px 8px", whiteSpace: "nowrap" }}>利息50万</span><span style={{ ...K, fontSize: 30 }}>＋</span><span style={{ ...K, fontSize: 30, color: "#fff", background: DEP, borderRadius: 12, padding: "2px 8px", whiteSpace: "nowrap" }}>銀行50万</span></div>
     </div>)}
     {/* 予定はそのまま */}
-    <Abs x={430} y={1300}><Pop at={T("e7")} out={T("e8")} rot={-14}><div style={{ border: `6px solid ${RED}`, color: RED, borderRadius: 16, padding: "4px 18px", ...K, fontSize: 46, background: "rgba(255,255,255,0.9)", transform: "rotate(-10deg)" }}>予定はそのまま</div></Pop></Abs>
-    {/* 円高・満期前 */}
-    {box(T("e8"), T("f1") - 0.1, 100, 730, <div style={{ display: "flex", height: "100%", alignItems: "center", gap: 18 }}>
-      <div style={{ transform: `rotate(${interpolate(t, [T("e8") + 0.4, T("e8") + 1.2], [0, -10], ease)}deg)` }}><GenSlot name="t3_obj_yen_dollar" size={170} /></div>
-      <div style={{ ...K, fontSize: 30, color: INK, lineHeight: 1.45 }}>
-        <div style={{ opacity: fadeIn(f, T("e9")) }}>※円高になると、利息も満期の<br />　お金も円では減ることがあります</div>
-        <div style={{ opacity: fadeIn(f, T("e10")), marginTop: 10 }}>※満期の前に売ると、<br />　元本を下回ることがあります</div>
-      </div>
-    </div>)}
+    <Abs x={430} y={1300}><Pop at={T("e7")} out={T("f1") - 0.05} rot={-14}><div style={{ border: `6px solid ${RED}`, color: RED, borderRadius: 16, padding: "4px 18px", ...K, fontSize: 46, background: "rgba(255,255,255,0.9)", transform: "rotate(-10deg)" }}>予定はそのまま</div></Pop></Abs>
     {/* 砂時計 */}
     <Abs x={520} y={1196}><Part n="t3_obj_hourglass" s={220} at={T("f3")} out={T("f5")} cap="あと何年 持つ？" capC={RED} /></Abs>
   </>;
