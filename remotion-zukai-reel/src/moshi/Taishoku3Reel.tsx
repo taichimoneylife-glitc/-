@@ -1,0 +1,439 @@
+import React from "react";
+import { AbsoluteFill, Audio, Easing, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { A2 } from "../components/kit2";
+import { FONT } from "../components/font";
+import { GenSlot } from "../MileLifePlan";
+import { GEN_AVAILABLE } from "../genManifest";
+import { SfxTrack } from "../components/sfx";
+import { F, K, clamp, INK, RED, SUB, GRN, GOLD, GOLDD, DEP, CREAM, tt, ease, EXPO, spr, fadeIn, fadeOut, grow, punch, rnd, Abs, Pop, Rise, Burst, CoinArc, Note, Part, TypeCap, Paper, buildTiming } from "./reelKit";
+
+// ════════════════════════════════════════════════════════════════════
+//  もしも 退職金2,000万円を3人が別々の場所に置いたら（AI音声・全部図解）
+//  設計書：assets/moshi/taishoku3_blueprint.md ／ 台本：assets/moshi/script_taishoku_3nin.md
+//  型：1つのチャートを最後まで置く（線を重ねる）＋ 新しい見せ方
+//   ・3人の顔が自分の線の先に乗って走る ・上に大きな年齢メーター ・順位の札が入れかわる ・暮らしの場面は下の小窓
+//  計算：銀行0.4%・毎年の終わりに100万円使う・米国債5%（Cは利息50万＋銀行50万）・株は仮の値動き。税金・手数料・為替は考えない
+// ════════════════════════════════════════════════════════════════════
+const ORG = "#EF8A3C", ORGD = "#C9661C", GRND = "#3F7F2A";
+const COL = { A: DEP, B: GRN, C: ORG } as const;
+type P = keyof typeof COL;
+
+// ── 台本（字幕）── [キー, 字幕（*緑* !赤! |改行）]
+const LINES: [string, string][] = [
+  ["o1", "もしも、退職金*2,000万円*を"], ["o2", "3人が別々の場所に置いたら"], ["o3", "3人とも65歳"], ["o4", "旅行や暮らしに、毎年100万円使います"],
+  ["p1", "Aさんは全部、銀行に"], ["p2", "Bさんは半分を、株の投資信託に"], ["p3", "Cさんは半分を、|年5％・20年満期の米国債に"],
+  ["b1", "最初に笑っていたのはBさん"], ["b2", "お金を使っているのに、|退職金はどんどん増えていきます"], ["b3", "証券アプリを開いては、|次はどこに旅行しようかと夫婦で話す毎日"],
+  ["a1", "Aさんの通帳は、|旅行のたびに減っていくだけ"],
+  ["c1", "ところが、ある年に!暴落!"], ["c2", "Bさんの退職金は|1年で!800万円以上!減って"], ["c3", "Cさんに抜かれます"], ["c4", "ニュースを見るたびに眠れない夜"], ["c5", "旅行の話も、しなくなりました"],
+  ["c6", "でも、株は売らずに待てました"], ["c7", "生活費は、銀行の半分から出せたから"], ["c8", "数年後、株は持ち直して"], ["c9", "またCさんを追い抜きます"],
+  ["d1", "ただ、銀行のお金が尽きたら"], ["d2", "ここからは株を売って暮らす番"], ["d3", "配当を受け取らない投資信託なら"], ["d4", "増えた分を使うには、売るしかありません"],
+  ["d5", "しかも株が安い年ほど"], ["d6", "同じ100万円をつくるのに、|たくさん売ることになります"],
+  ["e1", "Cさんは、暴落の年も"], ["e2", "ドルでは毎年同じ額"], ["e3", "約50万円の利息が入るだけ"], ["e4", "使う100万円の半分は利息から"],
+  ["e5", "夫婦で温泉に"], ["e6", "孫を連れて家族旅行に"], ["e7", "予定はそのまま"],
+  ["e8", "ただ米ドルなので、円高になると"], ["e9", "利息も満期のお金も、|円では減ることがあります"], ["e10", "満期の前に売ると、|元本を下回ることもあります"],
+  ["f1", "そして85歳"], ["f2", "この計算では、Aさんの残りは!約90万円!"], ["f3", "あと何年生きられるかではなく"], ["f4", "あと何年お金が持つのかが|気になり始めます"],
+  ["f5", "Cさんは満期で1,000万円が戻って"], ["f6", "約1,040万円"], ["f7", "Bさんは約*1,500万円*"], ["f8", "一番多く残ったのはBさん"],
+  ["g1", "増やす力が一番大きいのは株"], ["g2", "でも、暴落の年は|暮らしも気持ちも揺れる"], ["g3", "銀行だけだと、物価が上がれば"], ["g4", "買えるものはさらに減っていく"],
+  ["g5", "*債券*を組み合わせて、入ってくる利息で|暮らすという置き方もあります"],
+  ["h1", "減らして暮らすか"], ["h2", "売って暮らすか"], ["h3", "受け取って暮らすか"], ["h4", "お金の置き場所ひとつで"], ["h5", "*老後の暮らし方*は変わります"],
+];
+// 声（public/taishoku3-narration.wav：AI音声・間を0.2秒前後に詰めた121秒）の各行の始まり
+const VOICE: Record<string, number> = {
+  o1: 0.0, o2: 2.1, o3: 4.06, o4: 5.68, p1: 8.38, p2: 10.38, p3: 13.18, b1: 17.68, b2: 19.66, b3: 22.88, a1: 27.34,
+  c1: 30.6, c2: 32.16, c3: 35.86, c4: 37.14, c5: 39.42, c6: 40.88, c7: 43.08, c8: 46.04, c9: 47.98,
+  d1: 49.58, d2: 51.58, d3: 53.6, d4: 55.4, d5: 57.64, d6: 59.22,
+  e1: 62.56, e2: 64.3, e3: 66.04, e4: 68.34, e5: 70.78, e6: 72.34, e7: 74.08, e8: 75.28, e9: 77.5, e10: 80.5,
+  f1: 83.5, f2: 84.88, f3: 88.0, f4: 89.84, f5: 92.68, f6: 95.1, f7: 96.56, f8: 98.72,
+  g1: 100.58, g2: 102.72, g3: 106.02, g4: 107.92, g5: 110.08, h1: 113.72, h2: 114.74, h3: 115.96, h4: 117.28, h5: 118.78,
+};
+const { T, TEND, SUBS, VOICE_END } = buildTiming(LINES, VOICE, 120.26);
+export const T3_END = VOICE_END + 0.35;
+export const TAISHOKU3_FRAMES = Math.ceil(T3_END * 30);
+
+// ── 計算（年ごと・65〜85歳） ──
+const R = 0.004;
+const BRET = [0.14, 0.14, 0.14, 0.14, 0.14, 0.14, -0.42, 0.1, 0.2, 0.08, 0.07, -0.15, 0.1151, -0.0249, 0.1351, 0.0451, 0.1051, -0.0049, 0.1251, 0.0651]; // 株の仮の値動き
+const DATA: Record<P, number[]> = { A: [2000], B: [2000], C: [2000] };
+{
+  let a = 2000, cb = 1000, s = 1000, bb = 1000;
+  for (let y = 0; y < 20; y++) {
+    a = a * (1 + R) - 100;
+    cb = cb * (1 + R) - 50; // 利息50万＋銀行50万
+    s *= 1 + BRET[y];
+    let b2 = bb * (1 + R); const take = Math.min(b2, 100); b2 -= take; s -= 100 - take; bb = b2;
+    DATA.A.push(a); DATA.B.push(s + bb); DATA.C.push(cb + 1000);
+  }
+}
+const val = (p: P, age: number) => { const i = Math.max(0, Math.min(19.9999, age - 65)); const k = Math.floor(i); const d = DATA[p]; return d[k] + (d[k + 1] - d[k]) * (i - k); };
+
+// ── チャートの座標 ──
+const CX0 = 160, CX1 = 830, CYB = 1180, CYT = 440, VMAX = 2800;
+const X = (age: number) => CX0 + ((age - 65) / 20) * (CX1 - CX0);
+const Y = (v: number) => CYB - (v / VMAX) * (CYB - CYT);
+
+// ── 時間 → 年齢（声に合わせて進む） ──
+const AGEK = (): [number, number][] => [
+  [T("b1") - 0.1, 65], [T("c1") - 0.15, 71], [T("c1") + 0.35, 71.05], [T("c2") + 0.3, 72], [T("c8"), 72], [T("c9") + 0.9, 74.3],
+  [T("d1"), 74.6], [T("d2") + 0.6, 75.8], [T("d5"), 76.1], [T("d6") + 0.9, 77], [T("e1"), 77], [T("e8"), 84], [T("f1"), 84], [T("f1") + 0.5, 85],
+];
+const ageAt = (t: number) => { const k = AGEK(); if (t <= k[0][0]) return 65; for (let i = 1; i < k.length; i++) { if (t <= k[i][0]) { const [t0, a0] = k[i - 1], [t1, a1] = k[i]; return a0 + (a1 - a0) * ((t - t0) / Math.max(0.001, t1 - t0)); } } return 85; };
+
+// 場面の切り替わり
+const S_PLACE = () => T("p1") - 0.3;
+const S_CHART = () => T("b1") - 0.45;
+const S_SUM = () => T("g1") - 0.3;
+const S_END = () => T("h1") - 0.3;
+
+const yen = (v: number) => Math.round(v).toLocaleString();
+
+// 顔（画像の上の方＝頭を丸く切り抜く）
+const FACE: Record<P, string> = { A: "t3_face_a", B: "t3_face_b", C: "t3_face_c" };
+const Face: React.FC<{ p: P; s: number; name?: string }> = ({ p, s, name }) => {
+  const n = name ?? FACE[p];
+  return <div style={{ width: s, height: s, borderRadius: "50%", overflow: "hidden", background: "#fff", border: `${Math.max(4, s * 0.06)}px solid ${COL[p]}`, boxShadow: "0 8px 18px rgba(90,70,20,0.18)", position: "relative", boxSizing: "border-box" }}>
+    {GEN_AVAILABLE.has(n)
+      ? <Img src={staticFile(`gen/${n}.png`)} style={{ position: "absolute", width: "112%", left: "-6%", top: "2%" }} />
+      : <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: s * 0.5, color: COL[p] }}>{p}</div>}
+  </div>;
+};
+const Tag: React.FC<{ p: P; fs?: number; children: React.ReactNode }> = ({ p, fs = 34, children }) => (
+  <div style={{ display: "inline-block", background: COL[p], color: "#fff", borderRadius: 14, padding: "2px 16px", ...K, fontSize: fs, whiteSpace: "nowrap", boxShadow: "0 6px 0 rgba(0,0,0,0.15)" }}>{children}</div>
+);
+// 100万円の束（お札は描かない＝帯つきの記号）
+const Bundle: React.FC<{ w?: number; c?: string; label?: string }> = ({ w = 120, c = "#F4EBD0", label = "100万" }) => (
+  <div style={{ width: w, height: w * 0.5, borderRadius: 10, background: c, border: `4px solid ${INK}`, position: "relative", boxShadow: "0 6px 0 rgba(0,0,0,0.15)", boxSizing: "border-box" }}>
+    <div style={{ position: "absolute", left: "38%", top: -4, bottom: -4, width: "24%", background: GOLD, borderLeft: `3px solid ${INK}`, borderRight: `3px solid ${INK}` }} />
+    <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: w * 0.22, color: INK, textShadow: "0 0 6px #fff, 0 0 6px #fff" }}>{label}</div>
+  </div>
+);
+
+// ════════ 1) 表紙（0秒から） ════════
+const Cover: React.FC = () => {
+  const f = useCurrentFrame(); const t = tt(f);
+  if (t > S_PLACE() + 0.5) return null;
+  const out = interpolate(t, [S_PLACE(), S_PLACE() + 0.4], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const big = punch(f, 0.35, 0.1);
+  return <div style={{ position: "absolute", inset: 0, opacity: 1 - out, transform: `translateY(${-out * 120}px)` }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center", ...K, fontSize: 64, color: INK }}>もしも 退職金</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 225, textAlign: "center", ...K, fontSize: 170, color: GOLDD, transform: `scale(${big})`, textShadow: "0 8px 0 rgba(200,146,26,0.18)" }}>2,000<span style={{ fontSize: 90 }}>万円</span></div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 470, textAlign: "center" }}><Rise at={T("o2")} text="3人が 別々の場所に 置いたら" style={{ ...K, fontSize: 60, color: INK }} /></div>
+    <Abs x={110} y={560}><div style={{ filter: "drop-shadow(0 16px 14px rgba(90,70,20,0.2))" }}><GenSlot name="t3_cover" size={860} /></div></Abs>
+    <Abs x={90} y={590}><Pop at={T("o3")} rot={-8}><div style={{ background: "#fff", border: `5px solid ${INK}`, borderRadius: 999, padding: "6px 26px", ...K, fontSize: 52, color: INK, transform: "rotate(-6deg)" }}>3人とも<span style={{ color: RED, fontSize: 64 }}>65</span>歳</div></Pop></Abs>
+    {/* 毎年100万円：束が出ていく */}
+    {t >= T("o4") ? [0, 1, 2].map((i) => {
+      const d = t - (T("o4") + 0.9 + i * 0.35);
+      if (d < 0) return null;
+      const p = Math.min(1, d / 0.7);
+      return <Abs key={i} x={470 + p * (180 + i * 60)} y={1000 - Math.sin(p * Math.PI) * 120 - p * 60} style={{ opacity: 1 - Math.max(0, p - 0.7) / 0.3, transform: `rotate(${p * (20 + i * 10)}deg)` }}><Bundle w={130} /></Abs>;
+    }) : null}
+    <Abs x={600} y={1110}><Pop at={T("o4") + 0.6} rot={6}><div style={{ background: RED, color: "#fff", borderRadius: 18, padding: "6px 22px", ...K, fontSize: 46, whiteSpace: "nowrap" }}>毎年 −100万円</div></Pop></Abs>
+  </div>;
+};
+
+// ════════ 2) 置き場所 ════════
+const COLX: Record<P, number> = { A: 215, B: 540, C: 865 };
+const PLACE_BOT = 1170, PH = 520; // 2,000万円＝520px
+const Place: React.FC = () => {
+  const f = useCurrentFrame(); const t = tt(f);
+  if (t < S_PLACE() || t > S_CHART() + 0.6) return null;
+  const inP = interpolate(t, [S_PLACE(), S_PLACE() + 0.4], [0, 1], { ...clamp, easing: EXPO });
+  const out = interpolate(t, [S_CHART(), S_CHART() + 0.5], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const col = (p: P, at: number, parts: [number, string, string, string?][], icon: string, cap: string) => {
+    const s = t < at ? 0 : spr(f, at, 12, 150);
+    let acc = 0;
+    return <div key={p} style={{ position: "absolute", left: COLX[p] - 150, top: 0, width: 300, height: 1920, opacity: Math.min(1, s * 2 + (t >= at ? 0 : 0.35)) }}>
+      <div style={{ position: "absolute", left: 60, top: 200 }}><Face p={p} s={180} /></div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 395, textAlign: "center" }}><Tag p={p} fs={40}>{p}さん</Tag></div>
+      {parts.map(([v, c, lab, sub], i) => {
+        const h = (v / 2000) * PH;
+        const at2 = at + 0.25 + i * 0.45;
+        const g = t < at2 ? 0 : Easing.out(Easing.back(1.4))(Math.min(1, (t - at2) / 0.45));
+        const top = PLACE_BOT - acc - h; acc += h;
+        return <div key={i} style={{ position: "absolute", left: 40, width: 220, top: top + (1 - g) * -260, height: h, opacity: Math.min(1, g * 3), borderRadius: 18, background: c, border: `5px solid ${INK}`, boxSizing: "border-box", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#fff", boxShadow: "0 8px 0 rgba(0,0,0,0.15)" }}>
+          <div style={{ ...K, fontSize: 40 }}>{lab}</div>
+          <div style={{ ...K, fontSize: 44 }}>{v.toLocaleString()}<span style={{ fontSize: 28 }}>万円</span></div>
+          {sub ? <div style={{ marginTop: 6, background: "#fff", color: c, borderRadius: 10, padding: "0 10px", ...K, fontSize: 28 }}>{sub}</div> : null}
+        </div>;
+      })}
+      <div style={{ position: "absolute", left: 75, top: 455 }}><Part n={icon} s={150} at={at + 0.5} /></div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1190, textAlign: "center", opacity: t < at + 0.6 ? 0 : 1 }}><span style={{ ...K, fontSize: 38, color: COL[p] }}>{cap}</span></div>
+    </div>;
+  };
+  return <div style={{ position: "absolute", inset: 0, opacity: (1 - out) * Math.min(1, inP * 2), transform: `translateY(${(1 - inP) * 80}px) scale(${1 - out * 0.15})`, transformOrigin: "50% 40%" }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 110, textAlign: "center", ...K, fontSize: 56, color: INK }}>2,000万円の<span style={{ color: GOLDD }}>置き場所</span></div>
+    {col("A", T("p1"), [[2000, DEP, "銀行"]], "t3_obj_bank", "全部 銀行")}
+    {col("B", T("p2"), [[1000, DEP, "銀行"], [1000, GRN, "株"]], "t3_obj_phone_up", "半分 株")}
+    {col("C", T("p3"), [[1000, DEP, "銀行"], [1000, ORG, "米国債", "年5%・20年満期"]], "t3_obj_bond", "半分 米国債")}
+  </div>;
+};
+
+// ════════ 3) チャート（65→85歳） ════════
+const Chart: React.FC = () => {
+  const f = useCurrentFrame(); const t = tt(f);
+  if (t < S_CHART() || t > S_SUM() + 0.6) return null;
+  const inP = interpolate(t, [S_CHART(), S_CHART() + 0.5], [0, 1], { ...clamp, easing: EXPO });
+  const out = interpolate(t, [S_SUM(), S_SUM() + 0.5], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const age = ageAt(t);
+  // 暴落：画面の揺れ
+  const cr = T("c1") + 0.35;
+  const shake = t > cr && t < cr + 0.5 ? Math.sin((t - cr) * 70) * 16 * (1 - (t - cr) / 0.5) : 0;
+  // Cさんの場面ではA・Bをうすく
+  const cFocus = t > T("e1") - 0.2 && t < T("f1") ? interpolate(t, [T("e1") - 0.2, T("e1") + 0.3], [0, 1], clamp) * interpolate(t, [T("f1") - 0.3, T("f1")], [1, 0], clamp) : 0;
+  const op: Record<P, number> = { A: 1 - cFocus * 0.65, B: 1 - cFocus * 0.65, C: 1 };
+  const path = (p: P) => {
+    const pts: string[] = [];
+    for (let a = 65; a <= age + 1e-6; a += 0.05) pts.push(`${X(a).toFixed(1)},${Y(val(p, a)).toFixed(1)}`);
+    pts.push(`${X(age).toFixed(1)},${Y(val(p, age)).toFixed(1)}`);
+    return "M" + pts.join(" L");
+  };
+  // 順位
+  const order = (["A", "B", "C"] as P[]).slice().sort((x, y) => val(y, age) - val(x, age));
+  const rankOf = (p: P) => order.indexOf(p) + 1;
+  // 年齢メーター
+  const ageInt = Math.floor(age + 1e-6);
+  const tick = age - ageInt;
+  const meterPunch = punch(f, T("f1") + 0.5, 0.18);
+  return <div style={{ position: "absolute", inset: 0, opacity: (1 - out) * Math.min(1, inP * 2), transform: `translate(${shake}px, ${(1 - inP) * 60}px)` }}>
+    {/* 年齢メーター */}
+    <div style={{ position: "absolute", left: 340, top: 120, width: 400, height: 150, borderRadius: 30, background: INK, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, boxShadow: "0 10px 0 rgba(0,0,0,0.2)", transform: `scale(${meterPunch})` }}>
+      <div style={{ ...K, fontSize: 38, color: "#fff", opacity: 0.8 }}>年齢</div>
+      <div style={{ position: "relative", width: 170, height: 120, overflow: "hidden" }}>
+        {[0, 1].map((k) => <div key={k} style={{ position: "absolute", left: 0, right: 0, top: (k - Math.min(1, tick * 4 > 3 ? (tick * 4 - 3) : 0)) * 120, textAlign: "center", ...K, fontSize: 118, lineHeight: "120px", color: GOLD }}>{Math.min(85, ageInt + k)}</div>)}
+      </div>
+      <div style={{ ...K, fontSize: 44, color: "#fff" }}>歳</div>
+    </div>
+    {/* 注記 */}
+    <div style={{ position: "absolute", left: 0, right: 0, top: 290, textAlign: "center" }}><Note>※株の値動きは仮の数字。銀行の金利は年0.4%<br />税金・手数料と為替の変動は考えない計算です</Note></div>
+    {/* 軸 */}
+    <svg width={1080} height={1300} style={{ position: "absolute", left: 0, top: 0 }}>
+      {[0, 500, 1000, 1500, 2000, 2500].map((v) => <line key={v} x1={CX0} x2={CX1} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? INK : "rgba(46,44,38,0.13)"} strokeWidth={v === 0 ? 5 : 3} />)}
+      <line x1={CX0} x2={CX0} y1={CYT - 10} y2={CYB} stroke={INK} strokeWidth={5} />
+      {/* 年齢の今の位置 */}
+      <line x1={X(age)} x2={X(age)} y1={CYT} y2={CYB} stroke={GOLD} strokeWidth={4} strokeDasharray="10 10" opacity={0.8} />
+      {(["A", "B", "C"] as P[]).map((p) => <path key={p} d={path(p)} fill="none" stroke={COL[p]} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" opacity={op[p]} />)}
+    </svg>
+    {[0, 1000, 2000].map((v) => <div key={v} style={{ position: "absolute", left: 20, width: CX0 - 30, top: Y(v) - 22, textAlign: "right", ...K, fontSize: 32, color: SUB }}>{v === 0 ? "0" : `${v / 1000},000万`}</div>)}
+    {[65, 70, 75, 80, 85].map((a) => <div key={a} style={{ position: "absolute", left: X(a) - 50, width: 100, top: CYB + 12, textAlign: "center", ...K, fontSize: 32, color: SUB }}>{a}歳</div>)}
+    {/* Aさん：毎年 −100万がはがれて落ちる（序盤） */}
+    {Array.from({ length: 6 }).map((_, i) => {
+      const a0 = 66 + i;
+      const k = AGEK(); let tc = -1;
+      for (let j = 1; j < k.length; j++) { const [t0, x0] = k[j - 1], [t1, x1] = k[j]; if (a0 > x0 && a0 <= x1) { tc = t0 + (t1 - t0) * (a0 - x0) / (x1 - x0); break; } }
+      const d = t - tc;
+      if (tc < 0 || d < 0 || d > 1.1) return null;
+      return <Abs key={i} x={X(a0) - 60} y={Y(val("A", a0)) + 20 + d * d * 260} style={{ opacity: 1 - Math.max(0, d - 0.6) / 0.5, transform: `rotate(${d * 40}deg)` }}><div style={{ background: DEP, color: "#fff", borderRadius: 10, padding: "0 10px", ...K, fontSize: 30 }}>−100万</div></Abs>;
+    })}
+    {/* Cさん：毎年の利息コイン */}
+    {Array.from({ length: 20 }).map((_, i) => {
+      const a0 = 66 + i;
+      const k = AGEK(); let tc = -1;
+      for (let j = 1; j < k.length; j++) { const [t0, x0] = k[j - 1], [t1, x1] = k[j]; if (a0 > x0 && a0 <= x1) { tc = t0 + (t1 - t0) * (a0 - x0) / (x1 - x0); break; } }
+      if (tc < 0) return null;
+      const big = tc > T("e1") - 0.3;
+      return <CoinArc key={i} at={tc - 0.5} x0={X(a0) + 140} y0={CYT - 30} x1={X(a0)} y1={Y(val("C", a0)) - 60} h={120} dur={0.5} s={big ? 54 : 34} label={big ? "+50万" : undefined} seed={i + 3} lc={ORG} />;
+    })}
+    {/* 暴落 */}
+    {t > cr - 0.05 && t < T("c4") ? <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 50%, rgba(232,85,59,0) 40%, rgba(232,85,59,0.28) 100%)", opacity: interpolate(t, [cr, cr + 0.2, T("c4") - 0.4, T("c4")], [0, 1, 1, 0], clamp) }} /> : null}
+    
+    <Burst at={cr} x={X(71.4)} y={Y(2100)} c={RED} n={16} r={150} />
+    <Abs x={X(71.8)} y={Y(2700)}><Pop at={T("c2") + 0.9} out={T("c4") + 0.3} rot={-10}><div style={{ ...K, fontSize: 82, color: RED, whiteSpace: "nowrap", textShadow: "0 6px 0 #fff, 3px 0 0 #fff, -3px 0 0 #fff" }}>−800万円以上</div></Pop></Abs>
+    {/* 抜かれる・追い抜く */}
+    <Abs x={X(72) + 40} y={Y(1640) - 150}><Pop at={T("c3")} out={T("c5")} rot={8}><div style={{ background: ORG, color: "#fff", borderRadius: 16, padding: "4px 18px", ...K, fontSize: 40, whiteSpace: "nowrap" }}>Cさんが上に</div></Pop></Abs>
+    <Abs x={X(74) - 40} y={Y(1800) - 160}><Pop at={T("c9") + 0.6} out={T("d1") + 0.4} rot={-8}><div style={{ background: GRN, color: "#fff", borderRadius: 16, padding: "4px 18px", ...K, fontSize: 40, whiteSpace: "nowrap" }}>また追い抜く</div></Pop></Abs>
+    <Burst at={T("c9") + 0.6} x={X(74)} y={Y(1700)} c={GRN} />
+    {/* 銀行が尽きる */}
+    <Abs x={X(75.7) - 110} y={Y(1850) - 200}><Pop at={T("d1") + 0.3} out={T("d3")} rot={6}><div style={{ background: "#fff", border: `5px solid ${DEP}`, borderRadius: 18, padding: "6px 16px", ...K, fontSize: 36, color: DEP, whiteSpace: "nowrap" }}>Bさんの銀行 <span style={{ color: RED, fontSize: 46 }}>0円</span></div></Pop></Abs>
+    {/* 85歳の数字は顔のところで出す */}
+    {/* 満期：債券の箱が開いて1,000万円が戻る（線の高さは同じ＝持っていた債券がお金に変わる） */}
+    {t > T("f5") - 0.1 ? (() => {
+      const o = t < T("f5") + 0.6 ? 0 : spr(f, T("f5") + 0.6, 9, 160);
+      const x = X(81.3), y = Y(val("C", 81.3)) + 50;
+      return <>
+        <Abs x={x - 60} y={y} style={{ opacity: fadeIn(f, T("f5") - 0.1) * fadeOut(f, T("f6") - 0.1) }}>
+          <div style={{ width: 140, height: 90, background: ORG, border: `5px solid ${INK}`, borderRadius: 12, position: "relative" }}>
+            <div style={{ position: "absolute", left: -8, right: -8, top: -26, height: 30, background: ORG, border: `5px solid ${INK}`, borderRadius: 10, transformOrigin: "0% 100%", transform: `rotate(${-o * 70}deg)` }} />
+            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 30, color: "#fff" }}>債券</div>
+          </div>
+        </Abs>
+        {o > 0.05 && t < T("f6") + 0.2 ? <Abs x={x - 80} y={y - 40 - o * 90} style={{ transform: `scale(${0.5 + 0.5 * o})`, opacity: fadeOut(f, T("f6") - 0.1) }}><Bundle w={170} label="1,000万" /></Abs> : null}
+        <Burst at={T("f5") + 0.6} x={x + 10} y={y - 30} c={GOLD} n={14} r={120} />
+      </>;
+    })() : null}
+    {/* 顔（線の先の少し右）＋順位。重なるときは上下にずらす */}
+    {(() => {
+      const FS = 96, GAP = 104;
+      const ps = (["A", "B", "C"] as P[]).map((p) => ({ p, y: Y(val(p, age)) })).sort((a, b) => a.y - b.y);
+      for (let k = 1; k < 3; k++) if (ps[k].y - ps[k - 1].y < GAP) ps[k].y = ps[k - 1].y + GAP;
+      const over = ps[2].y - (CYB - 10); if (over > 0) ps.forEach((q) => (q.y -= over));
+      const fx = X(age) + 62;
+      const lab: Record<P, [number, string, string]> = { A: [T("f2") + 1.2, "約90万円", RED], C: [T("f6"), "約1,040万円", ORGD], B: [T("f7") + 0.3, "約1,500万円", GRND] };
+      return ps.map(({ p, y }) => {
+        const rk = rankOf(p);
+        const ty = Y(val(p, age));
+        const [la, lt, lc] = lab[p];
+        return <React.Fragment key={p}>
+          <svg width={1080} height={1300} style={{ position: "absolute", left: 0, top: 0, opacity: op[p] }}><line x1={X(age)} y1={ty} x2={fx - FS / 2} y2={y} stroke={COL[p]} strokeWidth={4} /><circle cx={X(age)} cy={ty} r={11} fill={COL[p]} stroke="#fff" strokeWidth={4} /></svg>
+          <div style={{ position: "absolute", left: fx - FS / 2, top: y - FS / 2, opacity: op[p] }}>
+            <Face p={p} s={FS} />
+            <div style={{ position: "absolute", left: -16, top: -16, width: 50, height: 50, borderRadius: "50%", background: rk === 1 ? GOLD : "#fff", border: `4px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 24, color: INK }}>{rk}位</div>
+          </div>
+          {t >= la && t < S_SUM() ? <div style={{ position: "absolute", right: 1080 - (X(age) - 26), top: y - 46 }}><Pop at={la} origin="100% 50%"><div style={{ background: "#fff", border: `5px solid ${lc}`, borderRadius: 18, padding: "0 16px", ...K, fontSize: 56, color: lc, whiteSpace: "nowrap", boxShadow: "0 6px 0 rgba(0,0,0,0.12)" }}>{lt}</div></Pop></div> : null}
+        </React.Fragment>;
+      });
+    })()}
+  </div>;
+};
+
+// ════════ 暮らしの小窓（下・字幕の下） ════════
+type Win = { a: number; b: number; n: string; x: number; cap?: string; c?: string };
+const WINS = (): Win[] => [
+  { a: T("b3") - 0.2, b: T("a1") - 0.1, n: "t3_b_couple_app", x: 140, cap: "Bさん", c: GRN },
+  { a: T("a1"), b: T("c1") - 0.1, n: "t3_a_passbook", x: 520, cap: "Aさん", c: DEP },
+  { a: T("c4"), b: T("c5"), n: "t3_b_sleepless", x: 140, cap: "眠れない夜", c: RED },
+  { a: T("c5"), b: T("c7"), n: "t3_b_couple_quiet", x: 520, cap: "旅行の話もしない", c: GRN },
+  { a: T("c8"), b: T("d2"), n: "t3_b_relief", x: 140, cap: "持ち直した", c: GRN },
+  { a: T("d2"), b: T("d5"), n: "t3_b_sell", x: 520, cap: "売って暮らす番", c: GRN },
+  { a: T("e1"), b: T("e3"), n: "t3_c_calm", x: 140, cap: "暴落の年も", c: ORG },
+  { a: T("e3"), b: T("e5"), n: "t3_c_interest", x: 520, cap: "利息 約50万円", c: ORG },
+  { a: T("e5"), b: T("e6"), n: "rt_onsen", x: 140, cap: "夫婦で温泉", c: ORG },
+  { a: T("e6"), b: T("e8"), n: "rt_family_trip", x: 520, cap: "孫と家族旅行", c: ORG },
+  { a: T("f2"), b: T("f5"), n: "t3_a_85_worry", x: 140, cap: "85歳のAさん", c: DEP },
+  { a: T("f5"), b: T("f8"), n: "t3_c_85_maturity", x: 520, cap: "満期で戻る", c: ORG },
+  { a: T("f8"), b: S_SUM(), n: "t3_three_85", x: 300, cap: "85歳の3人", c: INK },
+];
+const Windows: React.FC = () => {
+  const f = useCurrentFrame(); const t = tt(f);
+  return <>{WINS().map((w, i) => {
+    if (t < w.a || t > w.b + 0.3) return null;
+    const s = spr(f, w.a, 12, 160);
+    const o = Math.min(1, s * 2) * fadeOut(f, w.b, 7);
+    return <div key={i} style={{ position: "absolute", left: w.x - 20, top: 1480, width: 400, height: 330, opacity: o, transform: `translateY(${(1 - s) * 60}px) rotate(${(i % 2 ? 2 : -2) * s}deg)` }}>
+      <div style={{ width: 400, height: 330, borderRadius: 26, background: "#fff", border: `5px solid ${w.c ?? INK}`, boxShadow: "0 12px 24px rgba(90,70,20,0.16)", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}><GenSlot name={w.n} size={300} /></div>
+      {w.cap ? <div style={{ position: "absolute", left: 0, right: 0, top: -26, textAlign: "center" }}><span style={{ background: w.c ?? INK, color: "#fff", borderRadius: 12, padding: "2px 16px", ...K, fontSize: 36, whiteSpace: "nowrap" }}>{w.cap}</span></div> : null}
+    </div>;
+  })}</>;
+};
+// 小窓の横に出す図（安い年ほどたくさん売る／利息＋銀行／円高）
+const SideFigs: React.FC = () => {
+  const f = useCurrentFrame(); const t = tt(f);
+  const box = (a: number, b: number, x: number, w: number, children: React.ReactNode) => {
+    if (t < a || t > b + 0.3) return null;
+    const s = spr(f, a, 12, 160);
+    return <div style={{ position: "absolute", left: x, top: 1490, width: w, height: 300, opacity: Math.min(1, s * 2) * fadeOut(f, b, 7), transform: `translateY(${(1 - s) * 60}px)` }}>
+      <div style={{ width: "100%", height: "100%", borderRadius: 26, background: "#fff", border: `5px solid ${INK}`, boxShadow: "0 12px 24px rgba(90,70,20,0.16)", boxSizing: "border-box", padding: 18 }}>{children}</div>
+    </div>;
+  };
+  const blocks = (n: number, at: number) => <div style={{ display: "flex", flexWrap: "wrap", gap: 8, width: 170, justifyContent: "center" }}>{Array.from({ length: n }).map((_, i) => {
+    const s = t < at + i * 0.12 ? 0 : spr(f, at + i * 0.12, 10, 200);
+    return <div key={i} style={{ width: 46, height: 46, borderRadius: 8, background: GRN, border: `4px solid ${INK}`, transform: `scale(${s})` }} />;
+  })}</div>;
+  return <>
+    {/* 配当を受け取らない投資信託なら */}
+    {box(T("d3"), T("d5") - 0.1, 140, 800, <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", gap: 26 }}>
+      <div style={{ ...K, fontSize: 40, color: INK, lineHeight: 1.35, textAlign: "center" }}>配当を受け取らない<br />投資信託なら<br /><span style={{ color: GRND, fontSize: 48 }}>増えた分は 売って使う</span></div>
+    </div>)}
+    {/* 安い年ほどたくさん売る */}
+    {box(T("d5"), T("e1") - 0.1, 140, 800, <div style={{ display: "flex", height: "100%", alignItems: "center", justifyContent: "space-around" }}>
+      <div style={{ textAlign: "center" }}><div style={{ ...K, fontSize: 36, color: ORG }}>株が高い年</div>{blocks(2, T("d5") + 0.3)}<div style={{ ...K, fontSize: 32, color: INK, marginTop: 6 }}>＝100万円</div></div>
+      <div style={{ ...K, fontSize: 60, color: SUB }}>→</div>
+      <div style={{ textAlign: "center" }}><div style={{ ...K, fontSize: 36, color: RED }}>株が安い年</div>{blocks(5, T("d6") + 0.2)}<div style={{ ...K, fontSize: 32, color: INK, marginTop: 6 }}>＝100万円</div></div>
+    </div>)}
+    {/* 使う100万円＝利息50万＋銀行50万 */}
+    <Abs x={150} y={1050}>{t > T("e4") && t < T("e5") + 0.3 ? <Pop at={T("e4")} out={T("e5")}><div style={{ display: "flex", alignItems: "center", gap: 10, background: "#fff", border: `5px solid ${ORG}`, borderRadius: 20, padding: "8px 18px" }}>
+      <Bundle w={110} /><span style={{ ...K, fontSize: 40 }}>＝</span>
+      <span style={{ ...K, fontSize: 36, color: "#fff", background: GOLDD, borderRadius: 12, padding: "2px 12px" }}>利息50万</span><span style={{ ...K, fontSize: 40 }}>＋</span>
+      <span style={{ ...K, fontSize: 36, color: "#fff", background: DEP, borderRadius: 12, padding: "2px 12px" }}>銀行50万</span>
+    </div></Pop> : null}</Abs>
+    {/* 予定はそのまま */}
+    <Abs x={640} y={1440}><Pop at={T("e7")} out={T("e8")} rot={-14}><div style={{ border: `6px solid ${RED}`, color: RED, borderRadius: 16, padding: "4px 18px", ...K, fontSize: 46, background: "rgba(255,255,255,0.9)", transform: "rotate(-10deg)" }}>予定はそのまま</div></Pop></Abs>
+    {/* 円高・満期前 */}
+    {box(T("e8"), T("f1") - 0.1, 110, 860, <div style={{ display: "flex", height: "100%", alignItems: "center", gap: 18 }}>
+      <div style={{ transform: `rotate(${interpolate(t, [T("e8") + 0.4, T("e8") + 1.2], [0, -10], ease)}deg)` }}><GenSlot name="t3_obj_yen_dollar" size={230} /></div>
+      <div style={{ ...K, fontSize: 31, color: INK, lineHeight: 1.45 }}>
+        <div style={{ opacity: fadeIn(f, T("e9")) }}>※円高になると、利息も満期のお金も<br />　円では減ることがあります</div>
+        <div style={{ opacity: fadeIn(f, T("e10")), marginTop: 10 }}>※満期の前に売ると、<br />　元本を下回ることがあります</div>
+      </div>
+    </div>)}
+    {/* 砂時計 */}
+    <Abs x={560} y={1480}><Part n="t3_obj_hourglass" s={300} at={T("f3")} out={T("f5")} cap="あと何年 持つ？" capC={RED} /></Abs>
+  </>;
+};
+
+// ════════ 4) まとめ（株・銀行・債券） ════════
+const Summary: React.FC = () => {
+  const f = useCurrentFrame(); const t = tt(f);
+  if (t < S_SUM() || t > S_END() + 0.6) return null;
+  const out = interpolate(t, [S_END(), S_END() + 0.4], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const row = (p: P, y: number, at: number, title: string, body: React.ReactNode, icon: string) => {
+    if (t < at) return null;
+    const s = spr(f, at, 12, 150);
+    return <div style={{ position: "absolute", left: 90, top: y, width: 900, height: 290, opacity: Math.min(1, s * 2), transform: `translateX(${(1 - s) * 160}px)` }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: 30, background: "#fff", border: `6px solid ${COL[p]}`, boxShadow: "0 12px 26px rgba(90,70,20,0.14)" }} />
+      <div style={{ position: "absolute", left: 24, top: 70 }}><Face p={p} s={150} /></div>
+      <div style={{ position: "absolute", left: 200, top: 26 }}><Tag p={p} fs={40}>{title}</Tag></div>
+      <div style={{ position: "absolute", left: 200, top: 96, width: 470, ...K, fontSize: 42, color: INK, lineHeight: 1.35 }}>{body}</div>
+      <div style={{ position: "absolute", right: 16, top: 30 }}><GenSlot name={icon} size={220} /></div>
+    </div>;
+  };
+  return <div style={{ position: "absolute", inset: 0, opacity: 1 - out }}>
+    {row("B", 160, T("g1"), "株", <>増やす力は<span style={{ color: GRND }}>一番大きい</span><br /><span style={{ opacity: fadeIn(f, T("g2")) }}>でも暴落の年は<span style={{ color: RED }}>揺れる</span></span></>, "t3_obj_phone_down")}
+    {row("A", 480, T("g3"), "銀行だけ", <>物価が上がれば<br /><span style={{ color: RED }}>買えるものが減る</span></>, "t3_obj_basket")}
+    {row("C", 800, T("g5"), "債券を組み合わせる", <>入ってくる<span style={{ color: ORG }}>利息</span>で<br />暮らす置き方も</>, "t3_obj_coins")}
+  </div>;
+};
+
+// ════════ 5) 締め（3つの暮らし方） ════════
+const Ending: React.FC = () => {
+  const f = useCurrentFrame(); const t = tt(f);
+  if (t < S_END()) return null;
+  const inP = interpolate(t, [S_END(), S_END() + 0.4], [0, 1], { ...clamp, easing: EXPO });
+  const item = (p: P, at: number, word: string) => {
+    const s = t < at ? 0 : spr(f, at, 10, 170);
+    return <div style={{ position: "absolute", left: COLX[p] - 160, top: 260, width: 320, textAlign: "center" }}>
+      <div style={{ display: "flex", justifyContent: "center", opacity: 0.35 + 0.65 * Math.min(1, s * 2), transform: `scale(${0.85 + 0.15 * s})` }}><Face p={p} s={220} /></div>
+      <div style={{ marginTop: 26, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 40}px)` }}>
+        <div style={{ display: "inline-block", background: COL[p], color: "#fff", borderRadius: 22, padding: "16px 10px", ...K, fontSize: 46, lineHeight: 1.2, width: 280, boxShadow: "0 8px 0 rgba(0,0,0,0.15)" }}>{word}<br /><span style={{ fontSize: 40 }}>暮らす</span></div>
+      </div>
+    </div>;
+  };
+  return <div style={{ position: "absolute", inset: 0, opacity: Math.min(1, inP * 2), transform: `translateY(${(1 - inP) * 60}px)` }}>
+    {item("A", T("h1"), "減らして")}
+    {item("B", T("h2"), "売って")}
+    {item("C", T("h3"), "受け取って")}
+    <Abs x={340} y={800}><Part n="t3_obj_signpost" s={400} at={T("h4")} /></Abs>
+  </div>;
+};
+
+// ════════ 効果音 ════════
+const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, at: F(t), volume });
+const CUES = () => {
+  const c = [
+    sf("u02s", T("o3")), sf("u03s", T("o4") + 0.6),
+    sf("u02s", T("p1") + 0.25), sf("u02s", T("p2") + 0.25), sf("u02s", T("p2") + 0.7), sf("u02s", T("p3") + 0.25), sf("u02s", T("p3") + 0.7),
+    sf("u05s", S_CHART() + 0.1, 0.12),
+    sf("u04", T("c1") + 0.35, 0.2), sf("u10s", T("c2") + 0.9, 0.16), sf("u02s", T("c3"), 0.14),
+    sf("u05s", T("c9") + 0.6, 0.14), sf("u03s", T("d1") + 0.3, 0.14),
+    sf("u03s", T("e7"), 0.14), sf("u05s", T("f1") + 0.5, 0.16), sf("u04", T("f2") + 1.2, 0.12),
+    sf("u05s", T("f5") + 0.6, 0.16), sf("u02s", T("f6"), 0.14), sf("u02s", T("f7") + 0.3, 0.14), sf("u10s", T("f8"), 0.14),
+    sf("u02s", T("g1")), sf("u02s", T("g3")), sf("u02s", T("g5")),
+    sf("u02s", T("h1")), sf("u02s", T("h2")), sf("u02s", T("h3")), sf("u03s", T("h4")),
+  ];
+  return c.filter((x) => x.at >= 30); // 最初の1秒は鳴らさない
+};
+
+export const Taishoku3Reel: React.FC = () => (
+  <AbsoluteFill style={{ backgroundColor: A2.bg, fontFamily: FONT, overflow: "hidden" }}>
+    <Paper bg={A2.bg} />
+    <Audio src={staticFile("taishoku3-narration.wav")} />
+    <SfxTrack cues={CUES()} />
+    <Cover />
+    <Place />
+    <Chart />
+    <Summary />
+    <Ending />
+    <div style={{ position: "absolute", left: 90, width: 900, top: 1300, height: 160, borderRadius: 40, background: CREAM, boxShadow: "0 8px 24px rgba(90,70,20,0.12)" }} />
+    <TypeCap subs={SUBS} end={T3_END} top={1318} />
+    <Windows />
+    <SideFigs />
+  </AbsoluteFill>
+);
