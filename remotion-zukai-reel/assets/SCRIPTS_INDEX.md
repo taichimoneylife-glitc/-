@@ -16,3 +16,4 @@
 | 僕に相談できることまとめ | assets/script_soudan_matome.md | — | 本文確定（2026-12-08）・冒頭未定 |
 | 多子世帯の大学無償化（A解説・B申し込み） | assets/script_tashi_daigaku.md | references/facts-tashi-daigaku.md | 台本確定（2026-12-09）・2本 |
 | もしも こどもNISAで貯めた600万円を18歳の子どもが自由に使えたら | assets/moshi/script_kodomo_nisa_moshi.md | 台本内の根拠（SBI証券 留意事項 2026年8月ほか） | 台本確定（2026-12-15）・AI音声・全部図解・画像指示中 |
+| もしも 退職金2,000万円を3人が別々の場所に置いたら | assets/moshi/script_taishoku_3nin.md | 台本内の前提・注記（仮の値動き） | 台本完成（2026-12-20 たいちさん版）・AI音声待ち |
