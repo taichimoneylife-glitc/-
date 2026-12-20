@@ -72,14 +72,14 @@ const Stack: React.FC<{ x: number; w: number; segs: Seg[]; dim?: number }> = ({ 
   })}</div>;
 };
 // 横の線（65万円など）
-const HLine: React.FC<{ v: number; x0: number; x1: number; at: number; c?: string; dash?: boolean; label?: React.ReactNode; lx?: number; pk?: number[] }> = ({ v, x0, x1, at, c = RED, dash, label, lx, pk = [] }) => {
+const HLine: React.FC<{ v: number; x0: number; x1: number; at: number; c?: string; dash?: boolean; label?: React.ReactNode; lx?: number; lw?: number; align?: "left" | "center" | "right"; pk?: number[] }> = ({ v, x0, x1, at, c = RED, dash, label, lx, lw = 200, align = "center", pk = [] }) => {
   const f = useCurrentFrame();
   if (tt(f) < at) return null;
   const g = grow(f, at, 12);
   const sc = pk.reduce((a, p) => a * punch(f, p, 0.15), 1);
   return <>
     <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}><line x1={x0} x2={x0 + (x1 - x0) * g} y1={Y(v)} y2={Y(v)} stroke={c} strokeWidth={7} strokeDasharray={dash ? "16 12" : undefined} strokeLinecap="round" /></svg>
-    {label ? <div style={{ position: "absolute", left: lx ?? x1 - 200, top: Y(v) - 66, width: 200, textAlign: "center", opacity: grow(f, at + 0.2, 6), transform: `scale(${sc})` }}>{label}</div> : null}
+    {label ? <div style={{ position: "absolute", left: lx ?? x1 - lw, top: Y(v) - 8, width: lw, textAlign: align, opacity: grow(f, at + 0.2, 6), transform: `translateY(-100%) scale(${sc})`, transformOrigin: "50% 100%" }}>{label}</div> : null}
   </>;
 };
 const Tag: React.FC<{ c: string; children: React.ReactNode; fs?: number; fg?: string }> = ({ c, children, fs = 34, fg = "#fff" }) => (
@@ -137,17 +137,18 @@ const Chart: React.FC = () => {
     </div> : null}
     {/* 65万円の線（Aから最後まで） */}
     {one ? <div style={{ opacity: 1 - grow(f, z07, 8) }}>
-      <HLine v={65} x0={150} x1={930} at={1.55} label={<Tag c={RED} fs={38}><Count at={1.6} to={65} dur={0.5} />万円</Tag>} pk={[T("z05") + 0.7, T("z06") + 0.5]} />
-      <HLine v={51} x0={150} x1={930} at={T("z05") + 2.1} c={SUB} dash lx={150} label={<Tag c={SUB} fs={30}>去年まで 51万円</Tag>} />
+      <HLine v={65} x0={150} x1={930} at={1.55} lx={700} lw={260} align="right" label={<Tag c={RED} fs={56}><Count at={1.6} to={65} dur={0.5} />万円</Tag>} pk={[T("z05") + 0.7, T("z06") + 0.5]} />
+      <HLine v={51} x0={150} x1={930} at={T("z05") + 2.1} c={SUB} dash lx={110} lw={270} align="left" label={<Tag c={SUB} fs={44}><span style={{ display: "inline-block", lineHeight: 1.1, textAlign: "center" }}><span style={{ fontSize: 30 }}>去年まで</span><br />51万円</span></Tag>} />
       {t >= T("z06") + 0.3 ? <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}><path d={`M860 ${Y(51) - 6} L860 ${Y(51) - 6 - (Y(51) - Y(65) - 20) * grow(f, T("z06") + 0.3, 10)}`} stroke={DEP} strokeWidth={10} strokeLinecap="round" />{grow(f, T("z06") + 0.3, 10) > 0.95 ? <path d={`M842 ${Y(65) + 30} L860 ${Y(65) + 10} L878 ${Y(65) + 30}`} fill="none" stroke={DEP} strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" /> : null}</svg> : null}
       {t >= T("z06") + 0.3 ? <Abs x={700} y={Y(58) - 26}><Pop at={T("z06") + 0.35} origin="100% 50%"><Tag c={DEP} fs={30}>2026年4月〜</Tag></Pop></Abs> : null}
     </div> : null}
     {/* 2本の棒：前のルール／今のルール（例：給料46万＋厚生年金10万） */}
     {t >= twoA ? <>
       {[["前のルール", 170, 51, SUB], ["今のルール", 590, 65, RED]].map(([h, x, lv, c], i) => <React.Fragment key={i}>
-        <Abs x={(x as number) - 10} y={410} style={{ width: 280, textAlign: "center" }}><Pop at={twoA + i * 0.25}><Tag c={c as string} fs={36}>{h as string}</Tag></Pop></Abs>
+        <Abs x={(x as number) - 10} y={400} style={{ width: 280, textAlign: "center" }}><Pop at={twoA + i * 0.25}><Tag c={c as string} fs={34}>{h as string}</Tag></Pop></Abs>
+        <Abs x={(x as number) - 15} y={466} style={{ width: 280, textAlign: "center" }}><Pop at={twoA + 0.35 + i * 0.25}><Tag c="#fff" fg={c as string} fs={50}>{`${lv}万円`}</Tag></Pop></Abs>
         <Stack x={x as number} w={250} dim={i === 0 && t >= z11 ? grow(f, z11, 10) : 0} segs={[{ v: 46, c: BLUE, label: "給料 46万", at: z07 + 1.6, fs: 36 }, { v: i === 0 && t >= T("z08") + 1.4 ? 7.5 : 10, c: GOLD, label: "厚生年金 10万", at: z07 + 3.5, fs: 26 }]} />
-        <HLine v={lv as number} x0={(x as number) - 20} x1={(x as number) + 280} at={twoA + 0.3 + i * 0.25} c={c as string} dash={i === 0} lx={(x as number) + 40} label={<Tag c={c as string} fs={28}>{`${lv}万円`}</Tag>} />
+        <HLine v={lv as number} x0={(x as number) - 20} x1={(x as number) + 280} at={twoA + 0.3 + i * 0.25} c={c as string} dash={i === 0} />
       </React.Fragment>)}
       {/* 前のルール：5万オーバー → 半分の2.5万が止まる */}
       <Fall x={170} w={260} v0={53.5} v1={56} at={T("z08") + 1.4} />
