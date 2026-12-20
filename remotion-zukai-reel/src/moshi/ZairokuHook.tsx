@@ -104,7 +104,7 @@ export const ZAIROKU_HOOK_FRAMES = F(END);
 export const ZairokuHook: React.FC = () => (
   <AbsoluteFill style={{ backgroundColor: "#000", fontFamily: FONT, overflow: "hidden" }}>
     <OffthreadVideo src={staticFile("zairoku-hook.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />
-    <MiniChart />
+    {/* 図解（小さな棒）は入れない：12/20 たいちさん「ほかの図解はいらない」 */}
     <Telop />
     {/* 最初の1秒は効果音なし（決まり）。働く・損・？ にだけ */}
     <SfxTrack cues={[sf("u02s", W.hataraku, 0.1), sf("u04", W.son, 0.1), sf("u02s", W.q, 0.1)]} />
