@@ -24,6 +24,7 @@ const LINES: [string, string][] = [
   ["p1", "Aさんは全部、銀行に"], ["p2", "Bさんは半分を、株の投資信託に"], ["p3", "Cさんは半分を、|年5％・20年満期の米国債に"],
   ["b1", "最初に笑っていたのはBさん"], ["b2", "お金を使っているのに、|退職金はどんどん増えていきます"], ["b3", "証券アプリを開いては、|次はどこに旅行しようかと夫婦で話す毎日"],
   ["a1", "Aさんの通帳は、|旅行のたびに減っていくだけ"],
+  ["k1", "株は、長い目で見ると*増えやすい*"], ["k2", "でも、!暴落!がいつ来るかは|誰にもわかりません"],
   ["c1", "ところが、ある年に!暴落!"], ["c2", "Bさんの退職金は|1年で!800万円以上!減って"], ["c3", "Cさんに抜かれます"], ["c4", "ニュースを見るたびに眠れない夜"], ["c5", "旅行の話も、しなくなりました"],
   ["c6", "でも、株は売らずに待てました"], ["c7", "生活費は、銀行の半分から出せたから"], ["c8", "数年後、株は持ち直して"], ["c9", "またCさんを追い抜きます"],
   ["d1", "ただ、銀行のお金が尽きたら"], ["d2", "ここからは株を売って暮らす番"], ["d3", "配当を受け取らない投資信託なら"], ["d4", "増えた分を使うには、売るしかありません"],
@@ -31,21 +32,16 @@ const LINES: [string, string][] = [
   ["e1", "Cさんは、暴落の年も"], ["e2", "ドルでは毎年同じ額"], ["e3", "約50万円の利息が入るだけ"], ["e4", "使う100万円の半分は利息から"],
   ["e5", "夫婦で温泉に"], ["e6", "孫を連れて家族旅行に"], ["e7", "予定はそのまま"],
   ["f1", "そして85歳"], ["f2", "この計算では、Aさんの残りは!約90万円!"], ["f3", "あと何年生きられるかではなく"], ["f4", "あと何年お金が持つのかが|気になり始めます"],
-  ["f5", "Cさんは満期で1,000万円が戻って"], ["f6", "約1,040万円"], ["f7", "Bさんは約*1,500万円*"], ["f8", "一番多く残ったのはBさん"],
+  ["f5", "Cさんは満期で1,000万円が戻って"], ["f6", "約1,040万円"], ["f7", "Bさんは、その年の株しだい"], ["f8", "*増え続けている*かもしれないし"], ["f9", "!暴落の直後!かもしれない"], ["f10", "いくら残るかは、|最後までわかりません"],
   ["g1", "増やす力が一番大きいのは株"], ["g2", "でも、暴落の年は|暮らしも気持ちも揺れる"], ["g3", "銀行だけだと、物価が上がれば"], ["g4", "買えるものはさらに減っていく"],
   ["g5", "*債券*を組み合わせて、入ってくる利息で|暮らすという置き方もあります"],
   ["h1", "減らして暮らすか"], ["h2", "売って暮らすか"], ["h3", "受け取って暮らすか"], ["h4", "お金の置き場所ひとつで"], ["h5", "*老後の暮らし方*は変わります"],
 ];
 // 声（public/taishoku3-narration.wav：AI音声・間を約0.14秒まで詰めた114秒 12/20）の各行の始まり
 const VOICE: Record<string, number> = {
-  o1: 0.00, o2: 1.88, o3: 3.75, o4: 5.29, p1: 7.82, p2: 9.55, p3: 12.22, b1: 16.45, b2: 18.35, b3: 21.35, a1: 25.63,
-  c1: 28.81, c2: 30.33, c3: 33.77, c4: 34.91, c5: 37.11, c6: 38.48, c7: 40.51, c8: 43.29, c9: 45.03,
-  d1: 46.54, d2: 48.29, d3: 50.21, d4: 51.93, d5: 54.08, d6: 55.66,
-  e1: 58.63, e2: 60.26, e3: 61.88, e4: 64.09, e5: 66.45, e6: 67.86, e7: 69.51,
-  f1: 70.46, f2: 71.65, f3: 74.60, f4: 76.36, f5: 79.12, f6: 81.54, f7: 82.91, f8: 84.95,
-  g1: 86.72, g2: 88.84, g3: 91.84, g4: 93.62, g5: 95.70, h1: 99.13, h2: 100.05, h3: 101.18, h4: 102.41, h5: 103.81,
+  o1: 0.00, o2: 1.76, o3: 3.54, o4: 4.78, p1: 7.16, p2: 8.72, p3: 10.86, b1: 14.62, b2: 16.20, b3: 19.22, a1: 23.54, k1: 26.30, k2: 28.20, c1: 30.58, c2: 32.10, c3: 35.38, c4: 36.52, c5: 38.22, c6: 39.66, c7: 41.26, c8: 43.42, c9: 44.80, d1: 46.22, d2: 47.84, d3: 49.60, d4: 51.48, d5: 53.34, d6: 54.84, e1: 57.52, e2: 58.96, e3: 60.34, e4: 62.46, e5: 64.56, e6: 65.62, e7: 67.10, f1: 68.16, f2: 69.26, f3: 72.06, f4: 73.78, f5: 76.60, f6: 78.90, f7: 80.22, f8: 81.44, f9: 83.54, f10: 84.84, g1: 86.92, g2: 89.28, g3: 91.52, g4: 93.54, g5: 94.80, h1: 98.20, h2: 99.22, h3: 100.18, h4: 101.28, h5: 102.58,
 };
-const { T, TEND, SUBS, VOICE_END } = buildTiming(LINES, VOICE, 105.29);
+const { T, TEND, SUBS, VOICE_END } = buildTiming(LINES, VOICE, 104.0);
 export const T3_END = VOICE_END + 0.35;
 export const TAISHOKU3_FRAMES = Math.ceil(T3_END * 30);
 
@@ -63,7 +59,15 @@ const DATA: Record<P, number[]> = { A: [2000], B: [2000], C: [2000] };
     DATA.A.push(a); DATA.B.push(s + bb); DATA.C.push(cb + 1000);
   }
 }
-const val = (p: P, age: number) => { const i = Math.max(0, Math.min(19.9999, age - 65)); const k = Math.floor(i); const d = DATA[p]; return d[k] + (d[k + 1] - d[k]) * (i - k); };
+// 76歳から先のBさん：実際の世界の株の値動き（MSCI ACWI・ドル建て・年ごと）を、いろいろな年から当てはめた「もしも」の線
+const REAL: Record<number, number> = { 2001: -16.21, 2002: -19.32, 2003: 33.99, 2004: 15.23, 2005: 10.84, 2006: 20.95, 2007: 11.66, 2008: -42.19, 2009: 34.63, 2010: 12.67, 2011: -7.35, 2012: 16.13, 2013: 22.8, 2014: 4.16, 2015: -2.36, 2016: 7.86, 2017: 23.97, 2018: -9.41, 2019: 26.6 };
+const FAN_AGE = 76;
+const FAN: number[][] = [2008, 2001, 2005, 2010, 2011].map((st) => { let v = DATA.B[FAN_AGE - 65]; const o = [v]; for (let y = 0; y < 9; y++) { v = v * (1 + REAL[st + y] / 100) - 100; o.push(v); } return o; });
+const fanVal = (k: number, age: number) => { const i = Math.max(0, Math.min(8.9999, age - FAN_AGE)); const j = Math.floor(i); const d = FAN[k]; return d[j] + (d[j + 1] - d[j]) * (i - j); };
+const FAN_TOP = 4, FAN_BOT = 1; // 上＝増え続ける線（2011年〜）、下＝最後に暴落が来る線（2001年〜：83→84歳で2008年の暴落）
+const fanMid = (age: number) => { const v = FAN.map((_, k) => fanVal(k, age)); return (Math.max(...v) + Math.min(...v)) / 2; };
+const valRaw = (p: P, age: number) => { const i = Math.max(0, Math.min(19.9999, age - 65)); const k = Math.floor(i); const d = DATA[p]; return d[k] + (d[k + 1] - d[k]) * (i - k); };
+const val = (p: P, age: number) => (p === "B" && age > FAN_AGE ? fanMid(age) : valRaw(p, age));
 
 // ── チャートの座標 ──
 const CX0 = 205, CX1 = 830, CYB = 930, CYT = 540, VMAX = 2800;
@@ -180,8 +184,9 @@ const Chart: React.FC = () => {
   const op: Record<P, number> = { A: 1 - cFocus * 0.65, B: 1 - cFocus * 0.65, C: 1 };
   const path = (p: P) => {
     const pts: string[] = [];
-    for (let a = 65; a <= age + 1e-6; a += 0.05) pts.push(`${X(a).toFixed(1)},${Y(val(p, a)).toFixed(1)}`);
-    pts.push(`${X(age).toFixed(1)},${Y(val(p, age)).toFixed(1)}`);
+    const end = p === "B" ? Math.min(age, FAN_AGE) : age;
+    for (let a = 65; a <= end + 1e-6; a += 0.05) pts.push(`${X(a).toFixed(1)},${Y(valRaw(p, a)).toFixed(1)}`);
+    pts.push(`${X(end).toFixed(1)},${Y(valRaw(p, end)).toFixed(1)}`);
     return "M" + pts.join(" L");
   };
   // 順位
@@ -206,7 +211,14 @@ const Chart: React.FC = () => {
       const ca = T("e2"), cb = T("f1") - 0.1;
       const k = interpolate(t, [ca - 0.25, ca, cb, cb + 0.25], [0, 1, 1, 0], clamp);
       return <>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 386, textAlign: "center", opacity: 1 - k }}><Note>※株は均すと年約5%（途中で1度−42%の暴落）の仮の値動き<br />銀行は年0.4%。税金・手数料・為替の変動は考えない計算</Note></div>
+        {(() => {
+          // 暴落の場面だけ、注記を「暴落の大きさの根拠」に入れ替える
+          const kc = interpolate(t, [T("c2") - 0.25, T("c2"), T("c5") - 0.2, T("c5") + 0.05], [0, 1, 1, 0], clamp);
+          return <>
+            <div style={{ position: "absolute", left: 0, right: 0, top: 386, textAlign: "center", opacity: (1 - k) * (1 - kc) }}><Note>※株の値動きは1つの例。銀行の金利は年0.4%<br />税金・手数料と為替の変動は考えない計算です</Note></div>
+            {kc > 0 ? <div style={{ position: "absolute", left: 0, right: 0, top: 386, textAlign: "center", opacity: kc }}><Note c={RED}>※暴落はリーマンショック級の想定<br />（2008年、世界の株は1年で約−42%）</Note></div> : null}
+          </>;
+        })()}
         {k > 0 ? <div style={{ position: "absolute", left: 90, top: 380, width: 900, opacity: k, transform: `scale(${0.92 + 0.08 * k})`, transformOrigin: "50% 0%" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14, background: "#fff", border: `5px solid ${ORG}`, borderRadius: 20, padding: "8px 18px", boxShadow: "0 8px 18px rgba(90,70,20,0.12)" }}>
             <GenSlot name="t3_obj_yen_dollar" size={96} />
@@ -225,6 +237,22 @@ const Chart: React.FC = () => {
       {/* 年齢の今の位置 */}
       <line x1={X(age)} x2={X(age)} y1={CYT} y2={CYB} stroke={GOLD} strokeWidth={4} strokeDasharray="10 10" opacity={0.8} />
       {(["A", "B", "C"] as P[]).map((p) => <path key={p} d={path(p)} fill="none" stroke={COL[p]} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" opacity={op[p]} />)}
+      {/* Bさん：76歳から先は「もしも」の線が扇のように広がる（金額は決めない） */}
+      {age > FAN_AGE ? (() => {
+        const ages: number[] = []; for (let a = FAN_AGE; a <= age + 1e-6; a += 0.1) ages.push(a); ages.push(age);
+        const top = ages.map((a) => `${X(a).toFixed(1)},${Y(Math.min(VMAX, Math.max(...FAN.map((_, k) => fanVal(k, a))))).toFixed(1)}`);
+        const bot = ages.map((a) => `${X(a).toFixed(1)},${Y(Math.min(...FAN.map((_, k) => fanVal(k, a)))).toFixed(1)}`).reverse();
+        const hiT = interpolate(t, [T("f8"), T("f8") + 0.3, T("f9") - 0.1, T("f9")], [0, 1, 1, 0], clamp);
+        const hiB = interpolate(t, [T("f9"), T("f9") + 0.3, T("f10") + 0.8, T("f10") + 1.1], [0, 1, 1, 0], clamp);
+        return <g opacity={op.B}>
+          <path d={"M" + top.join(" L") + " L" + bot.join(" L") + " Z"} fill={GRN} opacity={0.16} />
+          {FAN.map((_, k) => {
+            const hi = k === FAN_TOP ? hiT : k === FAN_BOT ? hiB : 0;
+            const d = "M" + ages.map((a) => `${X(a).toFixed(1)},${Y(Math.min(VMAX, fanVal(k, a))).toFixed(1)}`).join(" L");
+            return <path key={k} d={d} fill="none" stroke={k === FAN_BOT && hiB > 0 ? RED : COL.B} strokeWidth={4 + hi * 7} strokeLinecap="round" strokeLinejoin="round" opacity={0.5 + hi * 0.5} />;
+          })}
+        </g>;
+      })() : null}
     </svg>
     {[0, 1000, 2000].map((v) => <div key={v} style={{ position: "absolute", left: 84, width: CX0 - 96, top: Y(v) - 20, textAlign: "right", ...K, fontSize: 27, color: SUB }}>{v === 0 ? "0" : `${v / 1000},000万`}</div>)}
     {[65, 70, 75, 80, 85].map((a) => <div key={a} style={{ position: "absolute", left: X(a) - 50, width: 100, top: CYB + 12, textAlign: "center", ...K, fontSize: 32, color: SUB }}>{a}歳</div>)}
@@ -249,6 +277,18 @@ const Chart: React.FC = () => {
     {/* 暴落 */}
     {t > cr - 0.05 && t < T("c4") ? <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 50%, rgba(232,85,59,0) 40%, rgba(232,85,59,0.28) 100%)", opacity: interpolate(t, [cr, cr + 0.2, T("c4") - 0.4, T("c4")], [0, 1, 1, 0], clamp) }} /> : null}
     
+    {/* いつ来る？：「？」が先の年をチカチカ移動 → 暴落の年で止まる */}
+    {t > T("k2") - 0.1 && t < cr + 0.1 ? (() => {
+      const hop = Math.floor((t - T("k2")) / 0.28);
+      const landing = t > T("c1") - 0.05;
+      const yrs = [79, 74, 83, 76, 81, 73, 85, 78, 75, 82, 77, 84, 80];
+      const a = landing ? 71.5 : yrs[hop % yrs.length];
+      const s0 = spr(f, T("k2") - 0.1, 10, 200);
+      return <>
+        <svg width={1080} height={1300} style={{ position: "absolute", left: 0, top: 0 }}><line x1={X(a)} x2={X(a)} y1={CYT + 40} y2={CYB} stroke={RED} strokeWidth={5} strokeDasharray="12 10" opacity={0.75} /></svg>
+        <div style={{ position: "absolute", left: X(a) - 36, top: CYT - 32, width: 72, height: 72, borderRadius: "50%", background: RED, border: `5px solid #fff`, boxShadow: "0 6px 14px rgba(0,0,0,0.2)", display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 46, color: "#fff", transform: `scale(${s0})` }}>？</div>
+      </>;
+    })() : null}
     <Burst at={cr} x={X(71.4)} y={Y(2100)} c={RED} n={16} r={150} />
     <Abs x={X(71.8)} y={Y(2700)}><Pop at={T("c2") + 0.9} out={T("c3") - 0.05} rot={-10}><div style={{ ...K, fontSize: 82, color: RED, whiteSpace: "nowrap", textShadow: "0 6px 0 #fff, 3px 0 0 #fff, -3px 0 0 #fff" }}>−800万円以上</div></Pop></Abs>
     {/* 抜かれる・追い抜く */}
@@ -280,7 +320,7 @@ const Chart: React.FC = () => {
       for (let k = 1; k < 3; k++) if (ps[k].y - ps[k - 1].y < GAP) ps[k].y = ps[k - 1].y + GAP;
       const over = ps[2].y - (CYB - 10); if (over > 0) ps.forEach((q) => (q.y -= over));
       const fx = X(age) + 62;
-      const lab: Record<P, [number, string, string]> = { A: [T("f2") + 1.2, "約90万円", RED], C: [T("f6"), "約1,040万円", ORGD], B: [T("f7") + 0.3, "約1,500万円", GRND] };
+      const lab: Record<P, [number, string, string]> = { A: [T("f2") + 1.2, "約90万円", RED], C: [T("f6"), "約1,040万円", ORGD], B: [1e9, "", GRND] };
       return ps.map(({ p, y }) => {
         const rk = rankOf(p);
         const ty = Y(val(p, age));
@@ -289,9 +329,9 @@ const Chart: React.FC = () => {
           <svg width={1080} height={1300} style={{ position: "absolute", left: 0, top: 0, opacity: op[p] }}><line x1={X(age)} y1={ty} x2={fx - FS / 2} y2={y} stroke={COL[p]} strokeWidth={4} /><circle cx={X(age)} cy={ty} r={11} fill={COL[p]} stroke="#fff" strokeWidth={4} /></svg>
           <div style={{ position: "absolute", left: fx - FS / 2, top: y - FS / 2, opacity: op[p] }}>
             <Face p={p} s={FS} />
-            <div style={{ position: "absolute", left: -16, top: -16, width: 50, height: 50, borderRadius: "50%", background: rk === 1 ? GOLD : "#fff", border: `4px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 24, color: INK }}>{rk}位</div>
+            <div style={{ position: "absolute", left: -16, top: -16, width: 50, height: 50, borderRadius: "50%", background: rk === 1 && !(p !== "A" && age > FAN_AGE + 0.3) ? GOLD : "#fff", border: `4px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 24, color: INK }}>{p !== "A" && age > FAN_AGE + 0.3 ? "？" : `${rk}位`}</div>
           </div>
-          {t >= la && t < S_SUM() ? <div style={{ position: "absolute", right: 1080 - (X(age) - 26), top: y - 46 }}><Pop at={la} origin="100% 50%"><div style={{ background: "#fff", border: `5px solid ${lc}`, borderRadius: 18, padding: "0 16px", ...K, fontSize: 56, color: lc, whiteSpace: "nowrap", boxShadow: "0 6px 0 rgba(0,0,0,0.12)" }}>{lt}</div>{p === "B" ? <div style={{ position: "absolute", right: 0, bottom: "100%", marginBottom: 6, background: GRND, color: "#fff", borderRadius: 10, padding: "0 12px", ...K, fontSize: 30, whiteSpace: "nowrap", opacity: interpolate(t, [la + 0.4, la + 0.7], [0, 1], clamp) }}>年平均 約5%で計算</div> : null}</Pop></div> : null}
+          {t >= la && t < S_SUM() ? <div style={{ position: "absolute", right: 1080 - (X(age) - 26), top: y - 46, opacity: interpolate(t, [T("f8") - 0.1, T("f8") + 0.2], [1, 0], clamp) }}><Pop at={la} origin="100% 50%"><div style={{ background: "#fff", border: `5px solid ${lc}`, borderRadius: 18, padding: "0 16px", ...K, fontSize: 56, color: lc, whiteSpace: "nowrap", boxShadow: "0 6px 0 rgba(0,0,0,0.12)" }}>{lt}</div></Pop></div> : null}
         </React.Fragment>;
       });
     })()}
