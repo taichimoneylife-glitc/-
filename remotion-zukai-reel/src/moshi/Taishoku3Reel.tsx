@@ -67,7 +67,7 @@ const DATA: Record<P, number[]> = { A: [2000], B: [2000], C: [2000] };
 const val = (p: P, age: number) => { const i = Math.max(0, Math.min(19.9999, age - 65)); const k = Math.floor(i); const d = DATA[p]; return d[k] + (d[k + 1] - d[k]) * (i - k); };
 
 // ── チャートの座標 ──
-const CX0 = 160, CX1 = 830, CYB = 1180, CYT = 440, VMAX = 2800;
+const CX0 = 205, CX1 = 830, CYB = 1180, CYT = 440, VMAX = 2800;
 const X = (age: number) => CX0 + ((age - 65) / 20) * (CX1 - CX0);
 const Y = (v: number) => CYB - (v / VMAX) * (CYB - CYT);
 
@@ -110,8 +110,8 @@ const Bundle: React.FC<{ w?: number; c?: string; label?: string }> = ({ w = 120,
 // ════════ 1) 表紙（0秒から） ════════
 const Cover: React.FC = () => {
   const f = useCurrentFrame(); const t = tt(f);
-  if (t > S_PLACE() + 0.5) return null;
-  const out = interpolate(t, [S_PLACE(), S_PLACE() + 0.4], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  if (t > S_PLACE() + 0.05) return null;
+  const out = interpolate(t, [S_PLACE() - 0.35, S_PLACE()], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
   const big = punch(f, 0.35, 0.1);
   return <div style={{ position: "absolute", inset: 0, opacity: 1 - out, transform: `translateY(${-out * 120}px)` }}>
     <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center", ...K, fontSize: 64, color: INK }}>もしも 退職金</div>
@@ -212,7 +212,7 @@ const Chart: React.FC = () => {
       <line x1={X(age)} x2={X(age)} y1={CYT} y2={CYB} stroke={GOLD} strokeWidth={4} strokeDasharray="10 10" opacity={0.8} />
       {(["A", "B", "C"] as P[]).map((p) => <path key={p} d={path(p)} fill="none" stroke={COL[p]} strokeWidth={12} strokeLinecap="round" strokeLinejoin="round" opacity={op[p]} />)}
     </svg>
-    {[0, 1000, 2000].map((v) => <div key={v} style={{ position: "absolute", left: 20, width: CX0 - 30, top: Y(v) - 22, textAlign: "right", ...K, fontSize: 32, color: SUB }}>{v === 0 ? "0" : `${v / 1000},000万`}</div>)}
+    {[0, 1000, 2000].map((v) => <div key={v} style={{ position: "absolute", left: 84, width: CX0 - 96, top: Y(v) - 20, textAlign: "right", ...K, fontSize: 27, color: SUB }}>{v === 0 ? "0" : `${v / 1000},000万`}</div>)}
     {[65, 70, 75, 80, 85].map((a) => <div key={a} style={{ position: "absolute", left: X(a) - 50, width: 100, top: CYB + 12, textAlign: "center", ...K, fontSize: 32, color: SUB }}>{a}歳</div>)}
     {/* Aさん：毎年 −100万がはがれて落ちる（序盤） */}
     {Array.from({ length: 6 }).map((_, i) => {
@@ -292,7 +292,7 @@ const WINS = (): Win[] => [
   { a: T("c4"), b: T("c5"), n: "t3_b_sleepless", x: 140, cap: "眠れない夜", c: RED },
   { a: T("c5"), b: T("c7"), n: "t3_b_couple_quiet", x: 520, cap: "旅行の話もしない", c: GRN },
   { a: T("c8"), b: T("d2"), n: "t3_b_relief", x: 140, cap: "持ち直した", c: GRN },
-  { a: T("d2"), b: T("d5"), n: "t3_b_sell", x: 520, cap: "売って暮らす番", c: GRN },
+  { a: T("d2"), b: T("d3"), n: "t3_b_sell", x: 520, cap: "売って暮らす番", c: GRN },
   { a: T("e1"), b: T("e3"), n: "t3_c_calm", x: 140, cap: "暴落の年も", c: ORG },
   { a: T("e3"), b: T("e5"), n: "t3_c_interest", x: 520, cap: "利息 約50万円", c: ORG },
   { a: T("e5"), b: T("e6"), n: "rt_onsen", x: 140, cap: "夫婦で温泉", c: ORG },
@@ -345,7 +345,7 @@ const SideFigs: React.FC = () => {
       <span style={{ ...K, fontSize: 36, color: "#fff", background: DEP, borderRadius: 12, padding: "2px 12px" }}>銀行50万</span>
     </div></Pop> : null}</Abs>
     {/* 予定はそのまま */}
-    <Abs x={640} y={1440}><Pop at={T("e7")} out={T("e8")} rot={-14}><div style={{ border: `6px solid ${RED}`, color: RED, borderRadius: 16, padding: "4px 18px", ...K, fontSize: 46, background: "rgba(255,255,255,0.9)", transform: "rotate(-10deg)" }}>予定はそのまま</div></Pop></Abs>
+    <Abs x={540} y={1440}><Pop at={T("e7")} out={T("e8")} rot={-14}><div style={{ border: `6px solid ${RED}`, color: RED, borderRadius: 16, padding: "4px 18px", ...K, fontSize: 46, background: "rgba(255,255,255,0.9)", transform: "rotate(-10deg)" }}>予定はそのまま</div></Pop></Abs>
     {/* 円高・満期前 */}
     {box(T("e8"), T("f1") - 0.1, 110, 860, <div style={{ display: "flex", height: "100%", alignItems: "center", gap: 18 }}>
       <div style={{ transform: `rotate(${interpolate(t, [T("e8") + 0.4, T("e8") + 1.2], [0, -10], ease)}deg)` }}><GenSlot name="t3_obj_yen_dollar" size={230} /></div>
@@ -367,7 +367,7 @@ const Summary: React.FC = () => {
   const row = (p: P, y: number, at: number, title: string, body: React.ReactNode, icon: string) => {
     if (t < at) return null;
     const s = spr(f, at, 12, 150);
-    return <div style={{ position: "absolute", left: 90, top: y, width: 900, height: 290, opacity: Math.min(1, s * 2), transform: `translateX(${(1 - s) * 160}px)` }}>
+    return <div style={{ position: "absolute", left: 90, top: y, width: 900, height: 290, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 80}px)` }}>
       <div style={{ position: "absolute", inset: 0, borderRadius: 30, background: "#fff", border: `6px solid ${COL[p]}`, boxShadow: "0 12px 26px rgba(90,70,20,0.14)" }} />
       <div style={{ position: "absolute", left: 24, top: 70 }}><Face p={p} s={150} /></div>
       <div style={{ position: "absolute", left: 200, top: 26 }}><Tag p={p} fs={40}>{title}</Tag></div>
@@ -392,7 +392,7 @@ const Ending: React.FC = () => {
     return <div style={{ position: "absolute", left: COLX[p] - 160, top: 260, width: 320, textAlign: "center" }}>
       <div style={{ display: "flex", justifyContent: "center", opacity: 0.35 + 0.65 * Math.min(1, s * 2), transform: `scale(${0.85 + 0.15 * s})` }}><Face p={p} s={220} /></div>
       <div style={{ marginTop: 26, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 40}px)` }}>
-        <div style={{ display: "inline-block", background: COL[p], color: "#fff", borderRadius: 22, padding: "16px 10px", ...K, fontSize: 46, lineHeight: 1.2, width: 280, boxShadow: "0 8px 0 rgba(0,0,0,0.15)" }}>{word}<br /><span style={{ fontSize: 40 }}>暮らす</span></div>
+        <div style={{ display: "inline-block", background: COL[p], color: "#fff", borderRadius: 22, padding: "16px 10px", ...K, fontSize: 42, lineHeight: 1.2, width: 240, boxShadow: "0 8px 0 rgba(0,0,0,0.15)" }}>{word}<br /><span style={{ fontSize: 40 }}>暮らす</span></div>
       </div>
     </div>;
   };
