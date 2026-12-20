@@ -7,13 +7,13 @@ import { F, K, clamp, INK, RED, GOLD, GOLDD, CREAM, tt, spr, grow, punch, Burst 
 // ════════════════════════════════════════════════════════════════════
 //  在職老齢年金：冒頭の実写フック（2.4秒）に、図解の部品でテロップを重ねる（12/20 新しい試み）
 //  声：「年金をもらいながら 働くと損するのか」（実写の声そのまま）
-//  ・テロップは顔に重ならない上の空き（y150〜500）に置く
+//  ・Qカードを画面の真ん中に置く（顔に少しかかってOK：12/20 たいちさん）。色は黄・緑
 //  ・左のドアの前に、本編と同じ色の小さな棒（年金→給料が積み上がる→上限の線→はみ出た年金が割れる）
 //  実写 public/zairoku-hook.mp4 は個人素材なので GitHub に入れない（.gitignore 済み）
 // ════════════════════════════════════════════════════════════════════
-const BLUE = "#7FB6E8";
-const QB = "#3576C4", QD = "#1E4FA6"; // Qカードの青・影の濃い青
-const QMARKS = encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='74' height='74'><text x='16' y='60' font-size='62' font-weight='900' font-family='sans-serif' fill='#2A63B3'>?</text></svg>`);
+const BLUE = "#9AD08C"; // 働く・給料（青はやめて 黄・緑で：12/20 たいちさん）
+const QB = "#3E8E3A", QD = "#24622A"; // Qカードの緑・影の濃い緑（インスタの緑の帯の色）
+const QMARKS = encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='74' height='74'><text x='16' y='60' font-size='62' font-weight='900' font-family='sans-serif' fill='#5BA552'>?</text></svg>`);
 // 言葉の始まり（文字起こしの時刻）
 const W = { nenkin: 0.0, morai: 0.46, hataraku: 1.08, to: 1.44, son: 1.6, suru: 1.88, ka: 2.08, q: 2.2 };
 const END = 2.42;
@@ -44,27 +44,27 @@ const Telop: React.FC = () => {
   const shake = t > W.son && t < W.son + 0.25 ? Math.sin(f * 3.1) * 7 * (1 - (t - W.son) / 0.25) : 0;
   const badge = t < 0.08 ? 0 : spr(f, 0.08, 8, 190);
   // Qカード（12/20 たいちさんの画像のデザイン）：青地に「？」柄・白いドット柄のカード・上に「Q」バッジ・濃い青の影
-  return <div style={{ position: "absolute", left: 84, top: 120, width: 912, transform: `translateY(${(1 - card) * -60}px)`, opacity: Math.min(1, card * 2) }}>
+  return <div style={{ position: "absolute", left: 84, top: 880, width: 912, transform: `translateY(${(1 - card) * 80}px) scale(${0.85 + 0.15 * Math.min(1, card)})`, opacity: Math.min(1, card * 2) }}>
     <div style={{ background: `url("data:image/svg+xml,${QMARKS}") 0 0 / 74px 74px, ${QB}`, borderRadius: 34, padding: "52px 30px 40px", boxShadow: "0 10px 24px rgba(0,0,0,0.25)" }}>
-    <div style={{ position: "relative", background: `radial-gradient(circle, #F3E8DC 3.2px, transparent 3.8px) 0 0 / 22px 22px, #FFFBF6`, borderRadius: 26, padding: "46px 18px 22px", boxShadow: `12px 12px 0 ${QD}`, textAlign: "center" }}>
+    <div style={{ position: "relative", background: `radial-gradient(circle, #F1E6B4 3.2px, transparent 3.8px) 0 0 / 22px 22px, #FFFBEA`, borderRadius: 26, padding: "46px 18px 22px", boxShadow: `12px 12px 0 ${QD}`, textAlign: "center" }}>
       {/* Q バッジ */}
       <div style={{ position: "absolute", left: "50%", top: -66, width: 0, height: 0 }}>
         <div style={{ position: "absolute", left: -62, top: 0, width: 124, height: 124, transform: `scale(${badge}) rotate(${(1 - Math.min(1, badge)) * -40}deg)` }}>
-          <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: QB, border: "7px solid #fff", outline: `3px solid ${QB}`, boxShadow: `4px 6px 0 ${QD}66`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 78, color: "#fff", lineHeight: 1 }}>Q</div>
-          <div style={{ position: "absolute", left: 104, top: 70, width: 46, height: 46, borderRadius: "50%", background: QB, border: "6px solid #fff", outline: `3px solid ${QB}`, transform: `scale(${t < 0.16 ? 0 : spr(f, 0.16, 8, 200)})` }} />
+          <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: GOLD, border: "7px solid #fff", outline: `4px solid ${QD}`, boxShadow: `4px 6px 0 ${QD}88`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 80, color: QD, lineHeight: 1 }}>Q</div>
+          <div style={{ position: "absolute", left: 104, top: 70, width: 46, height: 46, borderRadius: "50%", background: GOLD, border: "6px solid #fff", outline: `4px solid ${QD}`, transform: `scale(${t < 0.16 ? 0 : spr(f, 0.16, 8, 200)})` }} />
         </div>
       </div>
       {/* 1行目：［年金］をもらいながら */}
       <div style={{ whiteSpace: "nowrap", lineHeight: 1.2 }}>
-        <Chip text="年金" at={W.nenkin + 0.02} bg={GOLD} fs={70} />
-        <Chars text="をもらいながら" at={W.morai} step={0.07} fs={66} />
+        <Chip text="年金" at={W.nenkin + 0.02} bg={GOLD} fs={78} />
+        <Chars text="をもらいながら" at={W.morai} step={0.07} fs={72} />
       </div>
       {/* 2行目：［働く］と 損 するのか？ */}
       <div style={{ whiteSpace: "nowrap", marginTop: 10, lineHeight: 1.05, transform: `translateX(${shake}px)` }}>
-        <Chip text="働く" at={W.hataraku} bg={BLUE} fs={70} />
-        <Chars text="と" at={W.to} step={0.06} fs={66} />
-        <span style={{ display: "inline-block", ...K, fontSize: 124, color: RED, lineHeight: 0.95, margin: "0 4px", opacity: Math.min(1, sonP * 3), transform: `scale(${t < W.son ? 0 : (2.1 - 1.1 * sonP) * punch(f, W.son + 0.14, 0.12)}) rotate(${(1 - sonP) * 14 - 4}deg)`, textShadow: `0 6px 0 ${INK}22` }}>損</span>
-        <Chars text="するのか" at={W.suru} step={0.06} fs={66} />
+        <Chip text="働く" at={W.hataraku} bg={BLUE} fs={78} />
+        <Chars text="と" at={W.to} step={0.06} fs={72} />
+        <span style={{ display: "inline-block", ...K, fontSize: 136, color: RED, lineHeight: 0.95, margin: "0 4px", opacity: Math.min(1, sonP * 3), transform: `scale(${t < W.son ? 0 : (2.1 - 1.1 * sonP) * punch(f, W.son + 0.14, 0.12)}) rotate(${(1 - sonP) * 14 - 4}deg)`, textShadow: `0 6px 0 ${INK}22` }}>損</span>
+        <Chars text="するのか" at={W.suru} step={0.06} fs={72} />
         <span style={{ display: "inline-block", ...K, fontSize: 110, color: RED, lineHeight: 0.95, transform: `scale(${t < W.q ? 0 : spr(f, W.q, 6, 220)}) rotate(${12 - 12 * Math.min(1, spr(f, W.q, 6, 220))}deg) translateY(${t > W.q ? Math.sin((t - W.q) * 14) * 6 : 0}px)` }}>？</span>
       </div>
     </div>
@@ -72,11 +72,11 @@ const Telop: React.FC = () => {
   </div>;
 };
 
-// 左のドアの前：小さな棒（本編のチャートの予告）
+// カードの下・左：小さな棒（本編のチャートの予告）
 const MiniChart: React.FC = () => {
   const f = useCurrentFrame();
   const t = tt(f);
-  const X = 96, Wd = 215, BASE = 1030;
+  const X = 96, Wd = 215, BASE = 1800; // カードの下（左）
   const pen = t < 0.1 ? 0 : spr(f, 0.1, 10, 170); // 年金
   const pay = t < W.hataraku ? 0 : spr(f, W.hataraku, 11, 160); // 給料（下から押し上げる）
   const payH = 300 * Math.min(1, pay), penH = 130 * Math.min(1, pen);
