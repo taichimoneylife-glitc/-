@@ -12,6 +12,8 @@ import { F, K, clamp, INK, RED, GOLD, GOLDD, CREAM, tt, spr, grow, punch, Burst 
 //  実写 public/zairoku-hook.mp4 は個人素材なので GitHub に入れない（.gitignore 済み）
 // ════════════════════════════════════════════════════════════════════
 const BLUE = "#7FB6E8";
+const QB = "#3576C4", QD = "#1E4FA6"; // Qカードの青・影の濃い青
+const QMARKS = encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='74' height='74'><text x='16' y='60' font-size='62' font-weight='900' font-family='sans-serif' fill='#2A63B3'>?</text></svg>`);
 // 言葉の始まり（文字起こしの時刻）
 const W = { nenkin: 0.0, morai: 0.46, hataraku: 1.08, to: 1.44, son: 1.6, suru: 1.88, ka: 2.08, q: 2.2 };
 const END = 2.42;
@@ -40,8 +42,18 @@ const Telop: React.FC = () => {
   // 損：2倍の大きさからドンと落ちて止まる（行き過ぎない）
   const sonP = interpolate(t, [W.son, W.son + 0.14], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
   const shake = t > W.son && t < W.son + 0.25 ? Math.sin(f * 3.1) * 7 * (1 - (t - W.son) / 0.25) : 0;
-  return <div style={{ position: "absolute", left: 80, top: 150, width: 920, transform: `translateY(${(1 - card) * -60}px)`, opacity: Math.min(1, card * 2) }}>
-    <div style={{ background: CREAM, border: `6px solid ${INK}`, borderRadius: 30, padding: "22px 24px 26px", boxShadow: "0 18px 0 rgba(0,0,0,0.22)", textAlign: "center" }}>
+  const badge = t < 0.08 ? 0 : spr(f, 0.08, 8, 190);
+  // Qカード（12/20 たいちさんの画像のデザイン）：青地に「？」柄・白いドット柄のカード・上に「Q」バッジ・濃い青の影
+  return <div style={{ position: "absolute", left: 84, top: 120, width: 912, transform: `translateY(${(1 - card) * -60}px)`, opacity: Math.min(1, card * 2) }}>
+    <div style={{ background: `url("data:image/svg+xml,${QMARKS}") 0 0 / 74px 74px, ${QB}`, borderRadius: 34, padding: "52px 30px 40px", boxShadow: "0 10px 24px rgba(0,0,0,0.25)" }}>
+    <div style={{ position: "relative", background: `radial-gradient(circle, #F3E8DC 3.2px, transparent 3.8px) 0 0 / 22px 22px, #FFFBF6`, borderRadius: 26, padding: "46px 18px 22px", boxShadow: `12px 12px 0 ${QD}`, textAlign: "center" }}>
+      {/* Q バッジ */}
+      <div style={{ position: "absolute", left: "50%", top: -66, width: 0, height: 0 }}>
+        <div style={{ position: "absolute", left: -62, top: 0, width: 124, height: 124, transform: `scale(${badge}) rotate(${(1 - Math.min(1, badge)) * -40}deg)` }}>
+          <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: QB, border: "7px solid #fff", outline: `3px solid ${QB}`, boxShadow: `4px 6px 0 ${QD}66`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 78, color: "#fff", lineHeight: 1 }}>Q</div>
+          <div style={{ position: "absolute", left: 104, top: 70, width: 46, height: 46, borderRadius: "50%", background: QB, border: "6px solid #fff", outline: `3px solid ${QB}`, transform: `scale(${t < 0.16 ? 0 : spr(f, 0.16, 8, 200)})` }} />
+        </div>
+      </div>
       {/* 1行目：［年金］をもらいながら */}
       <div style={{ whiteSpace: "nowrap", lineHeight: 1.2 }}>
         <Chip text="年金" at={W.nenkin + 0.02} bg={GOLD} fs={70} />
@@ -55,6 +67,7 @@ const Telop: React.FC = () => {
         <Chars text="するのか" at={W.suru} step={0.06} fs={66} />
         <span style={{ display: "inline-block", ...K, fontSize: 110, color: RED, lineHeight: 0.95, transform: `scale(${t < W.q ? 0 : spr(f, W.q, 6, 220)}) rotate(${12 - 12 * Math.min(1, spr(f, W.q, 6, 220))}deg) translateY(${t > W.q ? Math.sin((t - W.q) * 14) * 6 : 0}px)` }}>？</span>
       </div>
+    </div>
     </div>
   </div>;
 };
