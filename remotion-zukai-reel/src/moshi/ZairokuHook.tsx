@@ -185,14 +185,16 @@ export const ZairokuHook: React.FC = () => {
     <AbsoluteFill style={{ transform: `translate(${sh.x}px, ${sh.y}px) scale(1.03)` }}>
       <OffthreadVideo src={staticFile("zairoku-hook.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />
       {/* 図解（小さな棒）は入れない：12/20 たいちさん「ほかの図解はいらない」 */}
-      <Telop />
-      <Dust x={120} y={1318} dir={-1} />
-      <Dust x={960} y={1318} dir={1} />
-      <Choice />
+      {/* 質問のQカードだけ。少し小さく・下げて顔が見えるように（12/20 たいちさん）。YES/NOは入れない */}
+      <AbsoluteFill style={{ transformOrigin: "540px 1320px", transform: "translateY(50px) scale(0.8)" }}>
+        <Telop />
+        <Dust x={120} y={1318} dir={-1} />
+        <Dust x={960} y={1318} dir={1} />
+      </AbsoluteFill>
     </AbsoluteFill>
     {/* ？で画面を埋める切り替えは入れない：フックの後は たいちさんの別の実写トークが続く（12/20） */}
-    {/* 最初の1秒は効果音なし（決まり）。着地は揺れだけ。損のハンコ・YES/NO・？ */}
-    <SfxTrack cues={[sf("u02s", W.hataraku, 0.1), sf("u04", W.son, 0.12), sf("u02s", BTN, 0.08), sf("u02s", W.q, 0.1)]} />
+    {/* 最初の1秒は効果音なし（決まり）。着地は揺れだけ。損のハンコ・？ */}
+    <SfxTrack cues={[sf("u02s", W.hataraku, 0.1), sf("u04", W.son, 0.12), sf("u02s", W.q, 0.1)]} />
   </AbsoluteFill>;
 };
 
