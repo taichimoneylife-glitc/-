@@ -48,7 +48,7 @@ const WIPE = 2.24;
 const KETSU = 2.58; // 「結論」：NO に決まる
 const OUT = 2.8; // Qカードとボタンが消える（トーク版だけ）
 // 消えるときの動き（フック単体は2.42秒で終わるので影響なし）
-const outP = (t: number) => interpolate(t, [OUT, OUT + 0.22], [0, 1], { ...clamp, easing: Easing.in(Easing.back(1.6)) }); // ？が大きくなって画面を埋める（本編へつなぐ）
+const outP = (t: number, at = OUT) => interpolate(t, [at, at + 0.22], [0, 1], { ...clamp, easing: Easing.in(Easing.back(1.6)) }); // ？が大きくなって画面を埋める（本編へつなぐ）
 // 画面ごと揺らす量（着地と、損のハンコ）。最初の1秒は音なし＝揺れだけで見せる
 const screenShake = (f: number, still = false) => {
   const t = tt(f);
@@ -117,7 +117,33 @@ const QWipe: React.FC = () => {
   </AbsoluteFill>;
 };
 
-const Telop: React.FC<{ still?: boolean }> = ({ still }) => {
+// 答えの欄：シールでふさいでおき、「結論」でベリッとはがす（12/20 冒頭アイデア③）
+const AnswerSeal: React.FC<{ revealAt: number; outAt?: number; text: string }> = ({ revealAt, outAt = 99, text }) => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  const o = outP(t, outAt);
+  if (o >= 1) return null;
+  const peel = interpolate(t, [revealAt, revealAt + 0.3], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const tease = t < revealAt ? Math.max(0, Math.sin(t * 7)) * 10 : 0; // はがしたくなる、角のめくれ
+  const ans = t < revealAt + 0.12 ? 0 : spr(f, revealAt + 0.12, 9, 200);
+  return <div style={{ position: "absolute", left: 104, top: 1350, width: 872, height: 150, opacity: 1 - o, transform: `translateY(${o * 500}px)` }}>
+    {/* 答え */}
+    <div style={{ position: "absolute", inset: 0, borderRadius: 24, background: "#FFFBEA", border: `6px solid ${QD}`, boxShadow: `8px 8px 0 ${QD}`, display: "flex", alignItems: "center", padding: "0 22px", gap: 18 }}>
+      <div style={{ width: 92, height: 92, flex: "none", borderRadius: "50%", background: QB, border: "5px solid #fff", outline: `3px solid ${QD}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 58, color: "#fff" }}>A</div>
+      <div style={{ ...K, fontSize: 56, color: INK, lineHeight: 1.2, whiteSpace: "nowrap", opacity: Math.min(1, ans * 2), transform: `scale(${0.7 + 0.3 * Math.min(1, ans)})`, transformOrigin: "left center" }}>
+        {text.split("*").map((seg, j) => <span key={j} style={{ color: j % 2 ? RED : INK }}>{seg}</span>)}
+      </div>
+    </div>
+    {/* シール */}
+    {peel < 1 ? <div style={{ position: "absolute", left: -8, top: -8, width: 888, height: 166, borderRadius: 24, background: `repeating-linear-gradient(-45deg, ${GOLD} 0 26px, #F7D774 26px 52px)`, border: `6px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 60, color: INK, transformOrigin: "0% 50%", transform: `translate(${peel * 1100}px, ${-peel * 260}px) rotate(${peel * 28}deg)`, boxShadow: "0 10px 18px rgba(0,0,0,0.25)" }}>
+      答えは…？
+      {/* めくれた角 */}
+      <div style={{ position: "absolute", right: -6, bottom: -6, width: 70 + tease, height: 70 + tease, background: `linear-gradient(135deg, transparent 50%, #fff 50%)`, borderTopLeftRadius: 12, boxShadow: "-4px -4px 8px rgba(0,0,0,0.2)" }} />
+    </div> : null}
+  </div>;
+};
+
+const Telop: React.FC<{ still?: boolean; qno?: string; tag?: string; outAt?: number }> = ({ still, qno, tag, outAt = OUT }) => {
   const f = useCurrentFrame();
   const t = tt(f);
   // 上から重力で落ちて、着地でつぶれて戻る
@@ -126,18 +152,20 @@ const Telop: React.FC<{ still?: boolean }> = ({ still }) => {
   const cardShake = t > W.son && t < W.son + 0.25 ? Math.sin(f * 3.1) * 8 * (1 - (t - W.son) / 0.25) : 0;
   const badge = still ? 1 + bumpAt(t, 0.05, 0.3) * 0.25 : t < LAND ? 0 : spr(f, LAND, 8, 190);
   // Qカード：緑地に「？」柄・クリームのドット柄カード・上に黄色の「Q」バッジ・濃い緑の影
-  const o = outP(t);
+  const o = outP(t, outAt);
   if (o >= 1) return null;
   return <div style={{ position: "absolute", left: 84, top: 880, width: 912, transformOrigin: "50% 100%", opacity: 1 - o, transform: `translate(${cardShake}px, ${drop - o * 1300}px) scale(${1 + sq * 0.06}, ${1 - sq * 0.12}) rotate(${!still && t < LAND ? -4 + (t / LAND) * 4 : 0}deg)` }}>
     <div style={{ background: `url("data:image/svg+xml,${QMARKS}") 0 0 / 74px 74px, ${QB}`, borderRadius: 34, padding: "52px 30px 40px", boxShadow: "0 10px 24px rgba(0,0,0,0.25)" }}>
     <div style={{ position: "relative", background: `radial-gradient(circle, #F1E6B4 3.2px, transparent 3.8px) 0 0 / 22px 22px, #FFFBEA`, borderRadius: 26, padding: "46px 18px 22px", boxShadow: `12px 12px 0 ${QD}`, textAlign: "center" }}>
-      {/* Q バッジ */}
+      {/* Q バッジ（qno があれば「Q.01」の番号つき＝シリーズ） */}
       <div style={{ position: "absolute", left: "50%", top: -66, width: 0, height: 0 }}>
-        <div style={{ position: "absolute", left: -62, top: 0, width: 124, height: 124, transform: `scale(${badge}) rotate(${(1 - Math.min(1, badge)) * -40}deg)` }}>
-          <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: GOLD, border: "7px solid #fff", outline: `4px solid ${QD}`, boxShadow: `4px 6px 0 ${QD}88`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 80, color: QD, lineHeight: 1 }}>Q</div>
-          <div style={{ position: "absolute", left: 104, top: 70, width: 46, height: 46, borderRadius: "50%", background: GOLD, border: "6px solid #fff", outline: `4px solid ${QD}`, transform: `scale(${still ? 1 : t < LAND + 0.08 ? 0 : spr(f, LAND + 0.08, 8, 200)})` }} />
+        <div style={{ position: "absolute", left: qno ? -110 : -62, top: 0, width: qno ? 220 : 124, height: 124, transform: `scale(${badge}) rotate(${(1 - Math.min(1, badge)) * -40}deg)` }}>
+          <div style={{ position: "absolute", inset: 0, borderRadius: 62, background: GOLD, border: "7px solid #fff", outline: `4px solid ${QD}`, boxShadow: `4px 6px 0 ${QD}88`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: qno ? 70 : 80, color: QD, lineHeight: 1 }}>{qno ? <>Q<span style={{ fontSize: 48, margin: "0 2px" }}>.</span>{qno}</> : "Q"}</div>
+          <div style={{ position: "absolute", left: (qno ? 220 : 124) - 20, top: 70, width: 46, height: 46, borderRadius: "50%", background: GOLD, border: "6px solid #fff", outline: `4px solid ${QD}`, transform: `scale(${still ? 1 : t < LAND + 0.08 ? 0 : spr(f, LAND + 0.08, 8, 200)})` }} />
         </div>
       </div>
+      {/* 誰からの質問か（作り話の質問者にしない：本当に来た質問でなければ「よくいただく質問」） */}
+      {tag ? <div style={{ position: "absolute", right: 18, top: -40, padding: "4px 20px", borderRadius: 30, background: "#fff", border: `5px solid ${QD}`, ...K, fontSize: 36, color: QD, transform: `rotate(3deg) scale(${1 + bumpAt(t, 0.1, 0.3) * 0.15})` }}>{tag}</div> : null}
       {/* 1行目：［年金］をもらいながら */}
       <div style={{ whiteSpace: "nowrap", lineHeight: 1.2 }}>
         <Chip text="年金" at={W.nenkin + 0.02} bg={GOLD} fs={78} shown={still} />
@@ -195,7 +223,8 @@ export const ZairokuHook: React.FC = () => {
       {/* 質問のQカードだけ。少し小さく・下げて顔が見えるように（12/20 たいちさん）。YES/NOは入れない */}
       <AbsoluteFill style={{ transformOrigin: "540px 1320px", transform: "translateY(50px) scale(0.8)" }}>
         {/* 最初の画面から「年金をもらいながら働く」を出しておく（落ちてくる間に離脱されないように：12/20） */}
-        <Telop still />
+        <Telop still qno="01" tag="よくいただく質問" />
+        <AnswerSeal revealAt={99} text="" />
       </AbsoluteFill>
     </AbsoluteFill>
     {/* ？で画面を埋める切り替えは入れない：フックの後は たいちさんの別の実写トークが続く（12/20） */}
@@ -232,18 +261,17 @@ const Ketsuron: React.FC = () => {
 export const ZAIROKU_INTRO_FRAMES = F(TALK_END);
 export const ZairokuIntro: React.FC = () => {
   const f = useCurrentFrame();
-  const sh = screenShake(f);
+  const sh = screenShake(f, true);
+  const CARD_OUT = 6.1; // 答えを見せたまま「しかし」の前まで残す
   return <AbsoluteFill style={{ backgroundColor: "#000", fontFamily: FONT, overflow: "hidden" }}>
     <AbsoluteFill style={{ transform: `translate(${sh.x}px, ${sh.y}px) scale(1.03)` }}>
       <OffthreadVideo src={staticFile("zairoku-talk-hook.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />
-      <Telop />
-      <Dust x={120} y={1318} dir={-1} />
-      <Dust x={960} y={1318} dir={1} />
-      <Choice />
-      <Ketsuron />
-      <SimpleCap at={OUT + 0.2} until={6.26} lines={["働いていても年金が", "*減らない方が多い*です"]} />
+      <AbsoluteFill style={{ transformOrigin: "540px 1320px", transform: "translateY(50px) scale(0.8)" }}>
+        <Telop still qno="01" tag="よくいただく質問" outAt={CARD_OUT} />
+        <AnswerSeal revealAt={KETSU} outAt={CARD_OUT} text="働いても *減らない方が多い*" />
+      </AbsoluteFill>
       <SimpleCap at={6.26} until={TALK_END} lines={["しかし", "*知っておいてほしい制度*も", "あるので解説します"]} />
     </AbsoluteFill>
-    <SfxTrack cues={[sf("u02s", W.hataraku, 0.1), sf("u04", W.son, 0.12), sf("u02s", BTN, 0.08), sf("u02s", W.q, 0.1), sf("u05s", KETSU, 0.1), sf("u02s", OUT + 0.1, 0.08), sf("u02s", 6.26, 0.07)]} />
+    <SfxTrack cues={[sf("u02s", W.hataraku, 0.1), sf("u04", W.son, 0.12), sf("u02s", W.q, 0.1), sf("u05s", KETSU, 0.12), sf("u02s", 6.26, 0.07)]} />
   </AbsoluteFill>;
 };
