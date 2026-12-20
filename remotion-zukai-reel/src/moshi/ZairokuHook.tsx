@@ -213,26 +213,114 @@ const MiniChart: React.FC = () => {
 
 const sf = (file: string, t: number, volume = 0.14) => ({ file: `user/${file}`, at: F(t), volume });
 export const ZAIROKU_HOOK_FRAMES = F(END);
-export const ZairokuHook: React.FC = () => {
+// ════════════════════════════════════════════════════════════════════
+//  Qカード 第2版（12/20 たいちさん「デザインもガラッと変えていい。真ん中に質問、の型は変えない」）
+//  ・左に緑のタブ（大きな「Q」）＋右にクリームの質問欄。真ん中より少し下に置き、顔は口元まで見せる
+//  ・0秒目から「年金をもらいながら 働く」を出す。キーワードは声に合わせて黄色マーカーが引かれる
+//  ・「損」は赤ペンの丸で囲む。「？」はカードの後ろから最初からのぞいていて、声で飛び出す
+//  ・トーク版は「結論」でカードがくるっと裏返って「A（回答）」になる
+// ════════════════════════════════════════════════════════════════════
+const MINT = "#BFE3A8";
+const CX = 80, CY = 1050, CW = 920, CH = 300, TAB = 170;
+// 下からスッと出る字（行の中でマスク）
+const Rise2: React.FC<{ text: string; at: number; step?: number; fs: number; c?: string }> = ({ text, at, step = 0.05, fs, c = INK }) => {
   const f = useCurrentFrame();
-  const sh = screenShake(f, true);
-  return <AbsoluteFill style={{ backgroundColor: "#000", fontFamily: FONT, overflow: "hidden" }}>
-    <AbsoluteFill style={{ transform: `translate(${sh.x}px, ${sh.y}px) scale(1.03)` }}>
-      <OffthreadVideo src={staticFile("zairoku-hook.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />
-      {/* 図解（小さな棒）は入れない：12/20 たいちさん「ほかの図解はいらない」 */}
-      {/* 質問のQカードだけ。少し小さく・下げて顔が見えるように（12/20 たいちさん）。YES/NOは入れない */}
-      <AbsoluteFill style={{ transformOrigin: "540px 1320px", transform: "translateY(50px) scale(0.8)" }}>
-        {/* 最初の画面から「年金をもらいながら働く」を出しておく（落ちてくる間に離脱されないように：12/20） */}
-        <Telop still qno="01" tag="よくいただく質問" />
-        <AnswerSeal revealAt={99} text="" />
-      </AbsoluteFill>
-    </AbsoluteFill>
-    {/* ？で画面を埋める切り替えは入れない：フックの後は たいちさんの別の実写トークが続く（12/20） */}
-    {/* 最初の1秒は効果音なし（決まり）。着地は揺れだけ。損のハンコ・？ */}
-    <SfxTrack cues={[sf("u02s", W.hataraku, 0.1), sf("u04", W.son, 0.12), sf("u02s", W.q, 0.1)]} />
-  </AbsoluteFill>;
+  const t = tt(f);
+  return <span style={{ display: "inline-block", overflow: "hidden", verticalAlign: "bottom", lineHeight: 1.15 }}>{[...text].map((ch, i) => {
+    const a = at + i * step;
+    const p = t < a ? 0 : interpolate(t, [a, a + 0.12], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+    return <span key={i} style={{ display: "inline-block", ...K, fontSize: fs, color: c, transform: `translateY(${(1 - p) * 110}%)` }}>{ch}</span>;
+  })}</span>;
+};
+// 声に合わせて左から引かれるマーカー
+const Mark: React.FC<{ text: string; at: number; fs: number; col?: string; dur?: number; c?: string }> = ({ text, at, fs, col = GOLD, dur = 0.22, c = INK }) => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  const w = interpolate(t, [at, at + dur], [0, 100], { ...clamp, easing: Easing.out(Easing.quad) });
+  const b = bumpAt(t, at, 0.26);
+  return <span style={{ display: "inline-block", ...K, fontSize: fs, color: c, lineHeight: 1.15, padding: "0 4px", backgroundImage: `linear-gradient(${col}, ${col})`, backgroundRepeat: "no-repeat", backgroundPosition: "0 88%", backgroundSize: `${w}% 42%`, transform: `scale(${1 + b * 0.12})` }}>{text}</span>;
+};
+// 「損」：落ちてきて、赤ペンの丸で囲まれる
+const SonCircle: React.FC = () => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  const p = t < W.son ? 0 : interpolate(t, [W.son, W.son + 0.1], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
+  const draw = interpolate(t, [W.son + 0.08, W.son + 0.3], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
+  return <span style={{ display: "inline-block", position: "relative", margin: "0 12px", verticalAlign: "bottom" }}>
+    <span style={{ display: "inline-block", ...K, fontSize: 118, color: RED, lineHeight: 1, opacity: t < W.son ? 0 : 1, transform: `scale(${t < W.son ? 0 : (1.8 - 0.8 * p) * punch(f, W.son + 0.1, 0.12)})` }}>損</span>
+    <svg width={190} height={170} viewBox="-95 -85 190 170" style={{ position: "absolute", left: "50%", top: "50%", marginLeft: -95, marginTop: -85, overflow: "visible" }}>
+      <path d="M 52 -58 C 10 -84 -74 -70 -82 -6 C -88 52 -20 80 38 66 C 86 54 96 -10 66 -46 C 52 -62 30 -70 14 -72" fill="none" stroke={RED} strokeWidth={9} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - draw} />
+      {draw > 0.95 ? [[-40, -100, -30, -82], [0, -108, 2, -88], [40, -100, 30, -82]].map(([x1, y1, x2, y2], i) => {
+        const q = Math.min(1, (t - W.son - 0.3) / 0.08);
+        return <line key={i} x1={x1 * 1.25} y1={y1} x2={x1 * 1.25 + (x2 - x1) * 1.25 * q} y2={y1 + (y2 - y1) * q} stroke={RED} strokeWidth={8} strokeLinecap="round" />;
+      }) : null}
+    </svg>
+  </span>;
+};
+// カードの後ろからのぞく「？」→ 声で飛び出す
+const PeekQ: React.FC<{ hideAt?: number }> = ({ hideAt = 99 }) => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  if (t > hideAt) return null;
+  const jump = t < W.q ? 0 : spr(f, W.q, 7, 230);
+  const peekWig = Math.sin(t * 9) * 4; // のぞいている間、小さく動く
+  const y = interpolate(jump, [0, 1], [10, -60]);
+  return <div style={{ position: "absolute", left: CX + CW - 210, top: CY - 190, width: 200, height: 240, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 250, lineHeight: 1, color: GOLD, WebkitTextStroke: `12px ${INK}`, paintOrder: "stroke fill", transform: `translateY(${y}px) rotate(${(t < W.q ? 10 + peekWig : 14 - 22 * Math.min(1, jump))}deg) scale(${0.85 + 0.25 * jump})` }}>?</div>;
+};
+// カード本体（Q面／A面）
+const QCard2: React.FC<{ flipAt?: number; outAt?: number }> = ({ flipAt = 99, outAt = 99 }) => {
+  const f = useCurrentFrame();
+  const t = tt(f);
+  const o = interpolate(t, [outAt, outAt + 0.25], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  if (o >= 1) return null;
+  // くるっと裏返る（上下方向）
+  const fl = interpolate(t, [flipAt, flipAt + 0.24], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+  const aSide = fl >= 0.5;
+  const rot = aSide ? (1 - fl) * 180 * -1 : fl * 180; // 0→90 で表、-90→0 で裏
+  const shine = interpolate(t, [0.0, 0.5], [-30, 130], clamp); // 最初に光がサッと走る
+  const shine2 = interpolate(t, [flipAt + 0.2, flipAt + 0.6], [-30, 130], clamp);
+  const jolt = t > W.son && t < W.son + 0.2 && !aSide ? Math.sin((t - W.son) * 60) * 6 * (1 - (t - W.son) / 0.2) : 0;
+  return <div style={{ position: "absolute", left: CX, top: CY, width: CW, height: CH, perspective: 1400, opacity: 1 - o, transform: `translateY(${o * 260 + jolt}px)` }}>
+    <div style={{ position: "absolute", inset: 0, transform: `rotateX(${rot}deg)`, transformOrigin: "50% 50%" }}>
+      {/* 影（濃い緑のずらし） */}
+      <div style={{ position: "absolute", left: 14, top: 16, width: CW, height: CH, borderRadius: 30, background: QD }} />
+      <div style={{ position: "absolute", inset: 0, borderRadius: 30, overflow: "hidden", border: `6px solid ${INK}`, background: "#FFFBEA", display: "flex" }}>
+        {/* 左のタブ */}
+        <div style={{ width: TAB, flex: "none", background: `repeating-linear-gradient(-45deg, rgba(255,255,255,0.07) 0 14px, transparent 14px 28px), ${aSide ? GOLD : QB}`, borderRight: `6px solid ${INK}`, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ ...K, fontSize: 170, lineHeight: 0.9, color: aSide ? INK : "#FFFBEA", transform: `scale(${1 + bumpAt(t, 0.04, 0.3) * 0.12 + (aSide ? bumpAt(t, flipAt + 0.24, 0.3) * 0.2 : 0)})`, textShadow: `0 8px 0 ${aSide ? GOLDD : QD}` }}>{aSide ? "A" : "Q"}</div>
+          <div style={{ marginTop: 10, padding: "2px 14px", borderRadius: 30, background: "#FFFBEA", ...K, fontSize: 32, color: aSide ? INK : QD }}>{aSide ? "回答" : "質問"}</div>
+        </div>
+        {/* 右：質問／回答 */}
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 26px 0 30px", gap: 4 }}>
+          {aSide ? <>
+            <div style={{ whiteSpace: "nowrap" }}><Rise2 text="働いていても" at={flipAt + 0.14} step={0.03} fs={70} /></div>
+            <div style={{ whiteSpace: "nowrap" }}><Mark text="減らない方" at={flipAt + 0.3} fs={84} col="#F7B8AC" c={RED} /><Rise2 text="が多い" at={flipAt + 0.36} step={0.03} fs={70} /></div>
+          </> : <>
+            <div style={{ whiteSpace: "nowrap" }}><Mark text="年金" at={W.nenkin + 0.03} fs={84} /><span style={{ ...K, fontSize: 70, color: INK }}>をもらいながら</span></div>
+            <div style={{ whiteSpace: "nowrap", display: "flex", alignItems: "flex-end" }}>
+              <Mark text="働く" at={W.hataraku} fs={84} col={MINT} />
+              <Rise2 text="と" at={W.to} fs={70} />
+              <SonCircle />
+              <Rise2 text="するのか" at={W.suru} step={0.05} fs={70} />
+            </div>
+          </>}
+        </div>
+        {/* 光 */}
+        <div style={{ position: "absolute", top: -40, bottom: -40, left: `${aSide ? shine2 : shine}%`, width: 70, background: "linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.75), rgba(255,255,255,0))", transform: "skewX(-18deg)" }} />
+      </div>
+    </div>
+  </div>;
 };
 
+export const ZairokuHook: React.FC = () => (
+  <AbsoluteFill style={{ backgroundColor: "#000", fontFamily: FONT, overflow: "hidden" }}>
+    <OffthreadVideo src={staticFile("zairoku-hook.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />
+    <PeekQ />
+    <QCard2 />
+    {/* 最初の1秒は効果音なし。働く・損・？ */}
+    <SfxTrack cues={[sf("u02s", W.hataraku, 0.08), sf("u04", W.son, 0.12), sf("u02s", W.q, 0.1)]} />
+  </AbsoluteFill>
+);
 // ════════════════════════════════════════════════════════════════════
 //  トーク版（9.1秒）：Qカードで質問 → 結論でNO → カードが消えて、シンプルなテロップ
 //  実写 public/zairoku-talk-hook.mp4（個人素材・GitHubに入れない）
@@ -260,18 +348,12 @@ const Ketsuron: React.FC = () => {
 };
 export const ZAIROKU_INTRO_FRAMES = F(TALK_END);
 export const ZairokuIntro: React.FC = () => {
-  const f = useCurrentFrame();
-  const sh = screenShake(f, true);
-  const CARD_OUT = 6.1; // 答えを見せたまま「しかし」の前まで残す
+  const CARD_OUT = 6.1; // 回答を見せたまま「しかし」の前まで
   return <AbsoluteFill style={{ backgroundColor: "#000", fontFamily: FONT, overflow: "hidden" }}>
-    <AbsoluteFill style={{ transform: `translate(${sh.x}px, ${sh.y}px) scale(1.03)` }}>
-      <OffthreadVideo src={staticFile("zairoku-talk-hook.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />
-      <AbsoluteFill style={{ transformOrigin: "540px 1320px", transform: "translateY(50px) scale(0.8)" }}>
-        <Telop still qno="01" tag="よくいただく質問" outAt={CARD_OUT} />
-        <AnswerSeal revealAt={KETSU} outAt={CARD_OUT} text="働いても *減らない方が多い*" />
-      </AbsoluteFill>
-      <SimpleCap at={6.26} until={TALK_END} lines={["しかし", "*知っておいてほしい制度*も", "あるので解説します"]} />
-    </AbsoluteFill>
-    <SfxTrack cues={[sf("u02s", W.hataraku, 0.1), sf("u04", W.son, 0.12), sf("u02s", W.q, 0.1), sf("u05s", KETSU, 0.12), sf("u02s", 6.26, 0.07)]} />
+    <OffthreadVideo src={staticFile("zairoku-talk-hook.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />
+    <PeekQ hideAt={KETSU} />
+    <QCard2 flipAt={KETSU} outAt={CARD_OUT} />
+    <SimpleCap at={6.26} until={TALK_END} lines={["しかし", "*知っておいてほしい制度*も", "あるので解説します"]} />
+    <SfxTrack cues={[sf("u02s", W.hataraku, 0.08), sf("u04", W.son, 0.12), sf("u02s", W.q, 0.1), sf("u05s", KETSU, 0.12), sf("u02s", 6.26, 0.07)]} />
   </AbsoluteFill>;
 };
