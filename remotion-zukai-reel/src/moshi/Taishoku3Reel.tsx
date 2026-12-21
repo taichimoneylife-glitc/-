@@ -316,18 +316,23 @@ const Chart: React.FC = () => {
     {/* 顔（線の先の少し右）＋順位。重なるときは上下にずらす */}
     {(() => {
       const FS = 96, GAP = 104;
-      const ps = (["A", "B", "C"] as P[]).map((p) => ({ p, y: Y(val(p, age)) })).sort((a, b) => a.y - b.y);
-      for (let k = 1; k < 3; k++) if (ps[k].y - ps[k - 1].y < GAP) ps[k].y = ps[k - 1].y + GAP;
-      const over = ps[2].y - (CYB - 10); if (over > 0) ps.forEach((q) => (q.y -= over));
+      // 銀行(A)と債券(C)の顔は線の位置に置く（2人がぶつかる時だけ上下にずらす）。株(B)が下がって重なっても、AとCの顔は動かさない
+      const ac = (["A", "C"] as P[]).map((p) => ({ p, y: Y(val(p, age)), dx: 0 })).sort((a, b) => a.y - b.y);
+      if (ac[1].y - ac[0].y < GAP) ac[1].y = ac[0].y + GAP;
+      const over = ac[1].y - (CYB - 10); if (over > 0) ac.forEach((q) => (q.y -= over));
+      // Bの顔：重なる分だけ右へよける（なめらかに）
+      const yB = Math.min(CYB - 10, Y(val("B", age)));
+      const ov = Math.max(...ac.map((q) => Math.max(0, GAP - Math.abs(yB - q.y)))) / GAP;
+      const ps = [...ac, { p: "B" as P, y: yB, dx: (ov * ov * (3 - 2 * ov)) * (FS + 10) }];
       const fx = X(age) + 62;
       const lab: Record<P, [number, string, string]> = { A: [T("f2") + 1.2, "約90万円", RED], C: [T("f6"), "約1,040万円", ORGD], B: [1e9, "", GRND] };
-      return ps.map(({ p, y }) => {
+      return ps.map(({ p, y, dx }) => {
         const rk = rankOf(p);
         const ty = Y(val(p, age));
         const [la, lt, lc] = lab[p];
         return <React.Fragment key={p}>
-          <svg width={1080} height={1300} style={{ position: "absolute", left: 0, top: 0, opacity: op[p] }}><line x1={X(age)} y1={ty} x2={fx - FS / 2} y2={y} stroke={COL[p]} strokeWidth={4} /><circle cx={X(age)} cy={ty} r={11} fill={COL[p]} stroke="#fff" strokeWidth={4} /></svg>
-          <div style={{ position: "absolute", left: fx - FS / 2, top: y - FS / 2, opacity: op[p] }}>
+          <svg width={1080} height={1300} style={{ position: "absolute", left: 0, top: 0, opacity: op[p] }}><line x1={X(age)} y1={ty} x2={fx + dx - FS / 2} y2={y} stroke={COL[p]} strokeWidth={4} /><circle cx={X(age)} cy={ty} r={11} fill={COL[p]} stroke="#fff" strokeWidth={4} /></svg>
+          <div style={{ position: "absolute", left: fx + dx - FS / 2, top: y - FS / 2, opacity: op[p] }}>
             <Face p={p} s={FS} />
             <div style={{ position: "absolute", left: -16, top: -16, width: 50, height: 50, borderRadius: "50%", background: rk === 1 && !(p !== "A" && age > FAN_AGE + 0.3) ? GOLD : "#fff", border: `4px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 24, color: INK }}>{p !== "A" && age > FAN_AGE + 0.3 ? "？" : `${rk}位`}</div>
           </div>
