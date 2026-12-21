@@ -270,8 +270,9 @@ const Chart: React.FC = () => {
       const a0 = 66 + i;
       const k = AGEK(); let tc = -1;
       for (let j = 1; j < k.length; j++) { const [t0, x0] = k[j - 1], [t1, x1] = k[j]; if (a0 > x0 && a0 <= x1) { tc = t0 + (t1 - t0) * (a0 - x0) / (x1 - x0); break; } }
-      if (tc < 0) return null;
-      const big = tc > T("e1") - 0.3;
+      // 利息のコインは、Cさんの話（e1〜）になってから出す（それより前は何のコインかわからず、Bさんの線のそばに出て紛らわしい）
+      if (tc < 0 || tc < T("e1") - 0.3) return null;
+      const big = true;
       return <CoinArc key={i} at={tc - 0.5} x0={X(a0) + 140} y0={CYT - 30} x1={X(a0)} y1={Y(val("C", a0)) - 60} h={120} dur={0.5} s={big ? 54 : 34} label={big ? "+50万" : undefined} seed={i + 3} lc={ORG} />;
     })}
     {/* 暴落 */}
