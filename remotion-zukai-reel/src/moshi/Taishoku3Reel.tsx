@@ -110,63 +110,19 @@ const Bundle: React.FC<{ w?: number; c?: string; label?: string }> = ({ w = 120,
   </div>
 );
 
-// 扉（冒頭で閉じて、最後に開ける）
-const Door: React.FC<{ cx: number; y: number; w: number; h: number; c: string; open: number; plate?: React.ReactNode; p?: P; q?: number; glow?: number; children?: React.ReactNode }> = ({ cx, y, w, h, c, open, plate, p, q = 0, glow = 0, children }) => (
-  <div style={{ position: "absolute", left: cx - w / 2, top: y, width: w, height: h }}>
-    {/* 奥（中身） */}
-    <div style={{ position: "absolute", inset: 0, borderRadius: "22px 22px 8px 8px", background: glow > 0 ? `radial-gradient(ellipse at 85% 50%, rgba(255,246,190,${glow}) 0%, rgba(255,206,80,${glow}) 40%, #6b5634 85%)` : "#FFF8E6", border: `6px solid ${INK}`, overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box" }}>{children}</div>
-    {/* 扉の板（左のちょうつがいで開く） */}
-    <div style={{ position: "absolute", inset: 0, transformOrigin: "0% 50%", transform: `perspective(900px) rotateY(${-open * 105}deg)`, borderRadius: "22px 22px 8px 8px", background: c, border: `6px solid ${INK}`, boxSizing: "border-box", boxShadow: "0 12px 0 rgba(0,0,0,0.15)", backfaceVisibility: "hidden" }}>
-      <div style={{ position: "absolute", left: "12%", right: "12%", top: "9%", height: "36%", borderRadius: 14, border: "5px solid rgba(255,255,255,0.45)" }} />
-      <div style={{ position: "absolute", left: "12%", right: "12%", bottom: "8%", height: "36%", borderRadius: 14, border: "5px solid rgba(255,255,255,0.45)" }} />
-      <div style={{ position: "absolute", right: "10%", top: "50%", width: w * 0.1, height: w * 0.1, borderRadius: "50%", background: GOLD, border: `4px solid ${INK}` }} />
-      {plate ? <div style={{ position: "absolute", left: 0, right: 0, top: "22%", textAlign: "center" }}><span style={{ display: "inline-block", background: "#fff", color: INK, border: `4px solid ${INK}`, borderRadius: 12, padding: "2px 12px", ...K, fontSize: Math.round(w * 0.13), whiteSpace: "nowrap" }}>{plate}</span></div> : null}
-      {q > 0 ? <div style={{ position: "absolute", left: 0, right: 0, top: "48%", textAlign: "center", ...K, fontSize: w * 0.42, color: "#fff", textShadow: `0 6px 0 rgba(0,0,0,0.25)`, transform: `scale(${q})` }}>？</div> : null}
-    </div>
-    {p ? <div style={{ position: "absolute", left: w / 2 - 40, top: -52 }}><Face p={p} s={80} /></div> : null}
-  </div>
-);
-const DOORX: Record<P, number> = { A: 215, B: 540, C: 865 };
-const PLACE_NAME: Record<P, string> = { A: "銀行", B: "株＋銀行", C: "債券＋銀行" };
-
-// ════════ 1) 表紙（0秒から）：2,000万円が3つの扉に入って、扉が閉まる ════════
+// ════════ 1) 表紙（0秒から） ════════
 const Cover: React.FC = () => {
   const f = useCurrentFrame(); const t = tt(f);
   if (t > S_PLACE() + 0.05) return null;
   const out = interpolate(t, [S_PLACE() - 0.35, S_PLACE()], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
   const big = punch(f, 0.35, 0.1);
-  const dIn = (k: number) => (t < T("o2") + k * 0.12 ? 0 : spr(f, T("o2") + k * 0.12, 11, 170));
-  const oa = T("o2") + 0.55, ca = T("o3") - 0.3;
-  const open = interpolate(t, [oa, oa + 0.3, ca, ca + 0.16], [0, 1, 1, 0], { ...clamp, easing: Easing.inOut(Easing.cubic) });
-  const slam = t > ca + 0.16 && t < ca + 0.5 ? Math.sin((t - ca - 0.16) * 60) * 6 * (1 - (t - ca - 0.16) / 0.34) : 0;
-  const qa = T("o4") + 0.9;
-  const qs = t < qa ? 0 : spr(f, qa, 10, 180);
-  // 札束の山（6束）→ 2束ずつ扉へ
-  const pile = [[-130, 0], [0, 0], [130, 0], [-65, -62], [65, -62], [0, -124]];
-  const fly = (k: number) => interpolate(t, [T("o2") + 0.75 + (k % 3) * 0.08, T("o2") + 1.25 + (k % 3) * 0.08], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
   return <div style={{ position: "absolute", inset: 0, opacity: 1 - out, transform: `translateY(${-out * 120}px)` }}>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 262, textAlign: "center", ...K, fontSize: 58, color: INK }}>もしも 退職金</div>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 318, textAlign: "center", ...K, fontSize: 136, color: GOLDD, transform: `scale(${big})`, textShadow: "0 8px 0 rgba(200,146,26,0.18)" }}>2,000<span style={{ fontSize: 84 }}>万円</span></div>
-    {/* 扉 */}
-    {(["A", "B", "C"] as P[]).map((p, k) => {
-      const s0 = dIn(k);
-      return <div key={p} style={{ position: "absolute", inset: 0, opacity: Math.min(1, s0 * 2), transform: `translate(${slam}px, ${(1 - s0) * 30}px)` }}>
-        <Door cx={DOORX[p]} y={655} w={240} h={320} c={COL[p]} open={open} p={p} plate={PLACE_NAME[p]} q={qs}>
-          <div style={{ ...K, fontSize: 30, color: SUB }}>{p}さん</div>
-        </Door>
-      </div>;
-    })}
-    {/* 札束：山 → 扉の中へ */}
-    {t < T("o2") + 1.5 ? pile.map(([dx, dy], k) => {
-      const g = fly(k); const d = (["A", "B", "C"] as P[])[k % 3];
-      const x0 = 540 + dx - 65, y0 = 610 + dy, x1 = DOORX[d] - 65, y1 = 800;
-      const x = x0 + (x1 - x0) * g, y = y0 + (y1 - y0) * g - Math.sin(g * Math.PI) * 120;
-      return <Abs key={k} x={x} y={y} style={{ opacity: 1 - Math.max(0, g - 0.8) / 0.2, transform: `scale(${1 - g * 0.45}) rotate(${g * (k % 2 ? 25 : -25)}deg)` }}><Bundle w={130} /></Abs>;
-    }) : null}
-    {/* 3人とも65歳 → 85歳で開けると…？ */}
-    <Abs x={0} y={500} style={{ width: 1080, display: "flex", justifyContent: "center" }}><Pop at={T("o3")} out={qa - 0.1} rot={-6}><div style={{ background: "#fff", border: `5px solid ${INK}`, borderRadius: 999, padding: "6px 30px", ...K, fontSize: 56, color: INK }}>3人とも<span style={{ color: RED, fontSize: 68 }}>65</span>歳</div></Pop></Abs>
-    <Abs x={0} y={500} style={{ width: 1080, display: "flex", justifyContent: "center" }}><Pop at={qa} rot={4}><div style={{ background: INK, color: "#fff", borderRadius: 20, padding: "8px 30px", ...K, fontSize: 52, whiteSpace: "nowrap" }}><span style={{ color: GOLD }}>85歳</span>で開けると…？</div></Pop></Abs>
-    {/* 毎年100万円：束が出ていく（字幕の下） */}
+    <div style={{ position: "absolute", left: 0, right: 0, top: 268, textAlign: "center", ...K, fontSize: 60, color: INK }}>もしも 退職金</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 330, textAlign: "center", ...K, fontSize: 150, color: GOLDD, transform: `scale(${big})`, textShadow: "0 8px 0 rgba(200,146,26,0.18)" }}>2,000<span style={{ fontSize: 90 }}>万円</span></div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 528, textAlign: "center" }}><Rise at={T("o2")} text="3人が 別々の場所に 置いたら" style={{ ...K, fontSize: 56, color: INK }} /></div>
+    <Abs x={250} y={606}><div style={{ filter: "drop-shadow(0 16px 14px rgba(90,70,20,0.2))" }}><GenSlot name="t3_cover" size={580} /></div></Abs>
+    <Abs x={110} y={640}><Pop at={T("o3")} rot={-8}><div style={{ background: "#fff", border: `5px solid ${INK}`, borderRadius: 999, padding: "6px 26px", ...K, fontSize: 52, color: INK, transform: "rotate(-6deg)" }}>3人とも<span style={{ color: RED, fontSize: 64 }}>65</span>歳</div></Pop></Abs>
+    {/* 毎年100万円：束が出ていく */}
     {t >= T("o4") ? [0, 1, 2].map((i) => {
       const d = t - (T("o4") + 0.9 + i * 0.35);
       if (d < 0) return null;
@@ -478,34 +434,25 @@ const Summary: React.FC = () => {
   </div>;
 };
 
-// ════════ 5) 締め：冒頭の扉が1つずつ開く → 4つ目「あなたの置き場所」が少しだけ開いて終わる ════════
+// ════════ 5) 締め（3つの暮らし方） ════════
 const Ending: React.FC = () => {
   const f = useCurrentFrame(); const t = tt(f);
   if (t < S_END()) return null;
   const inP = interpolate(t, [S_END(), S_END() + 0.4], [0, 1], { ...clamp, easing: EXPO });
-  const opn = (at: number) => interpolate(t, [at, at + 0.35], [0, 1], { ...clamp, easing: Easing.out(Easing.back(1.2)) });
-  const door = (p: P, at: number, word: string, img: string) => {
-    const o = opn(at);
-    const ws = t < at + 0.15 ? 0 : spr(f, at + 0.15, 10, 170);
-    return <React.Fragment key={p}>
-      <Door cx={DOORX[p]} y={300} w={250} h={330} c={COL[p]} open={o} p={p} plate={PLACE_NAME[p]}>
-        <div style={{ opacity: Math.min(1, o * 1.5), transform: `scale(${0.85 + 0.15 * o})` }}><GenSlot name={img} size={220} /></div>
-      </Door>
-      <div style={{ position: "absolute", left: DOORX[p] - 125, top: 650, width: 250, textAlign: "center", opacity: Math.min(1, ws * 2), transform: `scale(${0.7 + 0.3 * ws})` }}>
-        <span style={{ display: "inline-block", background: COL[p], color: "#fff", borderRadius: 18, padding: "6px 18px", ...K, fontSize: 38, lineHeight: 1.2, whiteSpace: "nowrap", boxShadow: "0 6px 0 rgba(0,0,0,0.15)" }}>{word}<br />暮らす</span>
+  const item = (p: P, at: number, word: string) => {
+    const s = t < at ? 0 : spr(f, at, 10, 170);
+    return <div style={{ position: "absolute", left: COLX[p] - 160, top: 260, width: 320, textAlign: "center" }}>
+      <div style={{ display: "flex", justifyContent: "center", opacity: 0.35 + 0.65 * Math.min(1, s * 2), transform: `scale(${0.85 + 0.15 * s})` }}><Face p={p} s={220} /></div>
+      <div style={{ marginTop: 26, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 40}px)` }}>
+        <div style={{ display: "inline-block", background: COL[p], color: "#fff", borderRadius: 22, padding: "16px 10px", ...K, fontSize: 42, lineHeight: 1.2, width: 240, boxShadow: "0 8px 0 rgba(0,0,0,0.15)" }}>{word}<br /><span style={{ fontSize: 40 }}>暮らす</span></div>
       </div>
-    </React.Fragment>;
+    </div>;
   };
-  const y4 = t < T("h4") ? 0 : spr(f, T("h4"), 11, 160);
-  const o4 = interpolate(t, [T("h5") + 0.2, T("h5") + 0.9], [0, 0.38], { ...clamp, easing: Easing.out(Easing.cubic) });
   return <div style={{ position: "absolute", inset: 0, opacity: Math.min(1, inP * 2), transform: `translateY(${(1 - inP) * 60}px)` }}>
-    {door("A", T("h1"), "減らして", "t3_a_85_worry")}
-    {door("B", T("h2"), "売って", "t3_b_sell")}
-    {door("C", T("h3"), "受け取って", "t3_c_interest")}
-    {/* 4つ目の扉 */}
-    <div style={{ position: "absolute", inset: 0, opacity: Math.min(1, y4 * 2), transform: `scale(${0.8 + 0.2 * y4})`, transformOrigin: "540px 880px" }}>
-      <Door cx={540} y={772} w={230} h={216} c={GOLDD} open={o4} glow={o4 > 0 ? 1 : 0} plate={<span style={{ lineHeight: 1.15, display: "inline-block" }}>あなたの<br />置き場所</span>} />
-    </div>
+    {item("A", T("h1"), "減らして")}
+    {item("B", T("h2"), "売って")}
+    {item("C", T("h3"), "受け取って")}
+    <Abs x={380} y={1170}><Part n="t3_obj_signpost" s={320} at={T("h4")} /></Abs>
   </div>;
 };
 
@@ -513,7 +460,7 @@ const Ending: React.FC = () => {
 const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, at: F(t), volume });
 const CUES = () => {
   const c = [
-    sf("u02s", T("o2") + 0.6), sf("u05s", T("o3") - 0.14, 0.14), sf("u02s", T("o3") + 0.1), sf("u03s", T("o4") + 0.6), sf("u10s", T("o4") + 0.9, 0.12),
+    sf("u02s", T("o3")), sf("u03s", T("o4") + 0.6),
     sf("u02s", T("p1") + 0.25), sf("u02s", T("p2") + 0.25), sf("u02s", T("p2") + 0.7), sf("u02s", T("p3") + 0.25), sf("u02s", T("p3") + 0.7),
     sf("u05s", S_CHART() + 0.1, 0.12),
     sf("u04", T("c1") + 0.35, 0.2), sf("u10s", T("c2") + 0.9, 0.16), sf("u02s", T("c3"), 0.14),
@@ -521,7 +468,7 @@ const CUES = () => {
     sf("u03s", T("e7"), 0.14), sf("u05s", T("f1") + 0.5, 0.16), sf("u04", T("f2") + 1.2, 0.12),
     sf("u05s", T("f5") + 0.6, 0.16), sf("u02s", T("f6"), 0.14), sf("u02s", T("f7") + 0.3, 0.14), sf("u10s", T("f8"), 0.14),
     sf("u02s", T("g1")), sf("u02s", T("g3")), sf("u02s", T("g5")),
-    sf("u02s", T("h1")), sf("u02s", T("h2")), sf("u02s", T("h3")), sf("u03s", T("h4")), sf("u05s", T("h5") + 0.2, 0.14),
+    sf("u02s", T("h1")), sf("u02s", T("h2")), sf("u02s", T("h3")), sf("u03s", T("h4")),
   ];
   return c.filter((x) => x.at >= 30); // 最初の1秒は鳴らさない
 };
