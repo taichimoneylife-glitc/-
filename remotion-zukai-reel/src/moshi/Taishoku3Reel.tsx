@@ -453,7 +453,7 @@ const Ending: React.FC = () => {
         <div style={face(false)}>
           <div style={{ position: "absolute", left: 0, right: 0, top: 70, display: "flex", justifyContent: "center" }}><GenSlot name={img} size={240} /></div>
           <div style={{ position: "absolute", left: 0, right: 0, top: 340, textAlign: "center" }}><span style={{ display: "inline-block", background: COL[p], color: "#fff", borderRadius: 18, padding: "8px 18px", ...K, fontSize: 40, lineHeight: 1.2, boxShadow: "0 6px 0 rgba(0,0,0,0.15)" }}>{word}<br />暮らす</span></div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 476, textAlign: "center", opacity: Math.min(1, ps * 2), transform: `scale(${0.6 + 0.4 * ps})` }}><span style={{ display: "inline-block", background: "#fff", color: COL[p], border: `4px solid ${COL[p]}`, borderRadius: 12, padding: "0 14px", ...K, fontSize: 32, whiteSpace: "nowrap" }}>置き場所：{place}</span></div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 476, textAlign: "center", opacity: Math.min(1, ps * 2), transform: `scale(${0.6 + 0.4 * ps})` }}><span style={{ display: "inline-block", background: "#fff", color: COL[p], border: `4px solid ${COL[p]}`, borderRadius: 12, padding: "0 12px", ...K, fontSize: 28, whiteSpace: "nowrap" }}>置き場所：{place}</span></div>
         </div>
       </div>
       <div style={{ position: "absolute", left: W / 2 - 50, top: -56 }}><Face p={p} s={100} /></div>
@@ -465,7 +465,7 @@ const Ending: React.FC = () => {
     {card("B", T("h2"), "売って", "t3_b_sell", "株")}
     {card("C", T("h3"), "受け取って", "t3_c_interest", "債券")}
     <div style={{ position: "absolute", left: 0, right: 0, top: 1250, textAlign: "center", opacity: Math.min(1, rb * 2), transform: `scale(${0.7 + 0.3 * rb})` }}>
-      <span style={{ display: "inline-block", background: INK, color: "#fff", borderRadius: 18, padding: "8px 30px", ...K, fontSize: 48, whiteSpace: "nowrap" }}>スタートは同じ<span style={{ color: GOLD }}>2,000万円</span></span>
+      <span style={{ display: "inline-block", background: INK, color: "#fff", borderRadius: 18, padding: "8px 26px", ...K, fontSize: 40, whiteSpace: "nowrap" }}>スタートは同じ<span style={{ color: GOLD }}>2,000万円</span></span>
     </div>
   </div>;
 };
