@@ -434,25 +434,39 @@ const Summary: React.FC = () => {
   </div>;
 };
 
-// ════════ 5) 締め（3つの暮らし方） ════════
+// ════════ 5) 締め：3人の85歳の暮らしカードが「？」から1枚ずつめくれる → 置き場所の札 → 「スタートは同じ2,000万円」 ════════
+const ENDX: Record<P, number> = { A: 226, B: 540, C: 854 };
 const Ending: React.FC = () => {
   const f = useCurrentFrame(); const t = tt(f);
   if (t < S_END()) return null;
   const inP = interpolate(t, [S_END(), S_END() + 0.4], [0, 1], { ...clamp, easing: EXPO });
-  const item = (p: P, at: number, word: string) => {
-    const s = t < at ? 0 : spr(f, at, 10, 170);
-    return <div style={{ position: "absolute", left: COLX[p] - 160, top: 260, width: 320, textAlign: "center" }}>
-      <div style={{ display: "flex", justifyContent: "center", opacity: 0.35 + 0.65 * Math.min(1, s * 2), transform: `scale(${0.85 + 0.15 * s})` }}><Face p={p} s={220} /></div>
-      <div style={{ marginTop: 26, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 40}px)` }}>
-        <div style={{ display: "inline-block", background: COL[p], color: "#fff", borderRadius: 22, padding: "16px 10px", ...K, fontSize: 42, lineHeight: 1.2, width: 240, boxShadow: "0 8px 0 rgba(0,0,0,0.15)" }}>{word}<br /><span style={{ fontSize: 40 }}>暮らす</span></div>
+  const W = 256, H = 560, TOP = 368;
+  const card = (p: P, at: number, word: string, img: string, place: string) => {
+    const fl = interpolate(t, [at, at + 0.45], [180, 0], { ...clamp, easing: Easing.out(Easing.back(1.3)) });
+    const ps = t < T("h4") ? 0 : spr(f, T("h4") + (p === "A" ? 0 : p === "B" ? 0.12 : 0.24), 10, 180);
+    const face = (back: boolean): React.CSSProperties => ({ position: "absolute", inset: 0, borderRadius: 26, border: `6px solid ${back ? INK : COL[p]}`, background: back ? COL[p] : "#fff", boxSizing: "border-box", backfaceVisibility: "hidden", transform: back ? "rotateY(180deg)" : undefined, boxShadow: "0 8px 0 rgba(90,70,20,0.12)" });
+    return <div key={p} style={{ position: "absolute", left: ENDX[p] - W / 2, top: TOP, width: W, height: H, perspective: 1200 }}>
+      <div style={{ position: "absolute", inset: 0, transformStyle: "preserve-3d", transform: `rotateY(${fl}deg)` }}>
+        {/* 裏：？ */}
+        <div style={face(true)}><div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#fff", ...K }}><div style={{ fontSize: 40 }}>85歳</div><div style={{ fontSize: 150, lineHeight: 1 }}>？</div></div></div>
+        {/* 表：85歳の暮らし */}
+        <div style={face(false)}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 70, display: "flex", justifyContent: "center" }}><GenSlot name={img} size={240} /></div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 340, textAlign: "center" }}><span style={{ display: "inline-block", background: COL[p], color: "#fff", borderRadius: 18, padding: "8px 18px", ...K, fontSize: 40, lineHeight: 1.2, boxShadow: "0 6px 0 rgba(0,0,0,0.15)" }}>{word}<br />暮らす</span></div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 476, textAlign: "center", opacity: Math.min(1, ps * 2), transform: `scale(${0.6 + 0.4 * ps})` }}><span style={{ display: "inline-block", background: "#fff", color: COL[p], border: `4px solid ${COL[p]}`, borderRadius: 12, padding: "0 14px", ...K, fontSize: 32, whiteSpace: "nowrap" }}>置き場所：{place}</span></div>
+        </div>
       </div>
+      <div style={{ position: "absolute", left: W / 2 - 50, top: -56 }}><Face p={p} s={100} /></div>
     </div>;
   };
+  const rb = t < T("h5") ? 0 : spr(f, T("h5"), 10, 170);
   return <div style={{ position: "absolute", inset: 0, opacity: Math.min(1, inP * 2), transform: `translateY(${(1 - inP) * 60}px)` }}>
-    {item("A", T("h1"), "減らして")}
-    {item("B", T("h2"), "売って")}
-    {item("C", T("h3"), "受け取って")}
-    <Abs x={380} y={1170}><Part n="t3_obj_signpost" s={320} at={T("h4")} /></Abs>
+    {card("A", T("h1"), "減らして", "t3_a_85_worry", "銀行")}
+    {card("B", T("h2"), "売って", "t3_b_sell", "株")}
+    {card("C", T("h3"), "受け取って", "t3_c_interest", "債券")}
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1250, textAlign: "center", opacity: Math.min(1, rb * 2), transform: `scale(${0.7 + 0.3 * rb})` }}>
+      <span style={{ display: "inline-block", background: INK, color: "#fff", borderRadius: 18, padding: "8px 30px", ...K, fontSize: 48, whiteSpace: "nowrap" }}>スタートは同じ<span style={{ color: GOLD }}>2,000万円</span></span>
+    </div>
   </div>;
 };
 
@@ -468,7 +482,7 @@ const CUES = () => {
     sf("u03s", T("e7"), 0.14), sf("u05s", T("f1") + 0.5, 0.16), sf("u04", T("f2") + 1.2, 0.12),
     sf("u05s", T("f5") + 0.6, 0.16), sf("u02s", T("f6"), 0.14), sf("u02s", T("f7") + 0.3, 0.14), sf("u10s", T("f8"), 0.14),
     sf("u02s", T("g1")), sf("u02s", T("g3")), sf("u02s", T("g5")),
-    sf("u02s", T("h1")), sf("u02s", T("h2")), sf("u02s", T("h3")), sf("u03s", T("h4")),
+    sf("u02s", T("h1")), sf("u02s", T("h2")), sf("u02s", T("h3")), sf("u02s", T("h4") + 0.05, 0.12), sf("u03s", T("h5")),
   ];
   return c.filter((x) => x.at >= 30); // 最初の1秒は鳴らさない
 };
