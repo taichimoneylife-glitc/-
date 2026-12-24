@@ -52,9 +52,9 @@ const S_SUM = () => T("s2") - 0.3;
 const Pic: React.FC<{ n: string; w: number; h: number }> = ({ n, w, h }) => GEN_AVAILABLE.has(n)
   ? <Img src={staticFile(`gen/${n}.png`)} style={{ width: w, height: h, objectFit: "contain", display: "block" }} />
   : <div style={{ width: w, height: h, border: `3px dashed ${SUB}`, borderRadius: 18, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 24, color: SUB }}>{n}</div>;
-const Face: React.FC<{ p: P; s: number }> = ({ p, s }) => (
+const Face: React.FC<{ p: P; s: number; mood?: string }> = ({ p, s, mood }) => (
   <div style={{ width: s, height: s, borderRadius: "50%", overflow: "hidden", background: "#fff", border: `${Math.max(4, s * 0.07)}px solid ${COL[p]}`, boxShadow: "0 8px 16px rgba(90,70,20,0.18)", boxSizing: "border-box" }}>
-    <Pic n={`ed_face_${p.toLowerCase()}`} w={s - 2 * Math.max(4, s * 0.07)} h={s - 2 * Math.max(4, s * 0.07)} />
+    <Pic n={mood && GEN_AVAILABLE.has(`ed_face_${p.toLowerCase()}_${mood}`) ? `ed_face_${p.toLowerCase()}_${mood}` : `ed_face_${p.toLowerCase()}`} w={s - 2 * Math.max(4, s * 0.07)} h={s - 2 * Math.max(4, s * 0.07)} />
   </div>
 );
 const chip = (bg: string, fs: number, extra?: React.CSSProperties): React.CSSProperties => ({ display: "inline-block", background: bg, color: "#fff", borderRadius: 14, padding: "4px 18px", ...K, fontSize: fs, whiteSpace: "nowrap", boxShadow: "0 6px 0 rgba(0,0,0,0.14)", ...extra });
@@ -70,7 +70,8 @@ const ageAt = (t: number) => { const k = AGEK(); if (t <= k[0][0]) return 6; for
 const PRE = [1, 1.07, 1.12, 1.07, 1.19, 1.26, 1.31, 1.45, 1.42, 1.5513];
 const POST = [0.58, 0.609, 0.5846, 0.6022]; // 15・16・17・18歳（暴落後の15歳の値を1.8361×0.58に対して比で持つ）
 const lerpArr = (d: number[], i: number) => { const k = Math.max(0, Math.min(d.length - 1.0001, i)); const j = Math.floor(k); return d[j] + (d[j + 1] - d[j]) * (k - j); };
-const crashK = (t: number) => interpolate(t, [T("c2") + 0.1, T("c2") + 0.6], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
+const CR0 = () => T("c2") + 0.1, CRD = () => T("c2") + 0.32; // CR0〜CRD が「ため」、CRDから落ちる
+const crashK = (t: number) => interpolate(t, [CRD(), CRD() + 0.22], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
 const stockMul = (a: number, t: number) => {
   const ck = 1 - 0.42 * crashK(t);
   if (a <= 15 + 1e-6) { const m = lerpArr(PRE, a - 6); return a > 14.95 ? m * (1 - (1 - ck) * Math.min(1, (a - 14.95) / 0.05)) : m; }
@@ -82,6 +83,15 @@ const payK = (t: number, at: number) => interpolate(t, [at + 0.55, at + 0.9], [0
 const valPre = (p: P, a: number, t: number) => p === "A" ? 500 * Math.pow(1.005, a - 6) : p === "B" ? 500 * stockMul(a, t) : 250 * stockMul(a, t) + 250 * Math.pow(1.05, a - 6);
 const paid = (p: P, t: number) => PAY * payK(t, PAY_AT()[p]);
 const back = (t: number) => interpolate(t, [T("s1") + 0.1, T("s1") + 1.0], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }); // 最後にスタートへ戻る
+
+// 場面ごとの顔の表情（ed_face_b_shock などが届いたら自動で差し替わる）
+const moodAt = (p: P, t: number): string | undefined => {
+  const after = (k: string, d = 0) => t >= T(k) + d;
+  if (t >= T("s1")) return undefined;
+  if (p === "B") return after("b2") ? "worry" : after("c2", 0.4) ? "shock" : undefined;
+  if (p === "C") return after("c2", 0.4) ? "calm" : undefined;
+  return after("i1") ? "worry" : after("a1", 2.0) ? "relief" : undefined;
+};
 
 // ── グラフの配置 ──
 const CX0 = 200, CX1 = 790, CYB = 930, CYT = 548, VMAX = 850;
@@ -130,8 +140,9 @@ const Main: React.FC = () => {
   const fo = (a0: number, b0: number) => interpolate(t, [a0 - 0.2, a0 + 0.2, b0 - 0.2, b0], [0, 1, 1, 0], clamp);
   const fb = fo(T("b1"), T("d1")), fc = fo(T("d1"), T("a1")), fa = fo(T("a1"), T("s1"));
   const op: Record<P, number> = { A: 1 - Math.max(fb, fc) * 0.68, B: 1 - Math.max(fc, fa) * 0.68, C: 1 - Math.max(fb, fa) * 0.68 };
-  const cr = T("c2") + 0.1;
-  const shake = t > cr && t < cr + 0.45 ? Math.sin((t - cr) * 70) * 14 * (1 - (t - cr) / 0.45) : 0;
+  const cr = CRD() + 0.22; // 落ちきった瞬間
+  const shake = t > cr && t < cr + 0.5 ? Math.sin((t - cr) * 28) * 18 * (1 - (t - cr) / 0.5) : 0;
+  const tame = 0; // （ため＝一瞬止まる。震わせるとチカチカするので動かさない）
   const vNow = (p: P) => valPre(p, age, t) - paid(p, t) * (1 - bk);
   const path = (p: P) => {
     const pts: string[] = [];
@@ -140,7 +151,7 @@ const Main: React.FC = () => {
     pts.push(`${X(age).toFixed(1)},${Y(vNow(p)).toFixed(1)}`); // 学費を払うと段になって下がる
     return "M" + pts.join(" L");
   };
-  return <div style={{ position: "absolute", inset: 0, opacity: (1 - out) * Math.min(1, inP * 2), transform: `translate(${shake}px, ${(1 - inP) * 60}px)` }}>
+  return <div style={{ position: "absolute", inset: 0, opacity: (1 - out) * Math.min(1, inP * 2), transform: `translate(${shake + tame}px, ${(1 - inP) * 60}px) scale(${1 - out * 0.55})`, transformOrigin: `${SJX}px 760px` }}>
     {/* 年齢メーター */}
     <div style={{ position: "absolute", left: 330, top: 262, width: 420, height: 104, borderRadius: 26, background: INK, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, boxShadow: "0 10px 0 rgba(0,0,0,0.2)", transform: `scale(${punch(f, T("j1") + 0.15, 0.2)})` }}>
       <div style={{ ...K, fontSize: 32, color: "#fff", opacity: 0.85 }}>子ども</div>
@@ -171,6 +182,7 @@ const Main: React.FC = () => {
       <line x1={X(age)} x2={X(age)} y1={CYT} y2={CYB} stroke={GOLD} strokeWidth={4} strokeDasharray="10 10" opacity={0.8} />
       {/* スタートの500万円の線 */}
       <line x1={CX0} x2={CX1} y1={Y(500)} y2={Y(500)} stroke={GOLDD} strokeWidth={3} strokeDasharray="6 10" opacity={0.6} />
+      {(["A", "B", "C"] as P[]).map((p) => t < born[p] ? null : <path key={`f${p}`} d={`${path(p)} L ${X(age).toFixed(1)},${CYB} L ${CX0},${CYB} Z`} fill={COL[p]} opacity={0.1 * op[p] * Math.min(1, (t - born[p]) / 0.4)} />)}
       {(["A", "B", "C"] as P[]).map((p) => t < born[p] ? null : <path key={p} d={path(p)} fill="none" stroke={COL[p]} strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" opacity={op[p] * Math.min(1, (t - born[p]) / 0.25)} />)}
       {/* Bさん：2年目・3年目も売ると、さらに段になって下がる（点線＝このまま戻らなかったら） */}
       {t > T("b4") && t < T("s1") ? (() => {
@@ -197,7 +209,19 @@ const Main: React.FC = () => {
     })() : null}
     {/* 暴落 */}
     {t > cr - 0.05 && t < T("c3") + 0.5 ? <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, rgba(232,85,59,0) 45%, rgba(232,85,59,0.25) 100%)", opacity: interpolate(t, [cr, cr + 0.2, T("c3"), T("c3") + 0.4], [0, 1, 1, 0], clamp) }} /> : null}
-    <Burst at={cr} x={X(15)} y={Y(880)} c={RED} n={16} r={140} />
+    <Burst at={cr} x={X(15)} y={Y(500 * PRE[9] * 0.58)} c={RED} n={16} r={140} />
+    {/* 落ちきった瞬間：白→赤のフラッシュ */}
+    {t > cr - 0.03 && t < cr + 0.46 ? <div style={{ position: "absolute", inset: 0, background: RED, opacity: interpolate(t, [cr - 0.02, cr + 0.1, cr + 0.45], [0, 0.16, 0], clamp) }} /> : null}
+    {/* 線の先にひび（B・C） */}
+    {t > cr && t < cr + 1.2 ? (["B", "C"] as P[]).map((p) => {
+      const d = t - cr, x = X(15), y = Y(valPre(p, 15, t));
+      const k = Math.min(1, d / 0.12), o = interpolate(d, [0.7, 1.2], [1, 0], clamp);
+      const rays = [[-1, -0.6, 70], [-0.9, 0.5, 60], [0.3, -1, 54], [0.8, 0.7, 64], [-0.2, 1, 50], [1, -0.3, 58]];
+      return <svg key={p} width={1080} height={1000} style={{ position: "absolute", left: 0, top: 0, opacity: o * op[p] }}>
+        {rays.map(([dx, dy, L], i) => { const m = Math.hypot(dx, dy); const ux = dx / m, uy = dy / m; const L2 = L * k * (p === "B" ? 1.25 : 0.8);
+          return <polyline key={i} points={`${x},${y} ${x + ux * L2 * 0.45 + uy * 8},${y + uy * L2 * 0.45 - ux * 8} ${x + ux * L2},${y + uy * L2}`} fill="none" stroke={INK} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />; })}
+      </svg>;
+    }) : null}
     <Abs x={X(6.4)} y={Y(990)}><Pop at={cr + 0.4} out={T("j1") - 0.1} rot={-8}><div style={{ ...K, fontSize: 54, color: RED, whiteSpace: "nowrap", textShadow: "0 5px 0 #fff, 3px 0 0 #fff, -3px 0 0 #fff" }}>↓株が暴落</div></Pop></Abs>
     <Abs x={X(15) - 240} y={Y(540) + 4}><Pop at={cr + 0.8} out={T("c3") - 0.05} rot={-4}><span style={chip("#2F78B8", 28, { border: "4px solid #fff" })}>銀行は そのまま</span></Pop></Abs>
     {/* 下がり方のちがい：全部株のBは大きく、半分米国債のCは小さく（矢印の長さで見せる。金額は出さない） */}
@@ -212,17 +236,25 @@ const Main: React.FC = () => {
         <div style={{ position: "absolute", right: 1080 - (X(15) - 88), top: Y((cA + cB) / 2) - 22, opacity: fadeIn(f, T("c3") + 0.7) }}><span style={chip(ORGD, 28, { padding: "0 12px" })}>Cさん 小さく↓</span></div>
       </div>;
     })() : null}
-    {/* 学費150万円のかたまりが、線の先から封筒へ飛ぶ */}
+    {/* 学費150万円：お金の束が3つ、線の先から封筒へ吸い込まれる（束の帯の色＝どこから払ったか） */}
     {(["B", "C", "A"] as P[]).map((p) => {
-      const d = t - pa[p];
-      if (d < 0 || d > 1.3) return null;
+      const lab = { B: "株を売る", C: "米国債から", A: "銀行から" }[p];
       const y0 = Y(valPre(p, 18, t)) + 10;
-      const pr = Math.min(1, d / 0.8);
-      const e = Easing.inOut(Easing.quad)(pr);
-      const x0 = X(18), x1 = 690, y1 = 1265;
-      const x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e - Math.sin(Math.PI * e) * 150;
-      const lab = { B: "株 150万", C: "米国債 150万", A: "銀行 150万" }[p];
-      return <div key={p} style={{ position: "absolute", left: x - 100, top: y - 32, width: 200, height: 64, borderRadius: 14, background: COL[p], border: `5px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 30, color: "#fff", whiteSpace: "nowrap", transform: `rotate(${e * 12}deg) scale(${(t < pa[p] + 0.15 ? spr(f, pa[p], 9, 200) : 1) * (1 - Math.max(0, pr - 0.85) * 3)})`, opacity: d > 0.95 ? 0 : 1, boxShadow: "0 10px 18px rgba(0,0,0,0.18)" }}>{lab}</div>;
+      const x0 = X(18), x1 = 690, y1 = 1290;
+      return <React.Fragment key={p}>
+        {[0, 1, 2].map((j) => {
+          const d = t - pa[p] - j * 0.08;
+          if (d < 0 || d > 0.95) return null;
+          const pr = Math.min(1, d / 0.8), e = Easing.in(Easing.cubic)(pr);
+          const x = x0 + (x1 - x0) * e + (1 - pr) * (j - 1) * 30, y = y0 + (y1 - y0) * e - Math.sin(Math.PI * pr) * 130;
+          const sc = (d < 0.12 ? spr(f, Math.round((pa[p] + j * 0.08) * 30) / 30, 9, 220) : 1) * (1 - 0.65 * e);
+          return <div key={j} style={{ position: "absolute", left: x - 62, top: y - 30, width: 124, height: 60, borderRadius: 8, background: "#F7EFD7", border: `4px solid ${INK}`, transform: `rotate(${(j - 1) * 10 + e * 30}deg) scale(${sc})`, boxShadow: "0 8px 14px rgba(0,0,0,0.18)" }}>
+            <div style={{ position: "absolute", left: 46, top: -4, bottom: -4, width: 26, background: COL[p], borderLeft: `3px solid ${INK}`, borderRight: `3px solid ${INK}` }} />
+          </div>;
+        })}
+        {t > pa[p] && t < pa[p] + 1.0 ? <Abs x={x0 - 300} y={y0 - 70}><div style={{ opacity: interpolate(t - pa[p], [0, 0.1, 0.7, 0.95], [0, 1, 1, 0], clamp) }}><span style={chip(COL[p], 28, { padding: "0 12px" })}>{lab} 150万</span></div></Abs> : null}
+        <Burst at={pa[p] + 0.85} x={x1} y={y1 - 10} c={GOLD} n={12} r={110} />
+      </React.Fragment>;
     })}
     {/* Cさん：株は売らずに待つ */}
     <Abs x={X(18) - 290} y={Y(valPre("C", 18, t) - PAY) + 34}><Pop at={T("d3") + 0.4} out={T("a1") - 0.1} rot={-6}><span style={chip(GRND, 30)}>株は 売らずに 待てる</span></Pop></Abs>
@@ -245,7 +277,7 @@ const Main: React.FC = () => {
         return <React.Fragment key={p}>
           <svg width={1080} height={1000} style={{ position: "absolute", left: 0, top: 0, opacity: op[p] * Math.min(1, s * 2) }}><line x1={X(age)} y1={ty} x2={fx - FS / 2} y2={y} stroke={COL[p]} strokeWidth={4} /><circle cx={X(age)} cy={ty} r={11} fill={COL[p]} stroke="#fff" strokeWidth={4} /></svg>
           <div style={{ position: "absolute", left: fx - FS / 2, top: y - FS / 2, opacity: op[p] * Math.min(1, s * 2), transform: `scale(${s})` }}>
-            <Face p={p} s={FS} />
+            <Face p={p} s={FS} mood={moodAt(p, t)} />
             <div style={{ position: "absolute", left: FS - 8, top: FS / 2 - 22, display: "flex", gap: 6, alignItems: "center", opacity: showTag ? 1 : interpolate(t, [T("g2"), T("g2") + 0.3], [1, 0], clamp) }}>
               <span style={chip(COL[p], 26, { padding: "0 10px" })}>{p}さん</span>
             </div>
@@ -322,7 +354,7 @@ const LowFigs: React.FC = () => {
     </div>, RED)}
     {/* 学費の封筒（B・C・Aが払う） */}
     {t > T("b1") && t < T("i1") ? (() => {
-      const hit = (["B", "C", "A"] as P[]).map((p) => punch(f, pa[p] + 0.75, 0.16)).reduce((x, y) => x * y, 1);
+      const hit = (["B", "C", "A"] as P[]).map((p) => punch(f, pa[p] + 0.85, 0.2)).reduce((x, y) => x * y, 1);
       return <div style={{ position: "absolute", left: 540, top: 1200, width: 300, height: 290, opacity: fadeIn(f, T("b1")) * fadeOut(f, T("i1") - 0.25), transform: `scale(${hit})` }}>
         <div style={{ position: "absolute", left: 0, right: 0, top: 0, textAlign: "center" }}><span style={chip(INK, 32)}>1年目の学費</span></div>
         <div style={{ position: "absolute", left: 30, top: 56, filter: "drop-shadow(0 14px 12px rgba(90,70,20,0.2))" }}><Pic n="t3_obj_envelope" w={240} h={200} /></div>
@@ -382,7 +414,7 @@ const Summary: React.FC = () => {
       </div> : <Pop at={T("s3")}><span style={{ ...K, fontSize: 52, color: INK }}>教育資金は <span style={{ color: RED, borderBottom: `8px solid ${GOLD}` }}>使う時期</span>が決まっている</span></Pop>}
     </div>
     {/* びん */}
-    <div style={{ position: "absolute", left: SJX - SJW / 2, top: SJBOT - SJH, width: SJW, height: SJH, opacity: fadeIn(f, S_SUM() + 0.1) }}>
+    <div style={{ position: "absolute", left: SJX - SJW / 2, top: SJBOT - SJH, width: SJW, height: SJH, opacity: fadeIn(f, S_SUM() + 0.15), transform: `scale(${t < S_SUM() + 0.15 ? 0.3 : 0.3 + 0.7 * spr(f, S_SUM() + 0.15, 10, 170)})`, transformOrigin: "50% 60%" }}>
       <div style={{ position: "absolute", left: 22, right: 22, top: -20, height: 24, borderRadius: 10, background: "#fff", border: `5px solid ${INK}`, boxSizing: "border-box" }} />
       <div style={{ position: "absolute", inset: 0, borderRadius: "34px 34px 50px 50px", background: "rgba(255,255,255,0.62)", border: `6px solid ${INK}`, boxSizing: "border-box", overflow: "hidden", boxShadow: "0 16px 30px rgba(90,70,20,0.16)" }}>
         {(() => { const gh = Math.max(0, 390 - acc); return gh > 2 ? <div style={{ position: "absolute", left: 0, right: 0, bottom: acc, height: gh * interpolate(t, [S_SUM() + 0.1, S_SUM() + 0.7], [0, 1], { ...clamp, easing: EXPO }), background: `linear-gradient(90deg, rgba(255,255,255,0.2), rgba(255,255,255,0) 40%), ${GOLD}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 44, color: "#7A520A" }}>{gh > 120 ? "500万円" : ""}</div> : null; })()}
@@ -456,17 +488,19 @@ const Summary: React.FC = () => {
 const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, at: F(t), volume });
 const CUES = () => {
   const pa = PAY_AT();
+  // 子どもの年齢が1つ上がるたびに小さく「ピッ」（6→15歳）
+  const ticks = Array.from({ length: 9 }).map((_, i) => { const t0 = T("g1") - 0.1, t1 = T("c1") - 0.1; return sf("u06", t0 + ((i + 1) / 9) * (t1 - t0), 0.06); });
   const c = [
     sf("u02s", T("o3")), sf("u03s", T("o4") + 0.6),
     sf("u02s", T("p1") + 0.2), sf("u02s", T("p3") + 0.2), sf("u02s", T("p5") + 0.2),
-    sf("u05s", T("g2"), 0.12),
-    sf("u04", T("c2") + 0.1, 0.2), sf("u10s", T("c3") + 0.2, 0.12),
+    ...ticks,
+    sf("u03s", CRD(), 0.16), sf("u04", CRD() + 0.22, 0.22), sf("u10s", T("c3") + 0.2, 0.12),
     sf("u05s", T("j1"), 0.16), sf("u02s", T("j2") + 1.0), sf("u02s", T("j3") + 0.3),
-    sf("u03s", pa.B + 0.75, 0.14), sf("u02s", T("b4") + 0.5, 0.12), sf("u02s", T("b4") + 1.05, 0.12),
-    sf("u03s", pa.C + 0.75, 0.14), sf("u05s", T("d3") + 0.4, 0.12),
-    sf("u03s", pa.A + 0.75, 0.14), sf("u02s", pa.A + 1.0, 0.14),
+    sf("u02s", pa.B, 0.12), sf("u08", pa.B + 0.85, 0.12), sf("u02s", T("b4") + 0.5, 0.12), sf("u02s", T("b4") + 1.05, 0.12),
+    sf("u02s", pa.C, 0.12), sf("u08", pa.C + 0.85, 0.12), sf("u05s", T("d3") + 0.4, 0.12),
+    sf("u02s", pa.A, 0.12), sf("u08", pa.A + 0.85, 0.12), sf("u02s", pa.A + 1.0, 0.12),
     sf("u10s", T("i2") + 0.4, 0.12), sf("u02s", T("i4") + 0.3, 0.14),
-    sf("u05s", T("s1") + 1.0, 0.14), sf("u02s", T("s2")), sf("u02s", T("s3")),
+    sf("u05s", T("s1") + 1.0, 0.14), sf("u03", S_SUM(), 0.14), sf("u02s", T("s2")), sf("u02s", T("s3")),
     sf("u02s", T("s4")), sf("u02s", T("s5")), sf("u02s", T("s6")), sf("u03s", T("s8"), 0.14), sf("u05s", T("s9"), 0.14),
   ];
   return c.filter((x) => x.at >= 30); // 最初の1秒は鳴らさない
