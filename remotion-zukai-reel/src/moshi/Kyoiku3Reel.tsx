@@ -65,7 +65,8 @@ const ageAt = (t: number) => { const k = AGEK(); if (t <= k[0][0]) return 6; for
 
 // ── お金の量（万円）──
 // 株の仮の値動き（6→15歳）。15歳で−42%（2008年の世界の株）、そのあと18歳まではほぼ戻らない
-const PRE = [1, 1.12, 1.2096, 1.137, 1.3076, 1.4383, 1.4959, 1.7053, 1.6541, 1.8361];
+// 12/24 たいちさん：暴落後は「全部株のB」が「半分米国債のC」よりはっきり下になるように（Bの下がり幅が大きい）
+const PRE = [1, 1.1, 1.18, 1.11, 1.25, 1.33, 1.37, 1.52, 1.47, 1.52];
 const POST = [0.58, 0.609, 0.5846, 0.6022]; // 15・16・17・18歳（暴落後の15歳の値を1.8361×0.58に対して比で持つ）
 const lerpArr = (d: number[], i: number) => { const k = Math.max(0, Math.min(d.length - 1.0001, i)); const j = Math.floor(k); return d[j] + (d[j + 1] - d[j]) * (k - j); };
 const crashK = (t: number) => interpolate(t, [T("c2") + 0.1, T("c2") + 0.6], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
@@ -82,7 +83,7 @@ const paid = (p: P, t: number) => PAY * payK(t, PAY_AT()[p]);
 const back = (t: number) => interpolate(t, [T("s1") + 0.1, T("s1") + 1.0], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }); // 最後にスタートへ戻る
 
 // ── グラフの配置 ──
-const CX0 = 200, CX1 = 790, CYB = 930, CYT = 548, VMAX = 1000;
+const CX0 = 200, CX1 = 790, CYB = 930, CYT = 548, VMAX = 850;
 const X = (a: number) => CX0 + ((a - 6) / 16) * (CX1 - CX0); // 6→22歳
 const Y = (v: number) => CYB - (v / VMAX) * (CYB - CYT);
 // ════════ 1) 表紙（0秒から） ════════
@@ -164,7 +165,7 @@ const Main: React.FC = () => {
     <svg width={1080} height={1000} style={{ position: "absolute", left: 0, top: 0 }}>
       {/* 大学の4年間（18〜22歳） */}
       <rect x={X(18)} y={CYT - 6} width={X(22) - X(18)} height={CYB - CYT + 6} fill={GOLD} opacity={0.13} />
-      {[0, 500, 1000].map((v) => <line key={v} x1={CX0} x2={CX1} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? INK : "rgba(46,44,38,0.13)"} strokeWidth={v === 0 ? 5 : 3} />)}
+      {[0, 250, 500, 750].map((v) => <line key={v} x1={CX0} x2={CX1} y1={Y(v)} y2={Y(v)} stroke={v === 0 ? INK : "rgba(46,44,38,0.13)"} strokeWidth={v === 0 ? 5 : 3} />)}
       <line x1={CX0} x2={CX0} y1={CYT - 10} y2={CYB} stroke={INK} strokeWidth={5} />
       <line x1={X(age)} x2={X(age)} y1={CYT} y2={CYB} stroke={GOLD} strokeWidth={4} strokeDasharray="10 10" opacity={0.8} />
       {/* スタートの500万円の線 */}
@@ -181,11 +182,11 @@ const Main: React.FC = () => {
     </svg>
     {/* Bさんの点線の段のラベル */}
     {(["2年目", "3年目"] as const).map((s, i) => <Abs key={s} x={X(19 + i) - 30} y={Y(valPre("B", 18, t) - PAY - 117 * (i + 1)) + 12}><Pop at={T("b4") + 0.5 + i * 0.55} out={T("d1") - 0.1}><span style={chip(RED, 26, { padding: "0 10px" })}>{s}</span></Pop></Abs>)}
-    {[0, 500, 1000].map((v) => <div key={v} style={{ position: "absolute", left: 80, width: CX0 - 92, top: Y(v) - 19, textAlign: "right", ...K, fontSize: 27, color: SUB }}>{v === 0 ? "0" : `${v}万`}</div>)}
+    {[0, 250, 500, 750].map((v) => <div key={v} style={{ position: "absolute", left: 80, width: CX0 - 92, top: Y(v) - 19, textAlign: "right", ...K, fontSize: 27, color: SUB }}>{v === 0 ? "0" : `${v}万`}</div>)}
     {[[6, "6歳"], [12, "12"], [15, "15"], [18, "18歳"], [22, "22"]].map(([a, s]) => <div key={a} style={{ position: "absolute", left: X(a as number) - 50, width: 100, top: CYB + 10, textAlign: "center", ...K, fontSize: 30, color: (a as number) === 18 ? RED : SUB }}>{s}</div>)}
     <div style={{ position: "absolute", left: X(18), width: X(22) - X(18), top: CYT - 2, textAlign: "center", ...K, fontSize: 26, color: GOLDD }}>大学4年間</div>
     {/* 入学の3年前の旗 */}
-    <Abs x={X(15) - 190} y={CYT - 46}><Pop at={T("c1") + 0.5} out={T("j1") + 0.5} rot={-6}><span style={chip(RED, 26, { padding: "0 12px" })}>入学の3年前</span></Pop></Abs>
+    <Abs x={X(15) - 190} y={CYT - 46}><Pop at={T("c1") + 0.5} out={T("c2") + 0.1} rot={-6}><span style={chip(RED, 26, { padding: "0 12px" })}>入学の3年前</span></Pop></Abs>
     {/* 先が見えない：大学の4年間に「？」 */}
     {t > T("c3") - 0.1 && t < T("j1") + 0.2 ? (() => {
       const o = interpolate(t, [T("c3") - 0.1, T("c3") + 0.2, T("j1") - 0.2, T("j1") + 0.2], [0, 1, 1, 0], clamp);
@@ -197,7 +198,19 @@ const Main: React.FC = () => {
     {t > cr - 0.05 && t < T("c3") + 0.5 ? <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, rgba(232,85,59,0) 45%, rgba(232,85,59,0.25) 100%)", opacity: interpolate(t, [cr, cr + 0.2, T("c3"), T("c3") + 0.4], [0, 1, 1, 0], clamp) }} /> : null}
     <Burst at={cr} x={X(15)} y={Y(880)} c={RED} n={16} r={140} />
     <Abs x={X(6.4)} y={Y(990)}><Pop at={cr + 0.4} out={T("j1") - 0.1} rot={-8}><div style={{ ...K, fontSize: 54, color: RED, whiteSpace: "nowrap", textShadow: "0 5px 0 #fff, 3px 0 0 #fff, -3px 0 0 #fff" }}>↓株が暴落</div></Pop></Abs>
-    <Abs x={X(15) - 240} y={Y(540) + 4}><Pop at={cr + 0.8} out={T("j1") - 0.1} rot={-4}><span style={chip("#2F78B8", 28, { border: "4px solid #fff" })}>銀行は そのまま</span></Pop></Abs>
+    <Abs x={X(15) - 240} y={Y(540) + 4}><Pop at={cr + 0.8} out={T("c3") - 0.05} rot={-4}><span style={chip("#2F78B8", 28, { border: "4px solid #fff" })}>銀行は そのまま</span></Pop></Abs>
+    {/* 下がり方のちがい：全部株のBは大きく、半分米国債のCは小さく（矢印の長さで見せる。金額は出さない） */}
+    {t > T("c3") - 0.1 && t < T("j1") ? (() => {
+      const o = interpolate(t, [T("c3") - 0.1, T("c3") + 0.2, T("j1") - 0.6, T("j1") - 0.3], [0, 1, 1, 0], clamp);
+      const bA = 500 * PRE[9], bB = bA * 0.58, cA = 250 * PRE[9] + 250 * Math.pow(1.02, 9), cB = 250 * PRE[9] * 0.58 + 250 * Math.pow(1.02, 9);
+      const k = interpolate(t, [T("c3"), T("c3") + 0.6], [0, 1], { ...clamp, easing: EXPO });
+      const ar = (x: number, v0: number, v1: number, c: string) => <g><line x1={x} x2={x} y1={Y(v0)} y2={Y(v0) + (Y(v1) - Y(v0)) * k - 14} stroke={c} strokeWidth={9} strokeLinecap="round" /><path d={`M ${x - 16} ${Y(v0) + (Y(v1) - Y(v0)) * k - 22} L ${x} ${Y(v0) + (Y(v1) - Y(v0)) * k} L ${x + 16} ${Y(v0) + (Y(v1) - Y(v0)) * k - 22} Z`} fill={c} /></g>;
+      return <div style={{ position: "absolute", inset: 0, opacity: o }}>
+        <svg width={1080} height={1000} style={{ position: "absolute", left: 0, top: 0 }}>{ar(X(15) - 34, bA, bB, GRN)}{ar(X(15) - 70, cA, cB, ORG)}</svg>
+        <div style={{ position: "absolute", right: 1080 - (X(15) - 50), top: Y(bB) - 6, opacity: fadeIn(f, T("c3") + 0.4) }}><span style={chip(GRND, 28, { padding: "0 12px" })}>Bさん 大きく↓</span></div>
+        <div style={{ position: "absolute", right: 1080 - (X(15) - 88), top: Y((cA + cB) / 2) - 22, opacity: fadeIn(f, T("c3") + 0.7) }}><span style={chip(ORGD, 28, { padding: "0 12px" })}>Cさん 小さく↓</span></div>
+      </div>;
+    })() : null}
     {/* 学費150万円のかたまりが、線の先から封筒へ飛ぶ */}
     {(["B", "C", "A"] as P[]).map((p) => {
       const d = t - pa[p];
