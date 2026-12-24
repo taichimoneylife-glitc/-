@@ -42,7 +42,7 @@ const VOICE: Record<string, number> = {
   s1: 63.6, s2: 66.12, s3: 68.48, s4: 71.42, s5: 73.54, s6: 76.38, s7: 78.32, s8: 79.8, s9: 81.96, s10: 83.3,
 };
 // 冒頭に「警告音1」（u11）を小さく鳴らし、その後に声を始める（12/24 たいちさん「いつもこの音源を冒頭に入れてる」）
-const LEAD = 0.45;
+const LEAD = 0; // 声は0秒から（12/24 たいちさん「冒頭に声がないと離脱」。警告音は声に重ねる）
 const { T, SUBS, VOICE_END } = buildTiming(LINES, Object.fromEntries(Object.entries(VOICE).map(([k, v]) => [k, v + LEAD])), 86.52 + LEAD);
 export const K3_END = VOICE_END + 0.35;
 export const KYOIKU3_FRAMES = Math.ceil(K3_END * 30);
@@ -505,7 +505,7 @@ const CUES = () => {
     sf("u05s", T("s1") + 1.0, 0.14), sf("u03", S_SUM(), 0.14), sf("u02s", T("s2")), sf("u02s", T("s3")),
     sf("u02s", T("s4")), sf("u02s", T("s5")), sf("u02s", T("s6")), sf("u03s", T("s8"), 0.14), sf("u05s", T("s9"), 0.14),
   ];
-  return [{ file: "user/u11", at: 0, volume: 0.3 }, ...c.filter((x) => x.at >= 30)]; // 冒頭は警告音1だけ（ほかの効果音は最初の1秒は鳴らさない）
+  return [{ file: "user/u11", at: 0, volume: 0.15 }, ...c.filter((x) => x.at >= 30)]; // 冒頭は警告音1だけ（ほかの効果音は最初の1秒は鳴らさない）
 };
 
 export const Kyoiku3Reel: React.FC = () => (
