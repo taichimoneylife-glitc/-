@@ -13,7 +13,7 @@ import { F, K, clamp, INK, RED, SUB, GRN, GOLD, GOLDD, DEP, CREAM, tt, EXPO, spr
 //   ・A＝銀行（青）、B＝全部株（緑）、C＝半分株＋半分米国債（オレンジ）
 //   ・15歳で暴落 → 18歳で学費150万円を払うと線が段になって下がり、かたまりが学費の封筒へ飛ぶ
 //   ・まとめは「1つのびんを3つに分ける」＋線でつながる役割の札（v1のまま。たいちさん「まとめは良い」）
-//  計算：銀行0.5%・米国債は円で年2%（為替の変動は考えない）・株は仮の値動き（暴落は−42%＝2008年の世界の株）。税金・手数料は考えない
+//  計算：銀行0.5%・米国債は年5%の複利（為替の変動は考えない）・株は平均年5%の仮の値動き（暴落は−42%＝2008年の世界の株）。税金・手数料は考えない
 // ════════════════════════════════════════════════════════════════════
 const ORG = "#EF8A3C", ORGD = "#C9661C", GRND = "#3F7F2A";
 const COL = { A: DEP, B: GRN, C: ORG } as const;
@@ -66,7 +66,8 @@ const ageAt = (t: number) => { const k = AGEK(); if (t <= k[0][0]) return 6; for
 // ── お金の量（万円）──
 // 株の仮の値動き（6→15歳）。15歳で−42%（2008年の世界の株）、そのあと18歳まではほぼ戻らない
 // 12/24 たいちさん：暴落後は「全部株のB」が「半分米国債のC」よりはっきり下になるように（Bの下がり幅が大きい）
-const PRE = [1, 1.1, 1.18, 1.11, 1.25, 1.33, 1.37, 1.52, 1.47, 1.52];
+// 12/24 たいちさん：株も米国債も年5%想定。株は上下しながら15歳でちょうど1.05^9（＝約1.55倍）
+const PRE = [1, 1.07, 1.12, 1.07, 1.19, 1.26, 1.31, 1.45, 1.42, 1.5513];
 const POST = [0.58, 0.609, 0.5846, 0.6022]; // 15・16・17・18歳（暴落後の15歳の値を1.8361×0.58に対して比で持つ）
 const lerpArr = (d: number[], i: number) => { const k = Math.max(0, Math.min(d.length - 1.0001, i)); const j = Math.floor(k); return d[j] + (d[j + 1] - d[j]) * (k - j); };
 const crashK = (t: number) => interpolate(t, [T("c2") + 0.1, T("c2") + 0.6], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
@@ -78,7 +79,7 @@ const stockMul = (a: number, t: number) => {
 const PAY = 150;
 const PAY_AT = () => ({ B: T("b2") + 0.35, C: T("d2") + 1.6, A: T("a1") + 2.0 });
 const payK = (t: number, at: number) => interpolate(t, [at + 0.55, at + 0.9], [0, 1], { ...clamp, easing: Easing.inOut(Easing.quad) });
-const valPre = (p: P, a: number, t: number) => p === "A" ? 500 * Math.pow(1.005, a - 6) : p === "B" ? 500 * stockMul(a, t) : 250 * stockMul(a, t) + 250 * Math.pow(1.02, a - 6);
+const valPre = (p: P, a: number, t: number) => p === "A" ? 500 * Math.pow(1.005, a - 6) : p === "B" ? 500 * stockMul(a, t) : 250 * stockMul(a, t) + 250 * Math.pow(1.05, a - 6);
 const paid = (p: P, t: number) => PAY * payK(t, PAY_AT()[p]);
 const back = (t: number) => interpolate(t, [T("s1") + 0.1, T("s1") + 1.0], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) }); // 最後にスタートへ戻る
 
@@ -154,7 +155,7 @@ const Main: React.FC = () => {
       const k0 = Math.max(0, 1 - kc - kj - kd - ki);
       const at = (k: number, node: React.ReactNode) => k > 0 ? <div style={{ position: "absolute", left: 0, right: 0, top: 384, textAlign: "center", opacity: k }}>{node}</div> : null;
       return <>
-        {at(k0, <Note>※株の値動きは1つの例。米国債は円で年2%、銀行は年0.5%<br />税金・手数料と為替の変動は考えない計算です</Note>)}
+        {at(k0, <Note>※株は平均年5%・米国債は年5%の複利、銀行は年0.5%で計算<br />株の値動きは1つの例。税金・手数料・為替は考えない</Note>)}
         {at(kc, <Note c={RED}>※暴落はリーマンショック級を想定<br />（2008年、世界の株は1年で約−42%）</Note>)}
         {at(kj, <Note>※文部科学省「私立大学等の令和7年度<br />入学者に係る学生納付金等調査」の平均</Note>)}
         {at(kd, <Note c={ORGD}>※米国債はドル建て。円高になると<br />円での金額が減ることもあります</Note>)}
@@ -202,7 +203,7 @@ const Main: React.FC = () => {
     {/* 下がり方のちがい：全部株のBは大きく、半分米国債のCは小さく（矢印の長さで見せる。金額は出さない） */}
     {t > T("c3") - 0.1 && t < T("j1") ? (() => {
       const o = interpolate(t, [T("c3") - 0.1, T("c3") + 0.2, T("j1") - 0.6, T("j1") - 0.3], [0, 1, 1, 0], clamp);
-      const bA = 500 * PRE[9], bB = bA * 0.58, cA = 250 * PRE[9] + 250 * Math.pow(1.02, 9), cB = 250 * PRE[9] * 0.58 + 250 * Math.pow(1.02, 9);
+      const bA = 500 * PRE[9], bB = bA * 0.58, cA = 250 * PRE[9] + 250 * Math.pow(1.05, 9), cB = 250 * PRE[9] * 0.58 + 250 * Math.pow(1.05, 9);
       const k = interpolate(t, [T("c3"), T("c3") + 0.6], [0, 1], { ...clamp, easing: EXPO });
       const ar = (x: number, v0: number, v1: number, c: string) => <g><line x1={x} x2={x} y1={Y(v0)} y2={Y(v0) + (Y(v1) - Y(v0)) * k - 14} stroke={c} strokeWidth={9} strokeLinecap="round" /><path d={`M ${x - 16} ${Y(v0) + (Y(v1) - Y(v0)) * k - 22} L ${x} ${Y(v0) + (Y(v1) - Y(v0)) * k} L ${x + 16} ${Y(v0) + (Y(v1) - Y(v0)) * k - 22} Z`} fill={c} /></g>;
       return <div style={{ position: "absolute", inset: 0, opacity: o }}>
