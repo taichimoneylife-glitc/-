@@ -18,12 +18,12 @@ const RED = "#E23B3B", GRN = "#1E9E5A", YEL = "#FFD84A";
 type Cap = { a: number; b: number; text: string; c?: string; size?: number; y?: number; rot?: number };
 // 声の時刻（秒）は文字起こし（whisper）から
 const CAPS: Cap[] = [
-  { a: 9.15, b: 11.6, text: "ぬーちゃん\n誰 来たの？", rot: -3 },
+  { a: 9.15, b: 11.6, text: "ゆのちゃん\n誰 来たの？", rot: -3 },
   { a: 11.7, b: 12.4, text: "サンタさん！", c: YEL, size: 120, rot: 4 },
   { a: 12.4, b: 13.7, text: "サンタさん\n来たね！", rot: -2 },
   { a: 13.7, b: 15.9, text: "ありがとうは？", rot: 3 },
   { a: 16.4, b: 17.7, text: "ありがとうは？", rot: -3 },
-  { a: 23.4, b: 27.0, text: "ぬーちゃん\nありがとうって", rot: 2 },
+  { a: 23.4, b: 27.0, text: "ゆのちゃん\nありがとうって", rot: 2 },
   { a: 27.0, b: 28.4, text: "よかったね！", c: YEL, size: 116, rot: -4 },
   { a: 28.4, b: 30.6, text: "サンタさん\nバイバイしよ", rot: 3 },
   { a: 30.6, b: 33.6, text: "バイバイ！", c: YEL, size: 140, rot: -5 },
