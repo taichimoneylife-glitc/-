@@ -86,6 +86,7 @@ import { IzokuReel2028, IZOKU2028_FRAMES } from "./moshi/IzokuReel2028";
 import { ZairokuReel, ZAIROKU_FRAMES } from "./moshi/ZairokuReel";
 import { ZairokuHook, ZAIROKU_HOOK_FRAMES, ZairokuIntro, ZAIROKU_INTRO_FRAMES } from "./moshi/ZairokuHook";
 import { Taishoku3Reel, TAISHOKU3_FRAMES } from "./moshi/Taishoku3Reel";
+import { Kyoiku3Reel, KYOIKU3_FRAMES } from "./moshi/Kyoiku3Reel";
 import { RetireV3, RETIRE_V3_FRAMES } from "./RetireV3";
 import { RetireReport, RETIRE_REPORT_FRAMES } from "./RetireReport";
 import { RetireRiver, RETIRE_RIVER_FRAMES } from "./RetireRiver";
@@ -136,6 +137,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="IzokuReel" component={IzokuReel} durationInFrames={IZOKU_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ZairokuHook" component={ZairokuHook} durationInFrames={ZAIROKU_HOOK_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Taishoku3" component={Taishoku3Reel} durationInFrames={TAISHOKU3_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="Kyoiku3" component={Kyoiku3Reel} durationInFrames={KYOIKU3_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ZairokuIntro" component={ZairokuIntro} durationInFrames={ZAIROKU_INTRO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Zairoku2026" component={ZairokuReel} durationInFrames={ZAIROKU_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Izoku2028" component={IzokuReel2028} durationInFrames={IZOKU2028_FRAMES} fps={30} width={1080} height={1920} />
