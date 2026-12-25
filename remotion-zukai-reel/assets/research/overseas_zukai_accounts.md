@@ -18,3 +18,14 @@
 4. 強調色2〜3色をテンプレとして固定
 5. 声の単語に合わせて図と字幕を1語ずつ出す。要点の直前だけ一瞬止めて効果音で締める
 - 気づき：お金専門・縦型・図解アニメで大規模な英語圏アカウントは見つからなかった＝空いている可能性
+
+## インスタのURL（12/25 検索で確認）
+- Visual Capitalist：https://www.instagram.com/visualcap/
+- The Economist：https://www.instagram.com/theeconomist/
+- Humphrey Yang：https://www.instagram.com/humphreytalks/ （集計サイトで確認）
+- Visualize Value：https://www.instagram.com/visualizevalue/
+- Kurzgesagt：https://www.instagram.com/kurzgesagt/
+- Zack D. Films：https://www.instagram.com/zackdfilms/ （偽アカウント多数に注意）
+- TED-Ed：https://www.instagram.com/tededucation/
+- The Infographics Show：https://www.instagram.com/theinfographicsshow/ （集計サイトで確認）
+- インスタ未確認：James Eagle（X https://x.com/JamesEagle17）、Two Cents（YouTube https://www.youtube.com/@twocentspbs）、OverSimplified、Economics Explained ほか
