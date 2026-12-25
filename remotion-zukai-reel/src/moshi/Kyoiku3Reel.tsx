@@ -15,6 +15,12 @@ import { F, K, clamp, INK, RED, SUB, GRN, GOLD, GOLDD, DEP, CREAM, tt, EXPO, spr
 //   ・まとめは「1つのびんを3つに分ける」＋線でつながる役割の札（v1のまま。たいちさん「まとめは良い」）
 //  計算：銀行0.5%・米国債は年5%の複利（為替の変動は考えない）・株は平均年5%の仮の値動き（暴落は−42%＝2008年の世界の株）。税金・手数料は考えない
 // ════════════════════════════════════════════════════════════════════
+// 下の段（字幕の下の絵・図）：board の時は右へ寄せて0.7倍（左下にたいちさんが立つ 12/25）
+const BoardCtx = React.createContext(false);
+const LowWrap: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const b = React.useContext(BoardCtx);
+  return b ? <div style={{ position: "absolute", inset: 0, transform: "scale(0.7)", transformOrigin: "845px 1180px" }}>{children}</div> : <>{children}</>;
+};
 const ORG = "#EF8A3C", ORGD = "#C9661C", GRND = "#3F7F2A";
 const COL = { A: DEP, B: GRN, C: ORG } as const;
 type P = keyof typeof COL;
@@ -443,6 +449,7 @@ const Summary: React.FC = () => {
         </div>
       </React.Fragment>;
     })}
+    <LowWrap>
     {/* 下：増やす・減らさない */}
     {t > T("s2") - 0.1 && t < T("s3") + 0.3 ? (() => {
       const s = spr(f, T("s2"), 12, 170);
@@ -484,6 +491,7 @@ const Summary: React.FC = () => {
         <div style={{ filter: "drop-shadow(0 14px 12px rgba(90,70,20,0.2))" }}><Pic n="ed_three_18" w={700} h={330} /></div>
       </div>;
     })() : null}
+    </LowWrap>
   </div>;
 };
 
@@ -518,11 +526,10 @@ export const Kyoiku3Reel: React.FC<{ board?: boolean }> = ({ board }) => (
     {board ? null : <SfxTrack cues={CUES()} />}
     <Cover />
     <Main />
-    <Summary />
+    <BoardCtx.Provider value={!!board}><Summary /></BoardCtx.Provider>
     {/* 字幕の箱は y1000–1146（いいね列・下の帯に入らない） */}
     <div style={{ position: "absolute", left: 90, width: 900, top: 1000, height: 146, borderRadius: 40, background: CREAM, boxShadow: "0 8px 24px rgba(90,70,20,0.12)" }} />
     <TypeCap subs={SUBS} end={K3_END} top={1013} />
-    <Lows />
-    <LowFigs />
+    <BoardCtx.Provider value={!!board}><LowWrap><Lows /><LowFigs /></LowWrap></BoardCtx.Provider>
   </AbsoluteFill>
 );

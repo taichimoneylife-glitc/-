@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, interpolate, interpolateColors, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
 import { GEN_AVAILABLE } from "../genManifest";
+import { useAudioData, visualizeAudio } from "@remotion/media-utils";
 import { SfxTrack } from "../components/sfx";
 import { K, clamp, INK, GOLD, GOLDD, Burst, Coin, DEP, GRN as GRN0 } from "./reelKit";
 import { Kyoiku3Reel, K3_END, K3_CUES } from "./Kyoiku3Reel";
@@ -335,7 +336,7 @@ const Content: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ── たいちさん：道の上に立つ。カメラが流れる間は歩くポーズ ──
-const Taichi: React.FC<{ t: number }> = ({ t }) => {
+const Taichi: React.FC<{ t: number; amp: number }> = ({ t, amp }) => {
   const i = Math.min(scIdx(t), 8);
   if (t > BOARD_AT + 0.35) return null;
   const moving = false;
@@ -343,7 +344,7 @@ const Taichi: React.FC<{ t: number }> = ({ t }) => {
   const pose = i === 10 && t > 16.34 ? "taichi_full_jump" : SC[i].pose;
   const p = sp(t, SC[i].at + (moving ? PAN : 0), 7, 260);
   const enter = (1 - eo((t - 0.1) / 0.3)) * 600 + eo((t - BOARD_AT) / 0.3) * 700; // 最初は下から飛び出す／ボードが来たら下へ
-  return <div style={{ position: "absolute", left: 540, top: 1500 + enter - jump, transform: `translate(-50%,-100%) scaleY(${0.82 + 0.18 * p}) scaleX(${1.12 - 0.12 * p})`, transformOrigin: "50% 100%" }}>
+  return <div style={{ position: "absolute", left: 540, top: 1500 + enter - jump - amp * 18, transform: `translate(-50%,-100%) rotate(${Math.sin(t * 2.3) * 2.5}deg) scaleY(${0.82 + 0.18 * p}) scaleX(${1.12 - 0.12 * p})`, transformOrigin: "50% 100%" }}>
     <div style={{ position: "absolute", left: "50%", bottom: -14, width: 220, height: 34, marginLeft: -110, borderRadius: "50%", background: "rgba(0,0,0,0.2)" }} />
     <Pic n={pose} h={430} style={{ position: "relative" }} />
   </div>;
@@ -355,18 +356,53 @@ const Board: React.FC<{ t: number }> = ({ t }) => {
   const p = eo((t - BOARD_AT) / 0.35);
   return <div style={{ position: "absolute", inset: 0, opacity: p, transform: `translateY(${(1 - p) * 120}px)` }}><Kyoiku3Reel board /></div>;
 };
-// たいちさん（右上で話に合わせて表情が変わる）
-const TPOSE: [number, string][] = [[13.38, "taichi_point_left"], [17.28, "taichi_happy_big"], [20.14, "taichi_worry"], [22.6, "taichi_shock"], [23.52, "taichi_think_chin"], [26.62, "taichi_surprise_hands"], [28.5, "taichi_point_left"], [34.9, "taichi_worry"], [36.7, "taichi_head_hold"], [42.7, "taichi_point_left"], [46.84, "taichi_ok_circle"], [50.48, "taichi_relief"], [54.1, "taichi_hmm_doubt"], [56.02, "taichi_scared"], [63.6, "taichi_explain_both"], [71.42, "taichi_point_left"], [79.8, "taichi_one_finger"], [83.3, "taichi_thumbs_up"]];
-const TaichiBust: React.FC<{ t: number }> = ({ t }) => {
-  if (t < BOARD_AT + 0.2) return null;
-  let k = 0; TPOSE.forEach(([at], j) => { if (t >= at) k = j; });
-  const p = sp(t, Math.max(TPOSE[k][0], BOARD_AT + 0.2), 7, 240);
-  const sum = t >= 65.82; // まとめ（S_SUM）からは役割の札の上へ
-  return <div style={{ position: "absolute", left: sum ? 900 : 930, top: sum ? 466 : 380, transform: `translate(-50%,-100%) scale(${0.75 + 0.25 * p})`, transformOrigin: "50% 100%" }}><Pic n={TPOSE[k][1]} h={sum ? 136 : 128} /></div>;
+// ── たいちさん：ジョブズのように話しながら手と体を使う（12/25）──
+// 声の大きさ（0〜1）
+const useAmp = () => {
+  const f = useCurrentFrame();
+  const ad = useAudioData(staticFile("kyoiku3-narration.wav"));
+  if (!ad) return 0;
+  const v = visualizeAudio({ fps: 30, frame: f, audioData: ad, numberOfSamples: 16 });
+  return Math.min(1, (v.reduce((x, y) => x + y, 0) / v.length) * 6);
+};
+// 話のフレーズごとのジェスチャー（最初の約1.4秒はジェスチャー、長いフレーズは残りを口パク）
+const GEST: [number, string][] = [
+  [13.6, "explain_both"], [14.96, "point_upright"], [17.28, "happy_big"], [18.74, "hand_cheek"],
+  [20.14, "one_finger"], [22.36, "shock"], [23.52, "question"],
+  [26.62, "clap"], [28.5, "point_upright"], [32.74, "explain_both"],
+  [34.9, "point_upright"], [36.7, "head_hold"], [38.4, "worry"], [39.76, "two_fingers"], [40.9, "three_fingers"],
+  [42.7, "point_upright"], [43.84, "explain_both"], [46.84, "stop_hand"], [48.48, "ok_circle"],
+  [50.48, "relief"], [52.3, "hmm_doubt"],
+  [54.1, "one_finger"], [56.02, "scared"], [58.68, "point_upright"], [60.56, "sad"],
+  [63.6, "explain_both"], [66.12, "two_fingers"], [68.48, "point_up"], [71.42, "point_upright"], [73.54, "palm_right"], [76.38, "ok_hand"],
+  [78.32, "talk"], [79.8, "one_finger"], [81.96, "wave_no"], [83.3, "explain_both"], [85.6, "thumbs_up"],
+];
+const HOLD = 1.4;
+const TaichiTalk: React.FC<{ t: number; amp: number }> = ({ t, amp }) => {
+  if (t < BOARD_AT + 0.15) return null;
+  let k = 0; GEST.forEach(([at], j) => { if (t >= at) k = j; });
+  const [at0, g] = t < GEST[0][0] ? [BOARD_AT + 0.15, "talk"] as [number, string] : GEST[k];
+  const next = k + 1 < GEST.length ? GEST[k + 1][0] : 99;
+  const keep = g === "thumbs_up" || g === "head_hold" || g === "shock" || next - at0 < 2.3;
+  const talking = g === "talk" || (!keep && t > at0 + HOLD);
+  const pose = talking ? (amp > 0.45 ? "talk_open" : amp > 0.18 ? "talk_mid" : "talk_closed") : g;
+  const swAt = talking && g !== "talk" ? at0 + HOLD : at0;
+  const p = sp(t, swAt, 8, 260); // 切り替わる瞬間に弾む
+  const enter = eo((t - BOARD_AT - 0.15) / 0.35);
+  const bob = -amp * 16 + Math.sin(t * 3.1) * 4;           // 声に合わせて体が上下
+  const lean = Math.sin(t * 1.7) * 2.2 + (pose.startsWith("point") ? 4 : 0) + (pose === "shock" || pose === "scared" ? -5 : 0);
+  const H = 360;
+  const isTalk = pose.startsWith("talk_");
+  return <div style={{ position: "absolute", left: 240, top: 1505 + (1 - enter) * 420 + bob, transform: `translate(-50%,-100%) rotate(${lean}deg) scaleY(${0.86 + 0.14 * p}) scaleX(${1.1 - 0.1 * p})`, transformOrigin: "50% 100%" }}>
+    {isTalk
+      ? <div style={{ width: H * 0.68, height: H, overflow: "hidden", position: "relative" }}><Img src={staticFile(`gen/taichi_${pose}.png`)} style={{ position: "absolute", height: H * 900 / 866, left: "50%", top: -H * 20 / 866, transform: "translateX(-50%)" }} /></div>
+      : <Pic n={`taichi_${pose}`} h={H} />}
+  </div>;
 };
 
 export const Kyoiku3Pop4: React.FC = () => {
   const t = useCurrentFrame() / 30;
+  const amp = useAmp();
   const hits = [0.3, 1.76, 4.94, 6.44, 12.9];
   let shake = 0; hits.forEach((h) => { const d = t - h; if (d > 0 && d < 0.25) shake += Math.sin(d * 60) * 12 * (1 - d / 0.25); });
   const sf = (file: string, at: number, volume = 0.13) => ({ file: `user/${file}`, at: Math.round(at * 30), volume });
@@ -386,9 +422,9 @@ export const Kyoiku3Pop4: React.FC = () => {
     <div style={{ position: "absolute", inset: 0, transform: `translate(${shake}px, ${shake * 0.4}px)` }}>
       <World t={t} />
       <Content t={t} />
-      <Taichi t={t} />
+      <Taichi t={t} amp={amp} />
       <Board t={t} />
-      <TaichiBust t={t} />
+      <TaichiTalk t={t} amp={amp} />
     </div>
     <Audio src={staticFile("kyoiku3-narration.wav")} />
     <SfxTrack cues={cues} />
