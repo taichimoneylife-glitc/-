@@ -87,6 +87,7 @@ import { ZairokuReel, ZAIROKU_FRAMES } from "./moshi/ZairokuReel";
 import { ZairokuHook, ZAIROKU_HOOK_FRAMES, ZairokuIntro, ZAIROKU_INTRO_FRAMES } from "./moshi/ZairokuHook";
 import { Taishoku3Reel, TAISHOKU3_FRAMES } from "./moshi/Taishoku3Reel";
 import { Kyoiku3Reel, KYOIKU3_FRAMES } from "./moshi/Kyoiku3Reel";
+import { Kyoiku3Pop, K3POP_FRAMES } from "./moshi/Kyoiku3Pop";
 import { Xmas1224, XMAS1224_FRAMES } from "./xmas/Xmas1224";
 import { RetireV3, RETIRE_V3_FRAMES } from "./RetireV3";
 import { RetireReport, RETIRE_REPORT_FRAMES } from "./RetireReport";
@@ -139,6 +140,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="ZairokuHook" component={ZairokuHook} durationInFrames={ZAIROKU_HOOK_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Taishoku3" component={Taishoku3Reel} durationInFrames={TAISHOKU3_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Kyoiku3" component={Kyoiku3Reel} durationInFrames={KYOIKU3_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="Kyoiku3Pop" component={Kyoiku3Pop} durationInFrames={K3POP_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Xmas1224" component={Xmas1224} durationInFrames={XMAS1224_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ZairokuIntro" component={ZairokuIntro} durationInFrames={ZAIROKU_INTRO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Zairoku2026" component={ZairokuReel} durationInFrames={ZAIROKU_FRAMES} fps={30} width={1080} height={1920} />
