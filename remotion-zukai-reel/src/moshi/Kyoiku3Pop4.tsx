@@ -335,18 +335,44 @@ const Content: React.FC<{ t: number }> = ({ t }) => {
   return <>{el}{cap ? <Cap t={t} chunks={cap[1]} fs={cap[2] ?? 80} /> : null}</>;
 };
 
-// ── たいちさん：道の上に立つ。カメラが流れる間は歩くポーズ ──
+// ── たいちさん（冒頭の全身）：ジョブズのように、フレーズごとに手と体を使って話す（12/25）──
+// [時刻, 使いたい全身ポーズ, 今あるポーズでの代わり, 左右反転, 一歩動く量(px)]
+const FG: [number, string, string, boolean, number][] = [
+  [0.0, "full_open_arms", "full_present", false, 0],
+  [0.82, "full_explain_both", "full_point_right", true, -30],
+  [1.78, "full_surprise", "full_jump", false, 0],
+  [2.62, "full_three_fingers", "full_present", true, 20],
+  [3.88, "full_explain_both", "full_point_right", false, 30],
+  [4.54, "full_point_upright", "full_point_right", false, 40],
+  [5.46, "full_one_finger", "full_stand", false, 0],
+  [6.44, "full_open_arms", "full_jump", false, 0],
+  [7.12, "full_point_upleft", "full_point_right", true, -50],
+  [7.9, "full_point_upright", "full_point_right", false, 50],
+  [8.56, "full_point_upleft", "full_point_right", true, -50],
+  [9.4, "full_point_upright", "full_point_right", false, 50],
+  [10.04, "full_lean_in", "full_present", false, 0],
+  [10.74, "full_point_upleft", "full_point_right", true, -60],
+  [11.74, "full_point_upright", "full_point_right", false, 60],
+  [12.86, "full_open_arms", "full_present", false, 0],
+];
 const Taichi: React.FC<{ t: number; amp: number }> = ({ t, amp }) => {
-  const i = Math.min(scIdx(t), 8);
   if (t > BOARD_AT + 0.35) return null;
-  const moving = false;
-  const jump = i === 10 && t > 16.34 ? Math.abs(Math.sin((t - 16.34) * 7)) * 60 * Math.max(0, 1 - (t - 16.34) / 0.9) : 0;
-  const pose = i === 10 && t > 16.34 ? "taichi_full_jump" : SC[i].pose;
-  const p = sp(t, SC[i].at + (moving ? PAN : 0), 7, 260);
-  const enter = (1 - eo((t - 0.1) / 0.3)) * 600 + eo((t - BOARD_AT) / 0.3) * 700; // 最初は下から飛び出す／ボードが来たら下へ
-  return <div style={{ position: "absolute", left: 540, top: 1500 + enter - jump - amp * 18, transform: `translate(-50%,-100%) rotate(${Math.sin(t * 2.3) * 2.5}deg) scaleY(${0.82 + 0.18 * p}) scaleX(${1.12 - 0.12 * p})`, transformOrigin: "50% 100%" }}>
+  let k = 0; FG.forEach(([at], j) => { if (t >= at) k = j; });
+  const [at0, want, fb, flip0, dx] = FG[k];
+  const has = GEN_AVAILABLE.has(`taichi_${want}`);
+  const next = k + 1 < FG.length ? FG[k + 1][0] : BOARD_AT;
+  const talkOK = GEN_AVAILABLE.has("taichi_full_talk_closed") && next - at0 > 2.0 && t > at0 + 1.2;
+  const pose = talkOK ? (amp > 0.45 ? "full_talk_open" : amp > 0.18 ? "full_talk_mid" : "full_talk_closed") : has ? want : fb;
+  const flip = !has && !talkOK && flip0;
+  const p = sp(t, at0, 7, 260);
+  const prevDx = k > 0 ? FG[k - 1][4] : 0;
+  const x = 540 + prevDx + (dx - prevDx) * eo((t - at0) / 0.25); // 話す相手の方へ一歩
+  const jump = (pose === "full_jump") ? Math.abs(Math.sin((t - at0) * 7)) * 50 * Math.max(0, 1 - (t - at0) / 0.7) : 0;
+  const enter = (1 - eo((t - 0.1) / 0.3)) * 600 + eo((t - BOARD_AT) / 0.3) * 700;
+  const lean = Math.sin(t * 2.3) * 2.5 + (dx > 0 ? 3 : dx < 0 ? -3 : 0);
+  return <div style={{ position: "absolute", left: x, top: 1500 + enter - jump - amp * 18, transform: `translate(-50%,-100%) rotate(${lean}deg) scaleY(${0.82 + 0.18 * p}) scaleX(${1.12 - 0.12 * p})`, transformOrigin: "50% 100%" }}>
     <div style={{ position: "absolute", left: "50%", bottom: -14, width: 220, height: 34, marginLeft: -110, borderRadius: "50%", background: "rgba(0,0,0,0.2)" }} />
-    <Pic n={pose} h={430} style={{ position: "relative" }} />
+    <Pic n={`taichi_${pose}`} h={430} style={{ position: "relative", transform: flip ? "scaleX(-1)" : undefined }} />
   </div>;
 };
 
