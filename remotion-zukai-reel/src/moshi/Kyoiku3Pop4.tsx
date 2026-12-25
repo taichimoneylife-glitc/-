@@ -60,8 +60,9 @@ const skyAt = (t: number, k: 0 | 1) => {
 };
 
 // ── 動く柄の背景（黄色と緑）──
-type BgK = "sun" | "dots" | "stripe" | "check" | "rings" | "wave" | "grid" | "coins";
+type BgK = "solid" | "sun" | "dots" | "stripe" | "check" | "rings" | "wave" | "grid" | "coins";
 const Bg: React.FC<{ k: BgK; c: string; c2: string; lt: number }> = ({ k, c, c2, lt }) => {
+  if (k === "solid") return <div style={{ position: "absolute", inset: 0, background: `radial-gradient(circle at 50% 45%, ${c2} 0, ${c} 80%)` }} />;
   if (k === "sun") { const n = 20, rot = lt * 20; const g = Array.from({ length: n }).map((_, i) => `${i % 2 ? c2 : c} ${(i * 360) / n}deg ${((i + 1) * 360) / n}deg`).join(",");
     return <div style={{ position: "absolute", left: -900, top: -500, width: 2880, height: 2880, background: `conic-gradient(from ${rot}deg at 50% 50%, ${g})` }} />; }
   if (k === "dots") { const o = (lt * 60) % 80; return <div style={{ position: "absolute", inset: 0, background: c, backgroundImage: `radial-gradient(${c2} 10px, transparent 11px)`, backgroundSize: "80px 80px", backgroundPosition: `${o}px ${o}px` }} />; }
@@ -89,14 +90,15 @@ const BGS: { bg: [BgK, string, string]; wipe: "iris" | "slash" | "up" }[] = [
   { bg: ["dots", "#FFD43B", "#FFE98A"], wipe: "iris" },
   { bg: ["wave", "#B8E04A", "#CDEB72"], wipe: "slash" },
   { bg: ["sun", "#FFC20E", "#FFDD55"], wipe: "up" },
-  { bg: ["stripe", "#2E9E5B", "#45B46F"], wipe: "up" },     // 13.4 増えていく
-  { bg: ["sun", "#1B6E3F", "#24804B"], wipe: "iris" },        // 20.1 暴落（暗い緑）
-  { bg: ["dots", "#FFD43B", "#FFE98A"], wipe: "slash" },      // 26.6 合格発表・学費
-  { bg: ["check", "#2E9E5B", "#45B46F"], wipe: "up" },        // 34.9 Bさん
-  { bg: ["coins", "#FFC20E", "#FFDD55"], wipe: "iris" },      // 42.7 Cさん
-  { bg: ["wave", "#B8E04A", "#CDEB72"], wipe: "slash" },      // 54.1 物価
-  { bg: ["sun", "#FFC20E", "#FFDD55"], wipe: "up" },          // 63.6 まとめ
-  { bg: ["coins", "#2FA65A", "#4CC077"], wipe: "iris" },      // 78.3 しめ
+  // 図解の間は柄を止めて無地（黄と緑を交互に・12/25 たいちさん「1と2」）
+  { bg: ["solid", "#C9EBA8", "#E6F7D6"], wipe: "up" },     // 13.4 増えていく
+  { bg: ["solid", "#FFE36E", "#FFF3B8"], wipe: "iris" },   // 20.1 暴落
+  { bg: ["solid", "#C9EBA8", "#E6F7D6"], wipe: "slash" },  // 26.6 合格発表・学費
+  { bg: ["solid", "#FFE36E", "#FFF3B8"], wipe: "up" },     // 34.9 Bさん
+  { bg: ["solid", "#C9EBA8", "#E6F7D6"], wipe: "iris" },   // 42.7 Cさん
+  { bg: ["solid", "#FFE36E", "#FFF3B8"], wipe: "slash" },  // 54.1 物価
+  { bg: ["solid", "#C9EBA8", "#E6F7D6"], wipe: "up" },     // 63.6 まとめ
+  { bg: ["solid", "#FFE36E", "#FFF3B8"], wipe: "iris" },   // 78.3 しめ
 ];
 const WIPE = 0.2;
 const SceneBg: React.FC<{ i: number; t: number }> = ({ i, t }) => {
@@ -347,15 +349,20 @@ const Taichi: React.FC<{ t: number }> = ({ t }) => {
   </div>;
 };
 
-// ── 図解ボード：v7のグラフ（Kyoiku3Reel）を0.9倍でのせる。後ろの柄は動き続ける ──
+// ── 図解：v7のグラフ（Kyoiku3Reel）を枠なしで背景に直接のせる ──
 const Board: React.FC<{ t: number }> = ({ t }) => {
   if (t < BOARD_AT) return null;
-  const p = sp(t, BOARD_AT, 11, 150);
-  return <div style={{ position: "absolute", left: 84, top: 262, width: 912, height: 1238, transform: `translateY(${(1 - p) * 1500}px) rotate(${(1 - p) * 6}deg)` }}>
-    <div style={{ position: "absolute", inset: 0, borderRadius: 44, border: `10px solid ${INK}`, boxShadow: `0 16px 0 ${INK}`, overflow: "hidden", background: "#FFF8E6" }}>
-      <div style={{ position: "absolute", left: -94, top: -272, width: 1080, height: 1920, transform: "scale(0.9)", transformOrigin: "540px 880px" }}><Kyoiku3Reel board /></div>
-    </div>
-  </div>;
+  const p = eo((t - BOARD_AT) / 0.35);
+  return <div style={{ position: "absolute", inset: 0, opacity: p, transform: `translateY(${(1 - p) * 120}px)` }}><Kyoiku3Reel board /></div>;
+};
+// たいちさん（右上で話に合わせて表情が変わる）
+const TPOSE: [number, string][] = [[13.38, "taichi_point_left"], [17.28, "taichi_happy_big"], [20.14, "taichi_worry"], [22.6, "taichi_shock"], [23.52, "taichi_think_chin"], [26.62, "taichi_surprise_hands"], [28.5, "taichi_point_left"], [34.9, "taichi_worry"], [36.7, "taichi_head_hold"], [42.7, "taichi_point_left"], [46.84, "taichi_ok_circle"], [50.48, "taichi_relief"], [54.1, "taichi_hmm_doubt"], [56.02, "taichi_scared"], [63.6, "taichi_explain_both"], [71.42, "taichi_point_left"], [79.8, "taichi_one_finger"], [83.3, "taichi_thumbs_up"]];
+const TaichiBust: React.FC<{ t: number }> = ({ t }) => {
+  if (t < BOARD_AT + 0.2) return null;
+  let k = 0; TPOSE.forEach(([at], j) => { if (t >= at) k = j; });
+  const p = sp(t, Math.max(TPOSE[k][0], BOARD_AT + 0.2), 7, 240);
+  const sum = t >= 65.82; // まとめ（S_SUM）からは役割の札の上へ
+  return <div style={{ position: "absolute", left: sum ? 900 : 930, top: sum ? 466 : 380, transform: `translate(-50%,-100%) scale(${0.75 + 0.25 * p})`, transformOrigin: "50% 100%" }}><Pic n={TPOSE[k][1]} h={sum ? 136 : 128} /></div>;
 };
 
 export const Kyoiku3Pop4: React.FC = () => {
@@ -381,6 +388,7 @@ export const Kyoiku3Pop4: React.FC = () => {
       <Content t={t} />
       <Taichi t={t} />
       <Board t={t} />
+      <TaichiBust t={t} />
     </div>
     <Audio src={staticFile("kyoiku3-narration.wav")} />
     <SfxTrack cues={cues} />

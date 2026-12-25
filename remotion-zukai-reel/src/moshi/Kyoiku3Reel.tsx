@@ -185,6 +185,7 @@ const Main: React.FC = () => {
       {/* スタートの500万円の線 */}
       <line x1={CX0} x2={CX1} y1={Y(500)} y2={Y(500)} stroke={GOLDD} strokeWidth={3} strokeDasharray="6 10" opacity={0.6} />
       {(["A", "B", "C"] as P[]).map((p) => t < born[p] ? null : <path key={`f${p}`} d={`${path(p)} L ${X(age).toFixed(1)},${CYB} L ${CX0},${CYB} Z`} fill={COL[p]} opacity={0.1 * op[p] * Math.min(1, (t - born[p]) / 0.4)} />)}
+      {(["A", "B", "C"] as P[]).map((p) => t < born[p] ? null : <path key={`w${p}`} d={path(p)} fill="none" stroke="#fff" strokeWidth={21} strokeLinecap="round" strokeLinejoin="round" opacity={op[p] * Math.min(1, (t - born[p]) / 0.25)} />)}
       {(["A", "B", "C"] as P[]).map((p) => t < born[p] ? null : <path key={p} d={path(p)} fill="none" stroke={COL[p]} strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" opacity={op[p] * Math.min(1, (t - born[p]) / 0.25)} />)}
       {/* Bさん：2年目・3年目も売ると、さらに段になって下がる（点線＝このまま戻らなかったら） */}
       {t > T("b4") && t < T("s1") ? (() => {
@@ -509,10 +510,10 @@ const CUES = () => {
   return [{ file: "user/u11", at: 0, volume: 0.15 }, ...c.filter((x) => x.at >= 30)]; // 冒頭は警告音1だけ（ほかの効果音は最初の1秒は鳴らさない）
 };
 
-// board＝たいち型（Kyoiku3Pop4）の中のボードとして使う時：声・効果音を鳴らさない
+// board＝たいち型（Kyoiku3Pop4）の背景の上に直接のせる時：声・効果音・紙の背景を出さない（枠なし 12/25）
 export const Kyoiku3Reel: React.FC<{ board?: boolean }> = ({ board }) => (
-  <AbsoluteFill style={{ backgroundColor: A2.bg, fontFamily: FONT, overflow: "hidden" }}>
-    <Paper bg={A2.bg} />
+  <AbsoluteFill style={{ backgroundColor: board ? undefined : A2.bg, fontFamily: FONT, overflow: "hidden" }}>
+    {board ? null : <Paper bg={A2.bg} />}
     {board ? null : <Sequence from={F(LEAD)}><Audio src={staticFile("kyoiku3-narration.wav")} /></Sequence>}
     {board ? null : <SfxTrack cues={CUES()} />}
     <Cover />
