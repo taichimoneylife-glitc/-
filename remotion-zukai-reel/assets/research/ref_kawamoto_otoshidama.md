@@ -7,3 +7,12 @@
 - 記号：✓と赤×のスタンプ、「？？？」、①→②の順番図
 - 注記：出典（SBI証券調べ 2026年12月）・計算条件を小さく白帯で
 - 最後：自分のアカウントカード（フォロー中ボタンを指が押す）
+
+## 似た海外アカウント（12/25 調査・動画は未確認）
+- ほぼ同じ作りの海外アカウントは見つからず＝空いている可能性
+- Unfoxed Money（キツネのキャラがお金を説明）https://www.instagram.com/unfoxedmoney/ ◎
+- The Woke Salaryman（キャラ漫画・シンガポール）https://www.instagram.com/thewokesalaryman/ ○
+- The Simple Sum（かわいい漫画の家計）https://www.instagram.com/thesimplesum/ ○
+- Mixed Up Money（イラスト）https://www.instagram.com/mixedupmoney/ ○
+- Nick Invests（顔なし2Dお金ショート）https://www.youtube.com/@nickinvestsus ○
+- 韓国：아지네빵집・복희씨네 가족（お金のキャラ漫画、ハンドル未確認）
