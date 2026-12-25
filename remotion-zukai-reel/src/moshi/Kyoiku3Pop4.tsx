@@ -450,7 +450,6 @@ export const Kyoiku3Pop4: React.FC = () => {
       <Content t={t} />
       <Taichi t={t} amp={amp} />
       <Board t={t} />
-      <TaichiTalk t={t} amp={amp} />
     </div>
     <Audio src={staticFile("kyoiku3-narration.wav")} />
     <SfxTrack cues={cues} />

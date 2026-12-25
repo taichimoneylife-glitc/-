@@ -15,7 +15,7 @@ import { F, K, clamp, INK, RED, SUB, GRN, GOLD, GOLDD, DEP, CREAM, tt, EXPO, spr
 //   ・まとめは「1つのびんを3つに分ける」＋線でつながる役割の札（v1のまま。たいちさん「まとめは良い」）
 //  計算：銀行0.5%・米国債は年5%の複利（為替の変動は考えない）・株は平均年5%の仮の値動き（暴落は−42%＝2008年の世界の株）。税金・手数料は考えない
 // ════════════════════════════════════════════════════════════════════
-// 下の段（字幕の下の絵・図）：board の時は右へ寄せて0.7倍（左下にたいちさんが立つ 12/25）
+// 下の段（字幕の下の絵・図）：右へ寄せて0.7倍にできる（いまは使わない：図解の場面にたいちさんは出さない 12/25）
 const BoardCtx = React.createContext(false);
 const LowWrap: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const b = React.useContext(BoardCtx);
@@ -526,10 +526,10 @@ export const Kyoiku3Reel: React.FC<{ board?: boolean }> = ({ board }) => (
     {board ? null : <SfxTrack cues={CUES()} />}
     <Cover />
     <Main />
-    <BoardCtx.Provider value={!!board}><Summary /></BoardCtx.Provider>
+    <BoardCtx.Provider value={false}><Summary /></BoardCtx.Provider>
     {/* 字幕の箱は y1000–1146（いいね列・下の帯に入らない） */}
     <div style={{ position: "absolute", left: 90, width: 900, top: 1000, height: 146, borderRadius: 40, background: CREAM, boxShadow: "0 8px 24px rgba(90,70,20,0.12)" }} />
     <TypeCap subs={SUBS} end={K3_END} top={1013} />
-    <BoardCtx.Provider value={!!board}><LowWrap><Lows /><LowFigs /></LowWrap></BoardCtx.Provider>
+    <BoardCtx.Provider value={false}><LowWrap><Lows /><LowFigs /></LowWrap></BoardCtx.Provider>
   </AbsoluteFill>
 );
