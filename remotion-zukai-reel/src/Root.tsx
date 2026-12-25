@@ -88,6 +88,8 @@ import { ZairokuHook, ZAIROKU_HOOK_FRAMES, ZairokuIntro, ZAIROKU_INTRO_FRAMES } 
 import { Taishoku3Reel, TAISHOKU3_FRAMES } from "./moshi/Taishoku3Reel";
 import { Kyoiku3Reel, KYOIKU3_FRAMES } from "./moshi/Kyoiku3Reel";
 import { Kyoiku3Pop, K3POP_FRAMES } from "./moshi/Kyoiku3Pop";
+import { Kyoiku3Pop2, K3POP2_FRAMES } from "./moshi/Kyoiku3Pop2";
+import { BgSample } from "./moshi/BgSample";
 import { Xmas1224, XMAS1224_FRAMES } from "./xmas/Xmas1224";
 import { RetireV3, RETIRE_V3_FRAMES } from "./RetireV3";
 import { RetireReport, RETIRE_REPORT_FRAMES } from "./RetireReport";
@@ -141,6 +143,8 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Taishoku3" component={Taishoku3Reel} durationInFrames={TAISHOKU3_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Kyoiku3" component={Kyoiku3Reel} durationInFrames={KYOIKU3_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Kyoiku3Pop" component={Kyoiku3Pop} durationInFrames={K3POP_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="BgSample" component={BgSample} durationInFrames={60} fps={30} width={1080} height={1920} defaultProps={{ v: "note" as const }} />
+      <Composition id="Kyoiku3Pop2" component={Kyoiku3Pop2} durationInFrames={K3POP2_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Xmas1224" component={Xmas1224} durationInFrames={XMAS1224_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ZairokuIntro" component={ZairokuIntro} durationInFrames={ZAIROKU_INTRO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Zairoku2026" component={ZairokuReel} durationInFrames={ZAIROKU_FRAMES} fps={30} width={1080} height={1920} />
