@@ -488,6 +488,7 @@ const Summary: React.FC = () => {
 
 // ════════ 効果音 ════════
 const sf = (file: string, t: number, volume = 0.16) => ({ file: `user/${file}`, at: F(t), volume });
+export const K3_CUES = () => CUES();
 const CUES = () => {
   const pa = PAY_AT();
   // 子どもの年齢が1つ上がるたびに小さく「ピッ」（6→15歳）
@@ -508,11 +509,12 @@ const CUES = () => {
   return [{ file: "user/u11", at: 0, volume: 0.15 }, ...c.filter((x) => x.at >= 30)]; // 冒頭は警告音1だけ（ほかの効果音は最初の1秒は鳴らさない）
 };
 
-export const Kyoiku3Reel: React.FC = () => (
+// board＝たいち型（Kyoiku3Pop4）の中のボードとして使う時：声・効果音を鳴らさない
+export const Kyoiku3Reel: React.FC<{ board?: boolean }> = ({ board }) => (
   <AbsoluteFill style={{ backgroundColor: A2.bg, fontFamily: FONT, overflow: "hidden" }}>
     <Paper bg={A2.bg} />
-    <Sequence from={F(LEAD)}><Audio src={staticFile("kyoiku3-narration.wav")} /></Sequence>
-    <SfxTrack cues={CUES()} />
+    {board ? null : <Sequence from={F(LEAD)}><Audio src={staticFile("kyoiku3-narration.wav")} /></Sequence>}
+    {board ? null : <SfxTrack cues={CUES()} />}
     <Cover />
     <Main />
     <Summary />
