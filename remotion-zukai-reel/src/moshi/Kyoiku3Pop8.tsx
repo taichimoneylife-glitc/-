@@ -686,7 +686,7 @@ const Intro8: React.FC<{ t: number }> = ({ t }) => {
     const p = sp(t, swAt, 8, 260);
     const calOn = t >= 5.46;
     const kx = calOn ? 540 + 170 * eo((t - 5.46) / 0.3) : 540;
-    el.push(<div key="kid" style={{ position: "absolute", left: kx, top: 1075, transform: `translate(-50%,-100%) scaleY(${0.78 + 0.22 * p}) scaleX(${1.14 - 0.14 * p})`, transformOrigin: "50% 100%" }}><Pic n={kidPic(st)} h={[520, 600, 640][st]} style={{ maxWidth: 560, objectFit: "contain" }} /></div>);
+    el.push(<div key="kid" style={{ position: "absolute", left: kx, top: 1075, transform: `translate(-50%,-100%) scaleY(${0.78 + 0.22 * p}) scaleX(${1.14 - 0.14 * p})`, transformOrigin: "50% 100%" }}><Pic n={kidPic(st)} h={[470, 570, 650][st]} style={{ maxWidth: 560, objectFit: "contain" }} /></div>);
     const age = ["6歳", "12歳", "18歳"][st];
     if (!calOn) el.push(<At key="age" x={calOn ? 880 : 830} y={calOn ? 470 : 500} s={st === 0 ? sp(t, 4.94, 7, 260) : p} r={6}><div style={{ ...K, fontSize: 120, color: "#fff", WebkitTextStroke: `24px ${INK}`, paintOrder: "stroke fill", textShadow: `0 12px 0 ${INK}`, whiteSpace: "nowrap" }}>{age.replace("歳", "")}<span style={{ fontSize: 70 }}>歳</span></div></At>);
     if (calOn) {
