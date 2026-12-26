@@ -110,7 +110,7 @@ const BGS: { bg: [BgK, string, string]; wipe: "iris" | "slash" | "up" }[] = [
 const WIPE = 0.2;
 const SceneBg: React.FC<{ i: number; t: number }> = ({ i, t }) => {
   const lt = t - SC[i].at, k = eo(lt / WIPE), w = BGS[i].wipe;
-  const clip = i === 0 ? undefined : w === "iris" ? `circle(${k * 1300}px at 540px 700px)` : w === "slash" ? `polygon(0 0, ${k * 260}% 0, ${k * 260 - 60}% 100%, 0 100%)` : `inset(${(1 - k) * 100}% 0 0 0 round 0)`;
+  const clip = i === 0 ? undefined : w === "iris" ? `circle(${k * 1500}px at 540px 700px)` : w === "slash" ? `polygon(0 0, ${k * 260}% 0, ${k * 260 - 60}% 100%, 0 100%)` : `inset(${(1 - k) * 100}% 0 0 0 round 0)`;
   return <div style={{ position: "absolute", inset: 0, clipPath: clip, overflow: "hidden" }}><Bg k={BGS[i].bg[0]} c={BGS[i].bg[1]} c2={BGS[i].bg[2]} lt={lt} /></div>;
 };
 const World: React.FC<{ t: number }> = ({ t }) => {
@@ -558,18 +558,17 @@ const MapIntro: React.FC<{ t: number }> = ({ t }) => {
   el.push(<MCap key="cc" t={t} x={90} y={cy - 410} chunks={[["Cさんは", 10.04], ["半分を*株*に、", 10.74]]} />);
   el.push(<MCap key="cc2" t={t} x={90} y={cy - 329} chunks={[["半分は", 11.74], ["*米国債*に", 12.24], ["分けました", 12.86]]} />);
   if (t >= 10.04) {
-    el.push(<At key="fc" x={250} y={cy + 40} s={pop(t, 10.04)}><Face n="ed_face_c" s={230} c={ORG} /></At>);
-    el.push(<At key="fcn" x={250} y={cy + 210} s={pop(t, 10.12)}><div style={{ fontFamily: "Noto Sans JP", fontWeight: 700, fontSize: 46, color: ORG, whiteSpace: "nowrap" }}>Cさん</div></At>);
+    el.push(<At key="fc" x={220} y={cy + 50} s={pop(t, 10.04)}><Face n="ed_face_c" s={220} c={ORG} /></At>);
+    el.push(<At key="fcn" x={220} y={cy + 215} s={pop(t, 10.12)}><div style={{ fontFamily: "Noto Sans JP", fontWeight: 700, fontSize: 46, color: ORG, whiteSpace: "nowrap" }}>Cさん</div></At>);
   }
-  el.push(<Wire key="wc1" t={t} at={10.6} dur={0.3} pts={[[385, cy + 40], [520, cy + 40], [520, cy - 60], [640, cy - 60]]} c={GRN} />);
-  el.push(<Wire key="wc2" t={t} at={11.6} dur={0.3} pts={[[520, cy + 40], [520, cy + 170], [640, cy + 170]]} c={ORG} />);
-  if (t >= 10.74) el.push(<Card key="ck" x={810} y={cy - 60} w={330} h={200} s={pop(t, 10.74)} c={GRN}><div style={{ display: "flex", justifyContent: "center", paddingTop: 14 }}><ChartIcon t={t} at={10.8} s={0.5} /></div></Card>);
-  if (t >= 10.9) el.push(<At key="ckc" x={810} y={cy + 45} s={sp(t, 10.9, 7, 240)}><Chip c={GRN} fs={36}>半分 株</Chip></At>);
-  el.push(<Stream key="sc1" t={t} at={11.0} n={5} a={[330, cy + 40]} b={[760, cy - 60]} h={80} s={40} />);
-  if (t >= 11.84) el.push(<Card key="cb" x={810} y={cy + 170} w={330} h={200} s={pop(t, 11.84)} c={ORG}><div style={{ display: "flex", justifyContent: "center", paddingTop: 16 }}><BondIcon s={0.52} /></div></Card>);
-  if (t >= 12.24) el.push(<At key="cbc" x={810} y={cy + 275} s={sp(t, 12.24, 7, 240)}><Chip c={ORG} fs={36}>半分 米国債</Chip></At>);
-  el.push(<Stream key="sc2" t={t} at={12.0} n={5} a={[330, cy + 40]} b={[760, cy + 170]} h={80} s={40} />);
-  if (t >= 12.4) el.push(<At key="cbn" x={810} y={cy + 345} o={eo((t - 12.4) / 0.2)}><div style={{ fontFamily: "Noto Sans JP", fontWeight: 700, fontSize: 32, color: TXT, background: "#fff", border: "3px solid #CFC7B8", borderRadius: 12, padding: "2px 14px", whiteSpace: "nowrap" }}>＝アメリカの国の債券</div></At>);
+  el.push(<Wire key="wc1" t={t} at={10.6} dur={0.3} pts={[[340, cy + 50], [460, cy + 50], [460, cy - 100], [570, cy - 100]]} c={GRN} />);
+  el.push(<Wire key="wc2" t={t} at={11.6} dur={0.3} pts={[[460, cy + 50], [460, cy + 200], [570, cy + 200]]} c={ORG} />);
+  const lab = (txt: string, c: string, at: number) => t >= at ? <div style={{ textAlign: "center", fontFamily: "Noto Sans JP", fontWeight: 700, fontSize: 40, color: c, transform: `scale(${sp(t, at, 7, 240)})` }}>{txt}</div> : null;
+  if (t >= 10.74) el.push(<Card key="ck" x={730} y={cy - 100} w={310} h={250} s={pop(t, 10.74)} c={GRN}><div style={{ display: "flex", justifyContent: "center", paddingTop: 16 }}><ChartIcon t={t} at={10.8} s={0.48} /></div>{lab("半分 株", GRN, 10.9)}</Card>);
+  el.push(<Stream key="sc1" t={t} at={11.0} n={5} a={[300, cy + 50]} b={[700, cy - 110]} h={80} s={40} />);
+  if (t >= 11.84) el.push(<Card key="cb" x={730} y={cy + 200} w={310} h={250} s={pop(t, 11.84)} c={ORG}><div style={{ display: "flex", justifyContent: "center", paddingTop: 18 }}><BondIcon s={0.46} /></div>{lab("半分 米国債", ORG, 12.24)}</Card>);
+  el.push(<Stream key="sc2" t={t} at={12.0} n={5} a={[300, cy + 50]} b={[700, cy + 190]} h={80} s={40} />);
+  if (t >= 12.4) el.push(<At key="cbn" x={730} y={cy + 365} o={eo((t - 12.4) / 0.2)}><div style={{ fontFamily: "Noto Sans JP", fontWeight: 700, fontSize: 32, color: TXT, background: "#fff", border: "3px solid #CFC7B8", borderRadius: 12, padding: "2px 14px", whiteSpace: "nowrap" }}>＝アメリカの国の債券</div></At>);
   // 方眼（カメラと一緒に動く）
   const g = 64 * cam.s;
   const flip = t >= 6.14 && t < 7.04; // 「あと12年」だけ画面を緑に反転
