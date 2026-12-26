@@ -1,5 +1,5 @@
 // 教育資金 v13（12/26）：Pop7 の冒頭を「500万円が旅をする」＋「子どもが12年で育つ」に作り直した版。設計＝assets/moshi/kyoiku3_intro_v13_design.md
-import { FONT_SERIF } from "../components/font";
+import { FONT_SERIF, FONT } from "../components/font";
 import { Paper } from "./reelKit";
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, interpolate, interpolateColors, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
@@ -592,7 +592,7 @@ const MapIntro: React.FC<{ t: number }> = ({ t }) => {
   const IB: [number, BgK, string, string, "iris" | "slash" | "up"][] = [
     [0, "sun", "#1E8C4E", "#2FA65A", "iris"], [0.78, "coins", "#FFD43B", "#F2BC1B", "slash"], [2.56, "stripe", "#2FA65A", "#45B866", "up"],
     [4.44, "grid", "#FFE14D", "#F5C518", "iris"], [7.04, "rings", "#22995A", "#3DB872", "slash"], [8.48, "dots", "#FFD43B", "#FFE98A", "up"],
-    [9.98, "wave", "#B8E04A", "#CDEB72", "iris"],
+    [9.98, "wave", "#B8E04A", "#CDEB72", "iris"], [12.9, "sun", "#FFC20E", "#FFDD55", "up"],
   ];
   let bi = 0; IB.forEach((b, j) => { if (t >= b[0]) bi = j; });
   const bgLayer = (j: number) => { const [at, k, c1, c2, w] = IB[j]; const lt = t - at, q = eo(lt / 0.2);
@@ -603,6 +603,101 @@ const MapIntro: React.FC<{ t: number }> = ({ t }) => {
     {bi > 0 && t - IB[bi][0] < 0.22 ? bgLayer(bi - 1) : null}{bgLayer(bi)}
     <div style={{ position: "absolute", left: 0, top: 0, transform: `translate(${tx}px, ${ty}px) scale(${cam.s})`, transformOrigin: "0 0" }}>{el}</div>
     {ci >= 0 ? <div style={{ position: "absolute", left: 0, right: 0, top: -515 }}><Cap t={t} chunks={ICAP[ci][1]} fs={ICAP[ci][2] ?? 78} /></div> : null}
+  </div>;
+};
+
+// ── たいちオリジナルの「お金の柄」背景（12/26：かわもとさんの柄は使わない）──
+type MK = "guilloche" | "ledger" | "stacks" | "calendar" | "vault" | "candle" | "twolines";
+const MoneyBg: React.FC<{ k: MK; c: string; c2: string; lt: number }> = ({ k, c, c2, lt }) => {
+  const base: React.CSSProperties = { position: "absolute", inset: 0, background: c, overflow: "hidden" };
+  if (k === "guilloche") { // 証書の地紋（ロゼット）がゆっくり回る
+    const rings = Array.from({ length: 9 }).map((_, j) => { const R = 140 + j * 95, A = 18 + j * 3, n = 24 + j * 4;
+      const d = Array.from({ length: 361 }).map((_, a) => { const th = (a * Math.PI) / 180; const r = R + A * Math.sin(n * th + lt * (j % 2 ? 0.6 : -0.6)); return `${a ? "L" : "M"}${540 + r * Math.cos(th)} ${760 + r * Math.sin(th)}`; }).join(" ") + "Z";
+      return <path key={j} d={d} fill="none" stroke={c2} strokeWidth={5} />; });
+    return <div style={base}><svg width={1080} height={1920} style={{ position: "absolute", transform: `rotate(${lt * 6}deg)`, transformOrigin: "540px 760px" }}>{rings}</svg></div>;
+  }
+  if (k === "ledger") { // 通帳・帳簿の罫線と数字が上へ流れる
+    const o = (lt * 60) % 120;
+    return <div style={base}>
+      {Array.from({ length: 19 }).map((_, j) => { const y = j * 120 - o; const v = ((j * 7919 + 37) % 90 + 10) * 10000;
+        return <div key={j} style={{ position: "absolute", left: 0, right: 0, top: y, height: 120, borderBottom: `5px solid ${c2}` }}>
+          <div style={{ position: "absolute", left: 60, top: 34, fontFamily: FONT, fontWeight: 800, fontSize: 40, color: c2 }}>{`${(j % 12) + 1}/${(j * 3) % 28 + 1}`}</div>
+          <div style={{ position: "absolute", right: 60, top: 34, fontFamily: FONT, fontWeight: 800, fontSize: 40, color: c2 }}>{v.toLocaleString()}</div>
+        </div>; })}
+      {[250, 560].map((x) => <div key={x} style={{ position: "absolute", left: x, top: 0, bottom: 0, width: 5, background: c2 }} />)}
+    </div>;
+  }
+  if (k === "stacks") { // コインの塔の棒グラフが並んで伸び縮み
+    return <div style={base}>{Array.from({ length: 9 }).map((_, j) => { const h = 6 + Math.round(5 + 4 * Math.sin(lt * 2.2 + j * 0.9)); const x = 20 + j * 120;
+      return <div key={j}>{Array.from({ length: h }).map((_, q) => <div key={q} style={{ position: "absolute", left: x, top: 1880 - q * 46, width: 96, height: 36, borderRadius: "50%", background: c2, border: `5px solid ${c}`, boxSizing: "border-box" }} />)}</div>; })}
+      {Array.from({ length: 9 }).map((_, j) => { const h = 4 + Math.round(3 + 3 * Math.cos(lt * 2 + j)); const x = 80 + j * 120;
+        return <div key={`t${j}`}>{Array.from({ length: h }).map((_, q) => <div key={q} style={{ position: "absolute", left: x, top: q * 46 - 10, width: 96, height: 36, borderRadius: "50%", background: c2, border: `5px solid ${c}`, boxSizing: "border-box", opacity: 0.7 }} />)}</div>; })}
+    </div>;
+  }
+  if (k === "calendar") { // カレンダーのマス目と日付が横に流れる
+    const o = (lt * 80) % 150;
+    return <div style={base}>{Array.from({ length: 14 * 9 }).map((_, j) => { const r = Math.floor(j / 9), q = j % 9; const x = q * 150 - o, y = r * 150 - 40;
+      return <div key={j} style={{ position: "absolute", left: x, top: y, width: 136, height: 136, border: `5px solid ${c2}`, borderRadius: 10, boxSizing: "border-box" }}><div style={{ position: "absolute", left: 10, top: 2, fontFamily: FONT, fontWeight: 800, fontSize: 34, color: c2 }}>{((r * 9 + q) % 31) + 1}</div></div>; })}</div>;
+  }
+  if (k === "vault") { // 金庫の扉：大きなダイヤルが回る
+    const g = <g>{Array.from({ length: 60 }).map((_, j) => { const a = (j * 6 * Math.PI) / 180, r1 = j % 5 ? 520 : 480; return <line key={j} x1={540 + r1 * Math.cos(a)} y1={760 + r1 * Math.sin(a)} x2={540 + 560 * Math.cos(a)} y2={760 + 560 * Math.sin(a)} stroke={c2} strokeWidth={j % 5 ? 6 : 12} />; })}</g>;
+    return <div style={base}><svg width={1080} height={1920} style={{ position: "absolute" }}>
+      <circle cx={540} cy={760} r={700} fill="none" stroke={c2} strokeWidth={30} />
+      <g style={{ transform: `rotate(${Math.sin(lt * 1.3) * 40}deg)`, transformOrigin: "540px 760px" }}>{g}<circle cx={540} cy={760} r={380} fill="none" stroke={c2} strokeWidth={14} />
+        {[0, 1, 2, 3, 4, 5].map((j) => { const a = (j * 60 * Math.PI) / 180; return <line key={j} x1={540} y1={760} x2={540 + 380 * Math.cos(a)} y2={760 + 380 * Math.sin(a)} stroke={c2} strokeWidth={22} strokeLinecap="round" />; })}</g>
+      {Array.from({ length: 16 }).map((_, j) => { const a = (j * 22.5 * Math.PI) / 180; return <circle key={j} cx={540 + 640 * Math.cos(a)} cy={760 + 640 * Math.sin(a)} r={18} fill={c2} />; })}
+    </svg></div>;
+  }
+  if (k === "candle") { // ローソク足のチャートが右から左へ流れる
+    const o = (lt * 140) % 90;
+    return <div style={base}>{[0, 1].map((band) => Array.from({ length: 14 }).map((_, j) => { const i = j + Math.floor(lt * 140 / 90); const up = rnd(i + band * 50) > 0.45; const mid = (band ? 1500 : 420) + Math.sin(i * 0.7) * 120; const h = 60 + rnd(i * 3 + band) * 140;
+      return <div key={`${band}-${j}`} style={{ position: "absolute", left: j * 90 - o, top: mid - h / 2 - 40 }}>
+        <div style={{ position: "absolute", left: 32, top: 0, width: 6, height: h + 80, background: c2 }} />
+        <div style={{ position: "absolute", left: 10, top: 40, width: 50, height: h, background: up ? c2 : c, border: `6px solid ${c2}`, boxSizing: "border-box", borderRadius: 4 }} />
+      </div>; }))}</div>;
+  }
+  // twolines：ギザギザの線（株）とまっすぐな線（債券）が何本も流れる
+  const o = (lt * 120) % 240;
+  return <div style={base}><svg width={1080} height={1920} style={{ position: "absolute" }}>
+    {Array.from({ length: 8 }).map((_, j) => { const y = 120 + j * 240; return j % 2
+      ? <path key={j} d={`M ${-o} ${y} ${Array.from({ length: 12 }).map((_, q) => `l 60 ${q % 2 ? 70 : -70} l 60 ${q % 3 ? -30 : 30}`).join(" ")}`} fill="none" stroke={c2} strokeWidth={14} strokeLinejoin="round" strokeLinecap="round" />
+      : <line key={j} x1={0} y1={y} x2={1080} y2={y} stroke={c2} strokeWidth={14} strokeDasharray="60 30" strokeDashoffset={o} />; })}
+  </svg></div>;
+};
+// ── アメコミ風の背景（12/26 Canva参考）：2色の放射線＋四隅の網点＋星とコインが瞬く ──
+const Star5: React.FC<{ s: number; fill: string }> = ({ s, fill }) => { const p = Array.from({ length: 10 }).map((_, i) => { const r = i % 2 ? s * 0.42 : s; const a = -Math.PI / 2 + (i * Math.PI) / 5; return `${s + r * Math.cos(a)},${s + r * Math.sin(a)}`; }).join(" ");
+  return <svg width={s * 2} height={s * 2} style={{ overflow: "visible" }}><polygon points={p} fill={fill} stroke="#2E2C26" strokeWidth={s * 0.12} strokeLinejoin="round" /></svg>; };
+const MiniCoin: React.FC<{ s: number }> = ({ s }) => <div style={{ width: s * 2, height: s * 2, borderRadius: "50%", background: "#FFD34E", border: `${Math.max(4, s * 0.14)}px solid #2E2C26`, boxShadow: `inset 0 -${s * 0.18}px 0 #E0A21C`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT, fontWeight: 900, fontSize: s * 1.1, color: "#B97A0E", boxSizing: "border-box" }}>¥</div>;
+const COMIC_DOT: Record<string, string> = { "#F7C531": "#E39A1E", "#2E8FE8": "#1B5FB0", "#F59A23": "#D2661A", "#45C2D6": "#2A8FAA", "#2FA65A": "#1E7A40", "#E8453C": "#A8261F" };
+const ComicBg: React.FC<{ c: string; c2: string; c3: string; lt: number; cx?: number; cy?: number }> = ({ c, c2, c3, lt, cx = 540, cy = 820 }) => {
+  const N = 32, R = 2600, rot = lt * 4;
+  const rays = Array.from({ length: N }).map((_, i) => { const a0 = ((i * 360) / N) * Math.PI / 180, a1 = (((i + 0.5) * 360) / N) * Math.PI / 180;
+    return <polygon key={i} points={`${cx},${cy} ${cx + R * Math.cos(a0)},${cy + R * Math.sin(a0)} ${cx + R * Math.cos(a1)},${cy + R * Math.sin(a1)}`} fill={c2} />; });
+  const thin = Array.from({ length: 12 }).map((_, i) => { const a = ((i * 30 + 7) * Math.PI) / 180, w = 0.012;
+    return <polygon key={`t${i}`} points={`${cx},${cy} ${cx + R * Math.cos(a - w)},${cy + R * Math.sin(a - w)} ${cx + R * Math.cos(a + w)},${cy + R * Math.sin(a + w)}`} fill={c3} />; });
+  const dots = (x: string, y: string) => ({ position: "absolute" as const, width: 560, height: 560, [x]: -80, [y]: -80, backgroundImage: `radial-gradient(${c3} 32%, transparent 34%)`, backgroundSize: "26px 26px", WebkitMaskImage: `radial-gradient(circle at ${x === "left" ? "0%" : "100%"} ${y === "top" ? "0%" : "100%"}, #000 0%, transparent 70%)`, maskImage: `radial-gradient(circle at ${x === "left" ? "0%" : "100%"} ${y === "top" ? "0%" : "100%"}, #000 0%, transparent 70%)` });
+  const SP: [number, number, number, number][] = [[150, 330, 34, 0], [910, 300, 40, 1], [120, 1080, 26, 1], [960, 960, 30, 0], [250, 1640, 36, 1], [860, 1700, 28, 0], [470, 210, 22, 0], [640, 1820, 24, 1], [70, 700, 22, 0], [1010, 620, 22, 1]];
+  return <div style={{ position: "absolute", inset: 0, background: c, overflow: "hidden" }}>
+    <svg width={1080} height={1920} style={{ position: "absolute", transform: `rotate(${rot}deg)`, transformOrigin: `${cx}px ${cy}px` }}>{rays}{thin}</svg>
+    <div style={dots("left", "top")} /><div style={dots("right", "top")} /><div style={dots("left", "bottom")} /><div style={dots("right", "bottom")} />
+    <div style={{ position: "absolute", left: cx - 300, top: cy - 300, width: 600, height: 600, backgroundImage: `radial-gradient(${c3} 30%, transparent 32%)`, backgroundSize: "22px 22px", WebkitMaskImage: "radial-gradient(circle, rgba(0,0,0,0.55) 0%, transparent 65%)", maskImage: "radial-gradient(circle, rgba(0,0,0,0.55) 0%, transparent 65%)" }} />
+    {SP.map(([x, y, s, coin], i) => { const tw = 0.85 + 0.2 * Math.sin(lt * 3 + i * 1.7); const r = coin ? Math.sin(lt * 2 + i) * 12 : lt * 25 + i * 30;
+      return <div key={i} style={{ position: "absolute", left: x - s, top: y - s, transform: `scale(${tw}) rotate(${r}deg)` }}>{coin ? <MiniCoin s={s} /> : <Star5 s={s} fill="#FFF7A8" />}</div>; })}
+  </div>;
+};
+// 冒頭の字幕：アメコミの吹き出し（白・黒フチ・網点の影）＋いつものフォント（Noto Sans JP 太字・チャコール）、大事な言葉は緑＋黄色マーカー
+const Cap2: React.FC<{ t: number; chunks: [string, number][]; fs?: number }> = ({ t, chunks, fs = 64 }) => {
+  const st = chunks[0][1];
+  const k = Math.min(1, Math.max(0, (t - st) / 0.22));
+  const s = k < 1 ? 0.6 + 0.5 * Math.sin(k * Math.PI * 0.75) : 1;
+  return <div style={{ position: "absolute", left: 80, right: 80, top: 262, display: "flex", justifyContent: "center", opacity: Math.min(1, k * 2), transform: `scale(${s}) rotate(-2deg)` }}>
+    <div style={{ position: "relative" }}>
+      <div style={{ position: "absolute", inset: 0, transform: "translate(14px,14px)", borderRadius: 30, backgroundImage: "radial-gradient(#2E2C26 34%, transparent 36%)", backgroundSize: "14px 14px" }} />
+      <div style={{ position: "relative", background: "#FFFFFF", borderRadius: 30, padding: "18px 38px", border: "7px solid #2E2C26", textAlign: "center", lineHeight: 1.3 }}>
+        {chunks.map(([s0, at], i) => <span key={i} style={{ opacity: t >= at ? 1 : 0.2 }}>{s0.split("*").map((x, j) => <span key={j} style={{ fontFamily: FONT, fontWeight: 900, fontSize: j % 2 ? fs * 1.08 : fs, color: j % 2 ? GRN : "#2E2C26", backgroundImage: j % 2 && t >= at ? "linear-gradient(transparent 60%, #FFE36E 60%)" : undefined }}>{x}</span>)}</span>)}
+        <svg width={60} height={50} style={{ position: "absolute", left: "50%", bottom: -46, marginLeft: -20, overflow: "visible" }}><polygon points="0,0 44,0 8,44" fill="#fff" stroke="#2E2C26" strokeWidth={7} strokeLinejoin="round" /><rect x={-2} y={-9} width={50} height={10} fill="#fff" /></svg>
+      </div>
+    </div>
   </div>;
 };
 
@@ -640,7 +735,7 @@ const Intro8: React.FC<{ t: number }> = ({ t }) => {
   if (t < 0.78) "もしも".split("").forEach((ch, k) => {
     const at = 0.02 + k * 0.12, d = t - at; if (d < 0) return;
     const y = d < 0.2 ? -300 + 960 * Easing.in(Easing.quad)(d / 0.2) : 660 - Math.abs(Math.sin((d - 0.2) * 9)) * 50 * Math.max(0, 1 - (d - 0.2) / 0.5);
-    el.push(<At key={`m${k}`} x={300 + k * 240} y={y} r={(k - 1) * 5} o={outk(0.78)}><div style={{ ...K, fontSize: 230, color: YEL, WebkitTextStroke: `34px ${INK}`, paintOrder: "stroke fill", textShadow: `0 18px 0 ${INK}` }}>{ch}</div></At>);
+    el.push(<At key={`m${k}`} x={300 + k * 240} y={y} r={(k - 1) * 5} o={outk(0.78)}><div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 230, color: "#2E2C26", WebkitTextStroke: "14px #fff", paintOrder: "stroke fill", textShadow: "0 8px 0 rgba(46,44,38,0.25)" }}>{ch}</div></At>);
   });
   // S1 通帳 → 500万円の袋が飛び出す
   if (S(0.78, 2.62)) {
@@ -658,7 +753,7 @@ const Intro8: React.FC<{ t: number }> = ({ t }) => {
       const a = arc(t, 1.76, 0.38, [700, 800], [540, 700], 260);
       const s = a.p < 1 ? 0.3 + 0.7 * a.p : 1;
       el.push(<div key="bag" style={{ position: "absolute", left: a.x, top: a.y, transform: `translate(-50%,-100%) scale(${s}) rotate(${(1 - a.p) * -40}deg)`, transformOrigin: "50% 100%" }}><MoneyBag h={440} sq={land(t, 2.14)} /></div>);
-      if (t >= 2.1) el.push(<At key="b5" x={540} y={760} s={sp(t, 2.1, 7, 260)} r={-4}><div style={{ ...K, fontSize: 120, color: YEL, WebkitTextStroke: `24px ${INK}`, paintOrder: "stroke fill", textShadow: `0 12px 0 ${INK}` }}>500<span style={{ fontSize: 72 }}>万円</span></div></At>);
+      if (t >= 2.1) el.push(<At key="b5" x={540} y={760} s={sp(t, 2.1, 7, 260)} r={-4}><div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 120, color: "#2E2C26", WebkitTextStroke: "14px #fff", paintOrder: "stroke fill", textShadow: "0 8px 0 rgba(46,44,38,0.25)" }}>500<span style={{ fontSize: 72 }}>万円</span></div></At>);
       el.push(<Burst key="bb" at={2.14} x={540} y={520} c={YEL} n={20} r={340} />);
     }
   }
@@ -675,7 +770,7 @@ const Intro8: React.FC<{ t: number }> = ({ t }) => {
       </At>);
       if (bigOut) { const a = arc(t, 3.14 + k * 0.07, 0.42, [540, 640], [x, 770], 280);
         el.push(<div key={`sb${k}`} style={{ position: "absolute", left: a.x, top: a.y, transform: `translate(-50%,-100%) rotate(${(1 - a.p) * (k - 1) * 50}deg)`, transformOrigin: "50% 100%" }}><MoneyBag h={190} sq={land(t, 3.56 + k * 0.07)} /></div>); }
-      if (t >= 3.88 + k * 0.08) el.push(<At key={`q${k}`} x={x} y={1130} s={sp(t, 3.88 + k * 0.08, 7, 260)}><div style={{ ...K, fontSize: 84, color: "#fff", WebkitTextStroke: `16px ${INK}`, paintOrder: "stroke fill" }}>？</div></At>);
+      if (t >= 3.88 + k * 0.08) el.push(<At key={`q${k}`} x={x} y={1130} s={sp(t, 3.88 + k * 0.08, 7, 260)}><div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 84, color: "#2E2C26", WebkitTextStroke: "12px #fff", paintOrder: "stroke fill" }}>？</div></At>);
     });
   }
   // S3・S4 子どもが育つ
@@ -688,7 +783,7 @@ const Intro8: React.FC<{ t: number }> = ({ t }) => {
     const kx = calOn ? 540 + 170 * eo((t - 5.46) / 0.3) : 540;
     el.push(<div key="kid" style={{ position: "absolute", left: kx, top: 1075, transform: `translate(-50%,-100%) scaleY(${0.78 + 0.22 * p}) scaleX(${1.14 - 0.14 * p})`, transformOrigin: "50% 100%" }}><Pic n={kidPic(st)} h={[470, 570, 650][st]} style={{ maxWidth: 560, objectFit: "contain" }} /></div>);
     const age = ["6歳", "12歳", "18歳"][st];
-    if (!calOn) el.push(<At key="age" x={calOn ? 880 : 830} y={calOn ? 470 : 500} s={st === 0 ? sp(t, 4.94, 7, 260) : p} r={6}><div style={{ ...K, fontSize: 120, color: "#fff", WebkitTextStroke: `24px ${INK}`, paintOrder: "stroke fill", textShadow: `0 12px 0 ${INK}`, whiteSpace: "nowrap" }}>{age.replace("歳", "")}<span style={{ fontSize: 70 }}>歳</span></div></At>);
+    if (!calOn) el.push(<At key="age" x={calOn ? 880 : 830} y={calOn ? 470 : 500} s={st === 0 ? sp(t, 4.94, 7, 260) : p} r={6}><div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 120, color: "#2E2C26", WebkitTextStroke: "14px #fff", paintOrder: "stroke fill", textShadow: "0 8px 0 rgba(46,44,38,0.25)", whiteSpace: "nowrap" }}>{age.replace("歳", "")}<span style={{ fontSize: 70 }}>歳</span></div></At>);
     if (calOn) {
       const n = nAge;
       const bump = t >= 6.14 ? 1 + 0.2 * Math.max(0, 1 - (t - 6.14) / 0.3) : 1;
@@ -772,19 +867,19 @@ const Intro8: React.FC<{ t: number }> = ({ t }) => {
     [11.72, [["半分は", 11.74], ["*米国債*に", 12.24], ["分けました", 12.86]], 72],
   ];
   let ci = -1; ICAP.forEach((c, j) => { if (t >= c[0]) ci = j; });
-  const IB: [number, BgK, string, string, "iris" | "slash" | "up"][] = [
-    [0, "sun", "#1E8C4E", "#2FA65A", "iris"], [0.78, "coins", "#FFD43B", "#F2BC1B", "slash"], [2.56, "stripe", "#2FA65A", "#45B866", "up"],
-    [4.44, "grid", "#FFE14D", "#F5C518", "iris"], [7.04, "rings", "#22995A", "#3DB872", "slash"], [8.48, "dots", "#FFD43B", "#FFE98A", "up"],
-    [9.98, "wave", "#B8E04A", "#CDEB72", "iris"], [12.9, "sun", "#FFC20E", "#FFDD55", "up"],
+  const IB: [number, MK, string, string, "iris" | "slash" | "up"][] = [
+    [0, "guilloche", "#F7C531", "#FFE45C", "iris"], [0.78, "ledger", "#2FA65A", "#5CCB7E", "up"], [2.56, "stacks", "#F7C531", "#FFE45C", "up"],
+    [4.44, "calendar", "#2FA65A", "#5CCB7E", "up"], [7.04, "vault", "#F7C531", "#FFE45C", "iris"], [8.48, "candle", "#2FA65A", "#5CCB7E", "up"],
+    [9.98, "twolines", "#F7C531", "#FFE45C", "up"], [12.9, "guilloche", "#2FA65A", "#5CCB7E", "iris"],
   ];
   let bi = 0; IB.forEach((b, j) => { if (t >= b[0]) bi = j; });
   const bgLayer = (j: number) => { const [at, k, c1, c2, w] = IB[j]; const lt = t - at, q = eo(lt / 0.2);
     const clip = j === 0 ? undefined : w === "iris" ? `circle(${q * 1500}px at 540px 760px)` : w === "slash" ? `polygon(0 0, ${q * 260}% 0, ${q * 260 - 60}% 100%, 0 100%)` : `inset(${(1 - q) * 100}% 0 0 0)`;
-    return <div key={`bg${j}`} style={{ position: "absolute", inset: 0, clipPath: clip, overflow: "hidden" }}><Bg k={k} c={c1} c2={c2} lt={lt} /></div>; };
+    return <div key={`bg${j}`} style={{ position: "absolute", inset: 0, clipPath: clip, overflow: "hidden" }}><ComicBg c={c1} c2={c2} c3={COMIC_DOT[c1] ?? "rgba(0,0,0,0.18)"} lt={lt} cx={j % 2 ? 540 : 520} cy={j % 3 === 1 ? 760 : 880} /></div>; };
   return <div style={{ position: "absolute", inset: 0, transform: `translateY(${-1920 * wp}px)` }}>
     {bi > 0 && t - IB[bi][0] < 0.22 ? bgLayer(bi - 1) : null}{bgLayer(bi)}
     {el}
-    {ci >= 0 ? <div style={{ position: "absolute", left: 0, right: 0, top: -515 }}><Cap t={t} chunks={ICAP[ci][1]} fs={ICAP[ci][2] ?? 78} /></div> : null}
+    {ci >= 0 ? <Cap2 t={t} chunks={ICAP[ci][1]} fs={ICAP[ci][2] ? ICAP[ci][2]! * 0.8 : 62} /> : null}
   </div>;
 };
 
