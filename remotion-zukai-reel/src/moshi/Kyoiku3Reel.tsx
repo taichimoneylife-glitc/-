@@ -41,15 +41,20 @@ const LINES: [string, string][] = [
   ["s7", "増やすことだけでなく"], ["s8", "必要なときに*使えるかどうか*"], ["s9", "どれか一つに偏らず"], ["s10", "使う時期や目的に合わせて|*資産を分けておく*ことが大切です"],
 ];
 // 声（public/kyoiku3-narration.wav：Fish Audio 情熱大陸・drama-3・1.35倍・文章に合わせた間 87.0秒 12/24 v2）の各行の始まり
-const VOICE: Record<string, number> = {
+export const VOICE_V1: Record<string, number> = {
   o1: 0.0, o2: 2.62, o3: 4.64, o4: 5.6, p1: 7.14, p3: 8.58, p5: 10.06, g1: 13.6, g2: 14.96, g3: 17.28, g4: 18.74,
   c1: 20.14, c2: 22.36, c3: 23.52, j1: 26.62, j2: 28.5, j3: 32.74, b1: 34.9, b2: 36.7, b3: 38.4, b4: 39.76,
   d1: 42.7, d2: 43.84, d3: 46.84, d4: 48.48, a1: 50.48, i1: 54.1, i2: 56.02, i3: 58.68, i4: 60.56,
   s1: 63.6, s2: 66.12, s3: 68.48, s4: 71.42, s5: 73.54, s6: 76.38, s7: 78.32, s8: 79.8, s9: 81.96, s10: 83.3,
 };
+// 12/26 たいちさんの声（たいち クローン v2 × s3-pro・1.25倍・文章に合わせた間 73.1秒）public/kyoiku3v2-narration.wav
+export const VOICE_V2: Record<string, number> = {
+  o1: 0, o2: 2.22, o3: 4.0, o4: 4.78, p1: 6.16, p3: 7.48, p5: 8.66, g1: 11.8, g2: 13.06, g3: 14.96, g4: 16.28, c1: 17.42, c2: 19.72, c3: 20.72, j1: 23.42, j2: 24.96, j3: 28.52, b1: 30.02, b2: 31.64, b3: 33.1, b4: 34.16, d1: 36.38, d2: 37.42, d3: 40.0, d4: 41.36, a1: 43.0, i1: 45.74, i2: 47.32, i3: 49.8, i4: 51.56, s1: 53.84, s2: 55.9, s3: 57.68, s4: 60.3, s5: 62.12, s6: 64.62, s7: 66.22, s8: 67.28, s9: 68.98, s10: 70.16,
+};
+const VOICE = VOICE_V2;
 // 冒頭に「警告音1」（u11）を小さく鳴らし、その後に声を始める（12/24 たいちさん「いつもこの音源を冒頭に入れてる」）
 const LEAD = 0; // 声は0秒から（12/24 たいちさん「冒頭に声がないと離脱」。警告音は声に重ねる）
-const { T, SUBS, VOICE_END } = buildTiming(LINES, Object.fromEntries(Object.entries(VOICE).map(([k, v]) => [k, v + LEAD])), 86.52 + LEAD);
+const { T, SUBS, VOICE_END } = buildTiming(LINES, Object.fromEntries(Object.entries(VOICE).map(([k, v]) => [k, v + LEAD])), 73.06 + LEAD);
 export const K3_END = VOICE_END + 0.35;
 export const KYOIKU3_FRAMES = Math.ceil(K3_END * 30);
 
@@ -522,7 +527,7 @@ const CUES = () => {
 export const Kyoiku3Reel: React.FC<{ board?: boolean }> = ({ board }) => (
   <AbsoluteFill style={{ backgroundColor: board ? undefined : A2.bg, fontFamily: FONT, overflow: "hidden" }}>
     {board ? null : <Paper bg={A2.bg} />}
-    {board ? null : <Sequence from={F(LEAD)}><Audio src={staticFile("kyoiku3-narration.wav")} /></Sequence>}
+    {board ? null : <Sequence from={F(LEAD)}><Audio src={staticFile("kyoiku3v2-narration.wav")} /></Sequence>}
     {board ? null : <SfxTrack cues={CUES()} />}
     <Cover />
     <Main />

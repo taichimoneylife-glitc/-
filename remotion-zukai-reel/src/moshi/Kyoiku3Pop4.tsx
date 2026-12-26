@@ -4,7 +4,12 @@ import { GEN_AVAILABLE } from "../genManifest";
 import { useAudioData, visualizeAudio } from "@remotion/media-utils";
 import { SfxTrack } from "../components/sfx";
 import { K, clamp, INK, GOLD, GOLDD, Burst, Coin, DEP, GRN as GRN0 } from "./reelKit";
-import { Kyoiku3Reel, K3_END, K3_CUES } from "./Kyoiku3Reel";
+import { Kyoiku3Reel, K3_END, K3_CUES, VOICE_V1, VOICE_V2 } from "./Kyoiku3Reel";
+// 12/26 声をたいちさんの声（v2）に替えた：この絵の時刻は前の声（v1）のまま書いてあるので、行の始まりどうしを結んで時刻を読み替える
+const TP = Object.keys(VOICE_V1).map((k) => [VOICE_V1[k], VOICE_V2[k]] as [number, number]).sort((a, b) => a[0] - b[0]);
+const lin = (x: number, P: [number, number][], i: 0 | 1) => { const j = 1 - i; for (let k = 1; k < P.length; k++) if (x <= P[k][i]) { const [a, b] = [P[k - 1], P[k]]; return a[j] + (b[j] - a[j]) * ((x - a[i]) / Math.max(1e-6, b[i] - a[i])); } const [a, b] = [P[P.length - 2], P[P.length - 1]]; return b[j] + (x - b[i]) * ((b[j] - a[j]) / (b[i] - a[i])); };
+const n2o = (t: number) => (t <= 0 ? t : lin(t, TP, 1));
+const o2n = (t: number) => (t <= 0 ? t : lin(t, TP, 0));
 
 // ════════════════════════════════════════════════════════════════════
 //  教育資金3人「たいち型」v4（全編） 12/25：冒頭13秒＝お金が動く場面（動く柄の背景・黄と緑）→ 13.4秒から図解（v7のリアルタイムグラフ）をボードにのせて最後まで。図解チェックリスト8項目で直し
@@ -340,20 +345,20 @@ const Content: React.FC<{ t: number }> = ({ t }) => {
 const FG: [number, string, string, boolean, number][] = [
   [0.0, "full_open_arms", "full_present", false, 0],
   [0.82, "full_explain_both", "full_point_right", true, -30],
-  [1.78, "full_surprise", "full_jump", false, 0],
+  [1.78, "full_guts", "full_jump", false, 0],
   [2.62, "full_three_fingers", "full_present", true, 20],
-  [3.88, "full_explain_both", "full_point_right", false, 30],
-  [4.54, "full_point_upright", "full_point_right", false, 40],
+  [3.88, "full_introduce_right", "full_point_right", false, 30],
+  [4.54, "full_point_upleft", "full_point_right", true, -40],
   [5.46, "full_one_finger", "full_stand", false, 0],
-  [6.44, "full_open_arms", "full_jump", false, 0],
+  [6.44, "full_eye_pop", "full_jump", false, 0],
   [7.12, "full_point_upleft", "full_point_right", true, -50],
   [7.9, "full_point_upright", "full_point_right", false, 50],
   [8.56, "full_point_upleft", "full_point_right", true, -50],
   [9.4, "full_point_upright", "full_point_right", false, 50],
-  [10.04, "full_lean_in", "full_present", false, 0],
+  [10.04, "full_serious_chest", "full_present", false, 0],
   [10.74, "full_point_upleft", "full_point_right", true, -60],
   [11.74, "full_point_upright", "full_point_right", false, 60],
-  [12.86, "full_open_arms", "full_present", false, 0],
+  [12.86, "full_circle_ok", "full_present", false, 0],
 ];
 const Taichi: React.FC<{ t: number; amp: number }> = ({ t, amp }) => {
   if (t > BOARD_AT + 0.35) return null;
@@ -386,7 +391,7 @@ const Board: React.FC<{ t: number }> = ({ t }) => {
 // 声の大きさ（0〜1）
 const useAmp = () => {
   const f = useCurrentFrame();
-  const ad = useAudioData(staticFile("kyoiku3-narration.wav"));
+  const ad = useAudioData(staticFile("kyoiku3v2-narration.wav"));
   if (!ad) return 0;
   const v = visualizeAudio({ fps: 30, frame: f, audioData: ad, numberOfSamples: 16 });
   return Math.min(1, (v.reduce((x, y) => x + y, 0) / v.length) * 6);
@@ -427,11 +432,12 @@ const TaichiTalk: React.FC<{ t: number; amp: number }> = ({ t, amp }) => {
 };
 
 export const Kyoiku3Pop4: React.FC = () => {
-  const t = useCurrentFrame() / 30;
+  const tn = useCurrentFrame() / 30;
+  const t = n2o(tn); // 前の声の時刻に読み替え
   const amp = useAmp();
   const hits = [0.3, 1.76, 4.94, 6.44, 12.9];
   let shake = 0; hits.forEach((h) => { const d = t - h; if (d > 0 && d < 0.25) shake += Math.sin(d * 60) * 12 * (1 - d / 0.25); });
-  const sf = (file: string, at: number, volume = 0.13) => ({ file: `user/${file}`, at: Math.round(at * 30), volume });
+  const sf = (file: string, at: number, volume = 0.13) => ({ file: `user/${file}`, at: Math.round(o2n(at) * 30), volume });
   const cues = [
     { file: "user/u11", at: 0, volume: 0.15 },
     ...Array.from({ length: 7 }).map((_, k) => sf("u06", 1.14 + k * 0.12, 0.05)), sf("u04", 1.78, 0.15),
@@ -442,7 +448,7 @@ export const Kyoiku3Pop4: React.FC = () => {
     ...Array.from({ length: 4 }).map((_, k) => sf("u06", 9.12 + k * 0.17, 0.05)), sf("u08", 9.4, 0.13),
     sf("u05s", 10.9, 0.12), sf("u08", 11.24, 0.12), sf("u08", 12.24, 0.12), sf("u09", 12.9, 0.11),
     sf("u03", BOARD_AT, 0.12),
-    ...K3_CUES().filter((c) => c.at >= Math.round((BOARD_AT + 0.2) * 30)),
+    ...K3_CUES().filter((c) => c.at >= Math.round((o2n(BOARD_AT) + 0.2) * 30)),
   ];
   return <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
     <div style={{ position: "absolute", inset: 0, transform: `translate(${shake}px, ${shake * 0.4}px)` }}>
@@ -451,7 +457,7 @@ export const Kyoiku3Pop4: React.FC = () => {
       <Taichi t={t} amp={amp} />
       <Board t={t} />
     </div>
-    <Audio src={staticFile("kyoiku3-narration.wav")} />
+    <Audio src={staticFile("kyoiku3v2-narration.wav")} />
     <SfxTrack cues={cues} />
   </AbsoluteFill>;
 };
