@@ -1,4 +1,5 @@
 import { FONT_SERIF } from "../components/font";
+import { Paper } from "./reelKit";
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, interpolate, interpolateColors, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
 import { GEN_AVAILABLE } from "../genManifest";
@@ -489,10 +490,10 @@ const Card: React.FC<{ x: number; y: number; w: number; h: number; s?: number; c
   <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, background: "#fff", border: `8px solid ${c === "#CFC7B8" ? INK : c}`, borderRadius: 28, boxShadow: `0 10px 0 ${INK}`, transform: `scale(${s})`, overflow: "hidden" }}>{children}</div>
 );
 const MapIntro: React.FC<{ t: number }> = ({ t }) => {
-  if (t > BOARD_AT + 0.7) return null;
+  if (t > BOARD_AT + 0.55) return null;
   const cam = camOf(t);
   const tx = 540 - cam.x * cam.s, ty = 760 - cam.y * cam.s;
-  const fade = 1 - eo((t - BOARD_AT - 0.35) / 0.3);
+  const fade = 1; const wp = whip(t);
   const el: React.ReactNode[] = [];
   // S0 もしも（丸い波紋＋大きな文字）
   [0, 1, 2].forEach((k) => { const r = 230 + k * 120 + Math.sin(t * 3 + k) * 10; el.push(<div key={`rp${k}`} style={{ position: "absolute", left: 540 - r, top: 640 - r, width: r * 2, height: r * 2, borderRadius: "50%", background: `rgba(46,158,91,${0.1 - k * 0.025})` }} />); });
@@ -597,7 +598,7 @@ const MapIntro: React.FC<{ t: number }> = ({ t }) => {
     const clip = j === 0 ? undefined : w === "iris" ? `circle(${q * 1500}px at 540px 760px)` : w === "slash" ? `polygon(0 0, ${q * 260}% 0, ${q * 260 - 60}% 100%, 0 100%)` : `inset(${(1 - q) * 100}% 0 0 0)`;
     return <div key={`bg${j}`} style={{ position: "absolute", inset: 0, clipPath: clip, overflow: "hidden" }}><Bg k={k} c={c1} c2={c2} lt={lt} /></div>; };
   if (t >= 6.14 && t < 7.0) el.push(<Burst key="b12" at={6.16} x={1900} y={2840} c={YEL} n={20} r={300} />);
-  return <div style={{ position: "absolute", inset: 0, opacity: fade }}>
+  return <div style={{ position: "absolute", inset: 0, opacity: fade, transform: `translateY(${-1920 * wp}px)` }}>
     {bi > 0 && t - IB[bi][0] < 0.22 ? bgLayer(bi - 1) : null}{bgLayer(bi)}
     <div style={{ position: "absolute", left: 0, top: 0, transform: `translate(${tx}px, ${ty}px) scale(${cam.s})`, transformOrigin: "0 0" }}>{el}</div>
     {ci >= 0 ? <div style={{ position: "absolute", left: 0, right: 0, top: -515 }}><Cap t={t} chunks={ICAP[ci][1]} fs={ICAP[ci][2] ?? 78} /></div> : null}
@@ -605,10 +606,31 @@ const MapIntro: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ── 図解：v7のグラフ（Kyoiku3Reel）を枠なしで背景に直接のせる ──
+// 冒頭 → 図解：ピッピッとスピード線が走って、カメラが一気に下の図解へ飛ぶ（マーケ博士の入り方・12/26）
+const WH0 = BOARD_AT + 0.2, WHD = 0.3;
+const whip = (t: number) => Easing.inOut(Easing.cubic)(Math.max(0, Math.min(1, (t - WH0) / WHD)));
 const Board: React.FC<{ t: number }> = ({ t }) => {
-  if (t < BOARD_AT + 0.35) return null;
-  const p = eo((t - BOARD_AT - 0.35) / 0.3);
-  return <div style={{ position: "absolute", inset: 0, opacity: p }}><Kyoiku3Reel board /></div>;
+  if (t < WH0) return null;
+  const w = whip(t);
+  return <div style={{ position: "absolute", inset: 0, transform: `translateY(${1920 * (1 - w)}px)` }}>
+    <Paper bg="#FBF6D8" />
+    <Kyoiku3Reel board />
+  </div>;
+};
+const Speed: React.FC<{ t: number }> = ({ t }) => {
+  const el: React.ReactNode[] = [];
+  [BOARD_AT - 0.34, BOARD_AT - 0.17, BOARD_AT, BOARD_AT + 0.14].forEach((at, b) => {
+    for (let j = 0; j < 4; j++) {
+      const d = t - at - j * 0.025; if (d < 0 || d > 0.2) continue;
+      const y = 300 + rnd(b * 9 + j) * 1150, L = 300 + rnd(b * 5 + j + 40) * 500;
+      const x = 1180 - (d / 0.2) * (1180 + L + 200);
+      el.push(<div key={`${b}${j}`} style={{ position: "absolute", left: x, top: y, width: L, height: 8 + (j % 2) * 6, borderRadius: 8, background: "#fff", boxShadow: `0 0 0 4px ${INK}` }} />);
+    }
+  });
+  // 着いたら「ポン」と輪が広がる
+  const r = t - (WH0 + WHD);
+  if (r > 0 && r < 0.45) { const q = eo(r / 0.45); el.push(<div key="ring" style={{ position: "absolute", left: 540 - 520 * q, top: 700 - 520 * q, width: 1040 * q, height: 1040 * q, borderRadius: "50%", border: `${18 * (1 - q) + 2}px solid ${GOLD}`, opacity: 1 - q }} />); }
+  return <>{el}</>;
 };
 // ── たいちさん：ジョブズのように話しながら手と体を使う（12/25）──
 // 声の大きさ（0〜1）
@@ -674,11 +696,11 @@ export const Kyoiku3Pop7: React.FC = () => {
     ...K3_CUES().filter((c) => c.at >= Math.round((o2n(BOARD_AT) + 0.2) * 30)),
   ];
   return <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
-    <div style={{ position: "absolute", inset: 0, transform: `translate(${shake}px, ${shake * 0.4}px)` }}>
-      <World t={t} />
+    <div style={{ position: "absolute", inset: 0, transform: `translate(${shake}px, ${shake * 0.4}px) scale(${shake ? 1.03 : 1})` }}>
       <MapIntro t={t} />
       <Taichi t={t} amp={amp} />
       <Board t={t} />
+      <Speed t={t} />
     </div>
     <Audio src={staticFile("kyoiku3v2-narration.wav")} />
     <SfxTrack cues={cues} />
