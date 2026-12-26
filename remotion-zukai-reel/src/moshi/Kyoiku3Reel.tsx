@@ -47,15 +47,15 @@ export const VOICE_V1: Record<string, number> = {
   d1: 42.7, d2: 43.84, d3: 46.84, d4: 48.48, a1: 50.48, i1: 54.1, i2: 56.02, i3: 58.68, i4: 60.56,
   s1: 63.6, s2: 66.12, s3: 68.48, s4: 71.42, s5: 73.54, s6: 76.38, s7: 78.32, s8: 79.8, s9: 81.96, s10: 83.3,
 };
-// 12/26 たいちさんの声（たいち クローン v3 × s3-pro・1.25倍＋AI補正VoiceFixer・文章に合わせた間 69.5秒）public/kyoiku3v2-narration.wav
+// 12/26 たいちさんの声（たいち クローン v3 × s3-pro・1.1倍・指示タグなし＋AI補正VoiceFixer・文章に合わせた間 78.3秒）public/kyoiku3v2-narration.wav（v12）
 // （前の v2 の声の時刻：o2 2.22 / s10 70.16 / 終わり 73.06）
 export const VOICE_V2: Record<string, number> = {
-  o1: 0, o2: 2.2, o3: 3.86, o4: 4.8, p1: 5.98, p3: 7.38, p5: 8.46, g1: 11.4, g2: 12.64, g3: 14.46, g4: 15.94, c1: 16.74, c2: 18.72, c3: 19.56, j1: 21.86, j2: 23.4, j3: 26.74, b1: 28.28, b2: 29.78, b3: 31.14, b4: 32.28, d1: 34.6, d2: 35.56, d3: 38.1, d4: 39.28, a1: 41.04, i1: 43.78, i2: 45.3, i3: 47.58, i4: 49.28, s1: 51.58, s2: 53.56, s3: 55.06, s4: 57.48, s5: 59.16, s6: 61.38, s7: 62.92, s8: 63.86, s9: 65.54, s10: 66.6,
+  o1: 0, o2: 2.3, o3: 4.16, o4: 5.22, p1: 6.48, p3: 8.02, p5: 9.24, g1: 12.54, g2: 13.96, g3: 16.1, g4: 17.76, c1: 18.74, c2: 20.94, c3: 22.07, j1: 25.03, j2: 26.73, j3: 30.43, b1: 32.37, b2: 33.97, b3: 35.35, b4: 36.51, d1: 39.23, d2: 40.33, d3: 43.19, d4: 44.61, a1: 46.55, i1: 49.59, i2: 51.29, i3: 53.61, i4: 55.53, s1: 58.25, s2: 60.15, s3: 62.31, s4: 64.99, s5: 66.77, s6: 69.49, s7: 71.21, s8: 72.27, s9: 73.99, s10: 75.17,
 };
 const VOICE = VOICE_V2;
 // 冒頭に「警告音1」（u11）を小さく鳴らし、その後に声を始める（12/24 たいちさん「いつもこの音源を冒頭に入れてる」）
 const LEAD = 0; // 声は0秒から（12/24 たいちさん「冒頭に声がないと離脱」。警告音は声に重ねる）
-const { T, SUBS, VOICE_END } = buildTiming(LINES, Object.fromEntries(Object.entries(VOICE).map(([k, v]) => [k, v + LEAD])), 69.34 + LEAD);
+const { T, SUBS, VOICE_END } = buildTiming(LINES, Object.fromEntries(Object.entries(VOICE).map(([k, v]) => [k, v + LEAD])), 78.19 + LEAD);
 export const K3_END = VOICE_END + 0.35;
 export const KYOIKU3_FRAMES = Math.ceil(K3_END * 30);
 
