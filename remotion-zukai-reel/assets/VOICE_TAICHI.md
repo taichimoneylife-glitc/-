@@ -37,3 +37,5 @@
 - v2 はこもる → たいちさん「前のクローンはだめ」。
 - v3：在職老齢年金（62秒）＋遺族年金2028（50秒）の本物のアフレコから作成。voice_id be86a1444aed4434832e1b6c35a0724e（private）。s3-pro・speed 1.2。
 - 軽い整え：highpass=f=80,lowshelf=f=250:g=-1.5,equalizer=f=2500:t=q:w=0.8:g=2.5,equalizer=f=4500:t=q:w=1:g=2,loudnorm=I=-16:TP=-1.5
+- v3 もそのままだと本物よりこもる（12/26 たいちさん）。試し中：VoiceFixer（こもった声の高い音を復元するAI・mode 0）→ highpass=f=80,lowshelf=f=250:g=-1,equalizer=f=2500:t=q:w=0.8:g=1.5,highshelf=f=8000:g=-6,loudnorm=I=-16:TP=-1.5
+  実行：uv run -q --python 3.10 --with voicefixer --with "numpy<2" python vf.py in.wav out.wav（44.1kHzのwavで入れる）
