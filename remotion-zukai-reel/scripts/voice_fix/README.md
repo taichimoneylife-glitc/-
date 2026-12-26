@@ -21,3 +21,9 @@
    match.txt＝本物との帯域の差を埋めるEQ（本物と同じ音色にそろえる）
 4. ana.py 本物 偽物 … 比べる（praat-parselmouth）
 結果：高さ 156Hz・F1 467Hz・CPPS 8.3 まで本物に近づいた。
+
+## 結果（12/26 たいちさん）
+- world.py（WORLDで作り直す）をかけると「逆にだめだめ」。**声を分解して作り直す処理は使わない**。数字が本物に近づいても、耳ではブツブツ・機械っぽくなる。
+- 良かったのは「AI補正（VoiceFixer）だけ」。そこから足すのは、壊れにくい処理だけにする：
+  - 4：AI補正 → match_vf.txt のEQ（音色だけ本物に合わせる）
+  - 5：4 ＋ rubberband=pitch=0.944:formant=preserved:pitchq=quality（1半音低く）
