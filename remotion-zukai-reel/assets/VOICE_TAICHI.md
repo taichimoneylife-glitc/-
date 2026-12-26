@@ -31,3 +31,9 @@
 クローンの声は本物のアフレコより低音が強く、1〜3kHz が 2〜3dB 弱い。つなぎ・間詰めのあと、loudnorm の前に必ずかける：
 `highpass=f=85,equalizer=f=180:t=q:w=1:g=-2.5,equalizer=f=350:t=q:w=1.2:g=-1.5,equalizer=f=2200:t=q:w=1:g=3,highshelf=f=5000:g=1.5,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120,loudnorm=I=-16:TP=-1.5:LRA=9`
 目安：本物（kabe/nisa/infure_narration）の帯域バランス 80-300:-3 / 300-1k:-4 / 1-3k:-10.5 / 3-6k:-21 / 6-12k:-29.5 に近づける。
+
+
+## クローン v3（12/26）
+- v2 はこもる → たいちさん「前のクローンはだめ」。
+- v3：在職老齢年金（62秒）＋遺族年金2028（50秒）の本物のアフレコから作成。voice_id be86a1444aed4434832e1b6c35a0724e（private）。s3-pro・speed 1.2。
+- 軽い整え：highpass=f=80,lowshelf=f=250:g=-1.5,equalizer=f=2500:t=q:w=0.8:g=2.5,equalizer=f=4500:t=q:w=1:g=2,loudnorm=I=-16:TP=-1.5
