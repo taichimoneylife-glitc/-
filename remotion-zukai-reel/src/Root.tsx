@@ -96,6 +96,7 @@ import { Kyoiku3Pop4, K3POP4_FRAMES } from "./moshi/Kyoiku3Pop4";
 import { Kyoiku3Pop5, K3POP5_FRAMES } from "./moshi/Kyoiku3Pop5";
 import { Kyoiku3Pop6, K3POP6_FRAMES } from "./moshi/Kyoiku3Pop6";
 import { Kyoiku3Pop7, K3POP7_FRAMES } from "./moshi/Kyoiku3Pop7";
+import { Kyoiku3Pop8, K3POP8_FRAMES } from "./moshi/Kyoiku3Pop8";
 import { Xmas1224, XMAS1224_FRAMES } from "./xmas/Xmas1224";
 import { RetireV3, RETIRE_V3_FRAMES } from "./RetireV3";
 import { RetireReport, RETIRE_REPORT_FRAMES } from "./RetireReport";
@@ -150,6 +151,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Kyoiku3" component={Kyoiku3Reel} durationInFrames={KYOIKU3_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Kyoiku3Pop" component={Kyoiku3Pop} durationInFrames={K3POP_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Kyoiku3Pop7" component={Kyoiku3Pop7} durationInFrames={K3POP7_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="Kyoiku3Pop8" component={Kyoiku3Pop8} durationInFrames={K3POP8_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Kyoiku3Pop6" component={Kyoiku3Pop6} durationInFrames={K3POP6_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Kyoiku3Pop5" component={Kyoiku3Pop5} durationInFrames={K3POP5_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Kyoiku3Pop4" component={Kyoiku3Pop4} durationInFrames={K3POP4_FRAMES} fps={30} width={1080} height={1920} />
