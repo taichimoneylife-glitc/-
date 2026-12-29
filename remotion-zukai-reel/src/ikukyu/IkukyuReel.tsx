@@ -27,7 +27,21 @@ const VOICE: Record<string, number> = {
   e1: 53.84, e2: 56.0, e3: 58.86, e4: 62.06, e5: 63.36,
 };
 const { T, SUBS } = buildTiming(LINES, VOICE, 65.9, 8, 0.3);
-export const IK_END = 65.9 + 0.38;
+// 12/29 声を録り直し版（「月の途中で取るのと」と「月末を含めて」の間が詰まった版）に差し替え。
+// 絵の時刻は前の声のまま書いてあるので、言葉の始まりどうしを結んで読み替える（old → new）
+const TP: [number, number][] = [
+  [0, 0], [1.04, 0.98], [1.72, 1.66], [2.24, 2.14], [3.24, 3.16], [3.86, 3.8], [5.4, 5.32], [6.6, 6.42], [8.44, 8.32], [9.12, 8.94], [9.88, 9.72],
+  [10.98, 11.08], [12.06, 12.02], [13.64, 13.8], [14.66, 14.78], [15.52, 15.92], [17.94, 18.2], [18.74, 18.92], [19.6, 19.78], [20.14, 20.34],
+  [21.84, 22.04], [22.16, 22.42], [23.22, 23.38], [24.6, 24.54], [26.1, 26.1], [26.38, 26.38], [27.86, 27.78], [28.18, 28.36], [29.7, 29.98],
+  [31.28, 31.48], [32.78, 32.98], [33.82, 34.02], [35.6, 35.82], [36.6, 36.78], [37.78, 38.26], [39.32, 39.6], [40.56, 40.82], [41.72, 42.02],
+  [42.52, 42.7], [44.02, 44.22], [45.68, 45.9], [46.22, 46.46], [47.6, 47.84], [48.14, 48.36], [49.24, 49.74], [50.32, 50.62], [51.0, 51.76],
+  [52.62, 52.92], [53.84, 54.1], [54.58, 54.82], [56.0, 56.32], [56.58, 56.88], [58.86, 59.04], [61.12, 61.34], [62.06, 62.38], [63.36, 63.88],
+  [64.02, 64.24], [65.9, 66.18],
+];
+const lin = (x: number, i: 0 | 1) => { const j = 1 - i; for (let k = 1; k < TP.length; k++) if (x <= TP[k][i]) { const [a, b] = [TP[k - 1], TP[k]]; return a[j] + (b[j] - a[j]) * ((x - a[i]) / Math.max(1e-6, b[i] - a[i])); } const b = TP[TP.length - 1]; return b[j] + (x - b[i]); };
+const n2o = (t: number) => (t <= 0 ? t : lin(t, 1));
+const o2n = (t: number) => (t <= 0 ? t : lin(t, 0));
+export const IK_END = 66.18 + 0.38;
 export const IKUKYU_FRAMES = Math.ceil(IK_END * 30);
 const TR = 20.14; // 図解の頭（「1つ目が」）
 
@@ -41,7 +55,7 @@ const eo = (x: number) => Easing.out(Easing.cubic)(Math.max(0, Math.min(1, x)));
 const ez = (t: number, a: number, b: number, from: number, to: number, e = EXPO) => interpolate(t, [a, b], [from, to], { ...clamp, easing: e });
 const popK = (t: number, at: number, d = 11, s = 150) => (t < at ? 0 : spr(F(t), at, d, s));
 const vis = (t: number, at: number, out?: number, fo = 0.25) => (t < at ? 0 : out === undefined ? 1 : interpolate(t, [out - fo, out], [1, 0], clamp));
-const useT = () => useCurrentFrame() / 30;
+const useT = () => n2o(useCurrentFrame() / 30);
 const pick = (...ns: string[]) => ns.find((n) => GEN_AVAILABLE.has(n)) ?? ns[0];
 const Pic: React.FC<{ n: string; h?: number; w?: number; style?: React.CSSProperties }> = ({ n, h, w, style }) => GEN_AVAILABLE.has(n)
   ? <Img src={staticFile(`gen/${n}.png`)} style={{ height: h ?? "auto", width: w ?? "auto", display: "block", ...style }} />
@@ -289,8 +303,8 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
       {word("2027年", 0.02, 580, 190, YEL, -4)}
       {word("育休を取る", 1.04, 790, 130, "#fff", 0)}
       {word("パパへ", 1.72, 970, 150, YEL, 3)}
-      <Burst at={0.1} x={540} y={580} c={YEL} n={16} r={420} />
-      <Burst at={1.75} x={540} y={970} c={YEL} n={14} r={360} seed={3} />
+      <Burst at={o2n(0.1)} x={540} y={580} c={YEL} n={16} r={420} />
+      <Burst at={o2n(1.75)} x={540} y={970} c={YEL} n={14} r={360} seed={3} />
       <div style={{ position: "absolute", left: 875 - 125, top: 1150 - 250, width: 250, height: 250, display: "flex", alignItems: "flex-end", justifyContent: "center", transform: `scale(${popK(t, 1.2, 9, 180)}) rotate(${Math.sin(t * 3) * 3}deg)`, transformOrigin: "50% 100%" }}><Pic n={DAD} h={235} /></div>
     </div>);
   }
@@ -762,7 +776,7 @@ const Flash: React.FC = () => {
 };
 const CapBox: React.FC = () => { const t = useT(); const o = interpolate(t, [TR, TR + 0.25], [0, 1], clamp); return o > 0 ? <div style={{ position: "absolute", left: 80, width: 770, top: 1360, height: 140, borderRadius: 40, background: CREAM, boxShadow: "0 8px 24px rgba(90,70,20,0.12)", opacity: o }} /> : null; };
 
-const sf = (file: string, t: number, volume = 0.13) => ({ file: `user/${file}`, at: F(t), volume });
+const sf = (file: string, t: number, volume = 0.13) => ({ file: `user/${file}`, at: F(o2n(t)), volume });
 const CUES = () => {
   const c = [
     sf("u02s", 1.04, 0.12), sf("u03s", 1.72, 0.13), sf("u02s", 2.45, 0.1), sf("u02s", 2.59, 0.1), sf("u02s", 2.73, 0.1),
@@ -799,6 +813,6 @@ export const IkukyuReel: React.FC = () => {
     <Flash />
     <Notes />
     <CapBox />
-    <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "80px 1372px", transform: "scale(0.82)" }}><TypeCap subs={SUBS} end={IK_END} from={TR} top={1372} /></div>
+    <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "80px 1372px", transform: "scale(0.82)" }}><TypeCap subs={SUBS.map(([a, x]) => [o2n(a), x] as [number, string])} end={IK_END} from={o2n(TR)} top={1372} /></div>
   </AbsoluteFill>;
 };
