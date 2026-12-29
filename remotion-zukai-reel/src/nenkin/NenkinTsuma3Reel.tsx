@@ -37,7 +37,7 @@ const N_END = VEND + 0.35;
 export const NT3_FRAMES = Math.ceil((N_END + OFF) * 30);
 const W = 1080;
 // 図解だけの版（12/29 たいちさん「解説しますまではこっちで作る。その後を全部図解で」）：声のファイルの ZS 秒から
-const ZS = 9.5;
+const ZS = 9.77; // 「解説します」の「ます」が残らないように（12/29）
 export const NTZ_FRAMES = Math.ceil((N_END - ZS) * 30);
 const FLOOR = 1150;
 // ── 小道具 ──
