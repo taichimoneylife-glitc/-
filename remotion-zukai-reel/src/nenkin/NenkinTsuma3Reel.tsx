@@ -355,6 +355,7 @@ const SC1: React.FC<{ t: number }> = ({ t }) => {
     {/* 妻：国民年金 */}
     {t >= 10.7 ? <Block3D x={WX} bottom={FLOOR} w={BW} h={140} p={PK} label="国民年金" amt="7万" fs={32} tf={dropTf(t, 10.7)} seed={3} glow={pulse(t, 13.62, 1.2)} /> : null}
     <Dust t={t} at={10.5} x={HX} y={FLOOR} w={BW} /><Dust t={t} at={11.0} x={WX} y={FLOOR} w={BW} />
+    <Pop t={t} at={11.2} out={14.6} x={540} y={560}><Pill bg={INK} fs={50}>夫婦で 約27万円</Pill></Pop>
     <Pop t={t} at={13.62} out={16.4} x={WX} y={FLOOR - 200}><Pill bg={GRN} fs={40}>✓ そのまま</Pill></Pop>
     <Slam t={t} at={16.85} out={18.4} x={650} y={600}><BigTxt fs={88}>全部なくなる</BigTxt></Slam>
     <Slam t={t} at={18.8} out={20.0} x={650} y={600}><BigTxt fs={110}>4分の1</BigTxt></Slam>
@@ -620,7 +621,6 @@ const Diagram: React.FC<{ zukai?: boolean }> = ({ zukai }) => {
       <SC1 t={t} /><SDiff t={t} /><SC2 t={t} /><SCalc t={t} /><SDake t={t} /><SVs t={t} /><STsu t={t} /><SMato t={t} />
     </AbsoluteFill>; })()}
     <Speed t={t} a={16.85} b={17.6} x={420} y={900} c={INK} /><Speed t={t} a={18.85} b={19.6} x={420} y={860} c={INK} /><Speed t={t} a={54.6} b={55.3} x={290} y={980} c={INK} />
-    <Navi t={t} />
     {NOTES.map(([a, b, x], i) => <Note key={i} t={t} a={a} b={b}>{x}</Note>)}
     {capOn ? <div style={{ position: "absolute", left: 80, top: 1340, width: 760, height: 146, background: "rgba(255,253,246,0.97)", border: `4px solid ${INK}`, borderRadius: 26, boxShadow: "0 8px 0 rgba(46,44,38,0.18)" }} /> : null}
     <div style={{ position: "absolute", left: -20, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.89)" }}><TypeCap subs={zukai ? SUBS.filter(([a]) => a >= VOICE.b1) : SUBS} end={N_END} top={1356} /></div>
