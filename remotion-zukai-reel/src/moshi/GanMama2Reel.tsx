@@ -150,7 +150,7 @@ const Prem: React.FC = () => {
 
 // ════════ 2) SNSの投稿 ════════
 const Sns: React.FC = () => {
-  const t = now();
+  const fr = useCurrentFrame(); const t = tt(fr);
   return <Scene k="sns">
     <Abs x={500} y={290}><div style={{ width: 460, height: 680, borderRadius: 56, background: INK, padding: 18, boxSizing: "border-box", boxShadow: "0 16px 30px rgba(90,70,20,0.2)" }}>
       <div style={{ width: "100%", height: "100%", borderRadius: 40, background: "#F6F7FB", position: "relative", overflow: "hidden" }}>
@@ -159,7 +159,7 @@ const Sns: React.FC = () => {
           <div style={{ background: "#fff", borderRadius: 26, padding: "22px 22px 18px", boxShadow: "0 6px 14px rgba(0,0,0,0.08)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}><div style={{ width: 58, height: 58, borderRadius: "50%", background: "#C9CED9" }} /><div style={{ width: 150, height: 18, borderRadius: 9, background: "#D9DCE5" }} /></div>
             <div style={{ marginTop: 18, ...K, fontSize: 38, color: INK, lineHeight: 1.35 }}>高額療養費が<br />あるから</div>
-            <div style={{ marginTop: 6, ...K, fontSize: 44, color: RED, lineHeight: 1.3, opacity: t > 8.64 ? 1 : 0, transform: `scale(${t > 8.64 ? punch(useCurrentFrame(), 8.64, 0.08) : 1})`, transformOrigin: "0% 50%" }}>保険はいらない</div>
+            <div style={{ marginTop: 6, ...K, fontSize: 44, color: RED, lineHeight: 1.3, opacity: t > 8.64 ? 1 : 0, transform: `scale(${t > 8.64 ? punch(fr, 8.64, 0.08) : 1})`, transformOrigin: "0% 50%" }}>保険はいらない</div>
             <div style={{ marginTop: 16, display: "flex", gap: 24, alignItems: "center", ...K, fontSize: 30, color: PINK }}>
               <span>♥ <Count at={8.9} to={12480} dur={1.3} style={{ fontSize: 30, color: PINK }} /></span>
               <span style={{ color: SUB }}>↻ <Count at={9.1} to={3210} dur={1.2} style={{ fontSize: 30, color: SUB }} /></span>
