@@ -221,9 +221,19 @@ const Band: React.FC<{ t: number; at: number; label: string; title: string; c: s
   </div>;
 };
 // 注記（30px以上・背景つき）
+const NOTES: [number, number, string][] = [
+  [9.7, 17.3, "※夫婦とも65歳以上・国民年金は満額（約7万円）で計算"],
+  [17.3, 24.3, "※夫の厚生年金＝定期便の老齢厚生年金（加給年金は含まない）"],
+  [24.5, 31, "※金額は例（夫の厚生年金×4分の3で計算）"],
+  [31.2, 37.3, "※夫婦とも65歳以上・妻が生計を維持されていた場合"],
+  [37.4, 50.6, "※65歳以上の妻の遺族厚生年金（日本年金機構）"],
+  [56.6, 60.2, "※夫の厚生年金10万円の例"],
+  [60.4, 63.9, "※50歳未満の定期便は、これまでの加入実績の額"],
+  [63.9, 99, "※2028年4月の見直しは主に60歳未満が対象（この計算は変わらない）"],
+];
 const Note: React.FC<{ t: number; a: number; b: number; children: React.ReactNode }> = ({ t, a, b, children }) => {
-  const o = vis(t, a, b, 0.2); if (o <= 0) return null;
-  return <div style={{ position: "absolute", left: 80, top: 1262, maxWidth: 920, background: "rgba(255,253,246,0.95)", border: `3px solid ${SUB}`, borderRadius: 12, padding: "4px 14px", ...K, fontSize: 30, color: INK, opacity: o * Math.min(1, (t - a) / 0.2) }}>{children}</div>;
+  const o = vis(t, a, b, 0.2) * Math.max(0, 1 - (camAt(t).z - 1) * 40); if (o <= 0) return null;
+  return <div style={{ position: "absolute", left: 80, bottom: 1920 - 1328, maxWidth: 920, background: "rgba(255,253,246,0.95)", border: `3px solid ${SUB}`, borderRadius: 12, padding: "4px 14px", ...K, fontSize: 30, color: INK, opacity: o * Math.min(1, (t - a) / 0.2) }}>{children}</div>;
 };
 // 吹き出し（しっぽつき）
 const Bubble: React.FC<{ t: number; at: number; out?: number; x: number; y: number; tail?: "l" | "r" | "b" | "bl" | "br"; fs?: number; children: React.ReactNode; c?: string }> = ({ t, at, out, x, y, tail = "b", fs = 50, children, c = "#fff" }) => {
@@ -349,8 +359,6 @@ const SC1: React.FC<{ t: number }> = ({ t }) => {
     <Slam t={t} at={16.85} out={18.4} x={650} y={600}><BigTxt fs={88}>全部なくなる</BigTxt></Slam>
     <Slam t={t} at={18.8} out={20.0} x={650} y={600}><BigTxt fs={110}>4分の1</BigTxt></Slam>
     <Slam t={t} at={22.14} out={22.42} x={600} y={620}><BigTxt c={GRN} fs={88}>4分の3だけ</BigTxt></Slam>
-    <Note t={t} a={9.7} b={17.3}>※夫婦とも65歳以上・国民年金は満額（約7万円）で計算</Note>
-    <Note t={t} a={17.3} b={24.3}>※夫の厚生年金＝定期便の老齢厚生年金（加給年金は含まない）</Note>
     <BigShow t={t} a={22.42} b={24.2}>
       <Big fs={76}>夫の年金 <span style={{ color: GOLD }}>約20万円</span></Big>
       <Big fs={70}>↓</Big>
@@ -386,7 +394,6 @@ const SDiff: React.FC<{ t: number }> = ({ t }) => {
     <Panel t={t} x={70} at={24.45} from={-1} on={leftOn} dk={dk(25.4, 26.2)} v={10} dropAt={24.95} resAt={26.4} />
     <Panel t={t} x={560} at={24.6} from={1} on={rightOn} dk={dk(24.9, 25.4)} v={15} dropAt={25.35} resAt={26.6} />
     <Pop t={t} at={27.46} x={540} y={740}><div style={{ background: RED, color: "#fff", border: `5px solid ${INK}`, borderRadius: 24, padding: "10px 30px", ...K, fontSize: 56, boxShadow: "0 8px 0 rgba(46,44,38,0.85)" }}>差は 月約3.7万円</div></Pop>
-    <Note t={t} a={24.5} b={31}>※金額は例（夫の厚生年金×4分の3で計算）</Note>
     <BigShow t={t} a={29.55} b={30.95} coins>
       <Big fs={90}>年間で</Big>
       <Big fs={190} c={GOLD}>約{cnt(t, 29.62, 0.6, 0, 45)}万円</Big>
@@ -407,8 +414,7 @@ const SC2: React.FC<{ t: number }> = ({ t }) => <Scene t={t} id="c2">
   {t >= 32.5 ? <Block3D x={WX} bottom={FLOOR} w={BW} h={140} p={PK} label="国民年金" amt="7万" fs={32} tf={dropTf(t, 32.5)} seed={3} /> : null}
   {t >= 33.25 ? <Block3D x={WX} bottom={FLOOR - 140} w={BW} h={120} p={PG2} label="厚生年金" amt="6万" fs={30} tf={dropTf(t, 33.25)} seed={4} glow={Math.max(pulse(t, 33.6, 0.8), pulse(t, 35.25, 1.4))} /> : null}
   <Dust t={t} at={32.2} x={HX} y={FLOOR} w={BW} /><Dust t={t} at={32.8} x={WX} y={FLOOR} w={BW} />
-  <Pop t={t} at={35.3} x={WX} y={FLOOR - 320}><Pill bg={GRN} fs={40}>① まず自分の分</Pill></Pop>
-  <Note t={t} a={31.2} b={37.3}>※夫婦とも65歳以上・妻が生計を維持されていた場合</Note>
+  <Pop t={t} at={35.3} x={WX - 40} y={FLOOR - 470}><Pill bg={GRN} fs={40}>① まず自分の分</Pill></Pop>
     </Stage>
   </Scene>;
 
@@ -431,11 +437,10 @@ const SCalc: React.FC<{ t: number }> = ({ t }) => {
       {t >= 37.6 ? <Block3D x={AX} bottom={FLOOR} w={CW} h={300 * aGrow * Math.min(1, popK(t, 37.6))} p={PG} label={aGrow < 0.8 ? "4分の3" : "夫の厚生"} amt={aGrow < 0.8 ? "7.5万" : "10万"} fs={30} seed={5} /> : null}
       <Pop t={t} at={37.5} x={AX} y={FLOOR - 360}><Pill bg="#3B82C4" fs={44}>A</Pill></Pop>
     </div>
-    <Pop t={t} at={39.56} out={42.9} x={(AX + BX) / 2} y={FLOOR - 420}><BigTxt c={INK} fs={70}>か</BigTxt></Pop>
     {/* B：夫の半分＋妻の半分（後で妻の分の後ろへ動いて、はみ出た所が上乗せ） */}
     <div style={{ position: "absolute", inset: 0, opacity: bFade }}>
-      {t >= 39.9 ? <Block3D x={bx} bottom={FLOOR} w={CW} h={150} p={PG} label="夫の半分" amt="5万" fs={26} tf={dropTf(t, 39.9)} seed={6} glow={pulse(t, 42.92, 0.8)} /> : null}
-      {t >= 40.9 ? <Block3D x={bx} bottom={FLOOR - 150} w={CW} h={90} p={PG2} label="妻の半分 3万" fs={24} tf={dropTf(t, 40.9)} seed={7} /> : null}
+      {t >= 39.9 ? <Block3D x={bx} bottom={FLOOR} w={CW} h={150} p={PG} label={slide > 0 ? "" : "夫の半分"} amt={slide > 0 ? "" : "5万"} fs={26} tf={dropTf(t, 39.9)} seed={6} glow={pulse(t, 42.92, 0.8)} /> : null}
+      {t >= 40.9 ? <Block3D x={bx} bottom={FLOOR - 150} w={CW} h={90} p={PG2} label={slide > 0 ? "" : "妻の半分 3万"} fs={24} tf={dropTf(t, 40.9)} seed={7} /> : null}
       <Pop t={t} at={39.8} out={43.6} x={BX} y={FLOOR - 360}><Pill bg="#E0663A" fs={44}>B</Pill></Pop>
       <Pop t={t} at={42.32} out={43.6} x={BX} y={FLOOR - 290}><Pill bg={INK} fs={40}>8万</Pill></Pop>
       {t >= 42.92 && t < 43.6 ? <div style={{ position: "absolute", left: BX - 45, top: FLOOR - 470, transform: `scale(${popK(t, 42.92)}) rotate(${Math.sin(t * 6) * 5}deg)` }}><Crown /></div> : null}
@@ -449,7 +454,6 @@ const SCalc: React.FC<{ t: number }> = ({ t }) => {
     <Pop t={t} at={46.1} x={640} y={760}><div style={{ background: "#fff", border: `5px solid ${INK}`, borderRadius: 24, padding: "8px 24px", ...K, fontSize: 46, color: INK, boxShadow: "0 8px 0 rgba(46,44,38,0.2)" }}>8万 − 6万 ＝ <span style={{ color: GRN }}>上乗せ 2万</span></div></Pop>
     <Ring t={t} at={48.6} x={AX} y={FLOOR - 150} w={230} h={360} />
     <Ring t={t} at={49.94} x={OX} y={FLOOR - 110} w={230} h={260} />
-    <Note t={t} a={37.4} b={50.6}>※65歳以上の妻の遺族厚生年金（日本年金機構）</Note>
       </Stage>
   </Scene>;
 };
@@ -482,13 +486,13 @@ const SVs: React.FC<{ t: number }> = ({ t }) => {
       <Cracks t={t} at={54.45} x={290} bottom={FLOOR} w={210} h={340} />
       <Shatter t={t} at={54.65} x={290} bottom={FLOOR} w={210} h={140} p={PK} />
       <Shatter t={t} at={54.65} x={290} bottom={FLOOR - 140} w={210} h={200} p={PG} />
-      <Pop t={t} at={53.56} x={290} y={FLOOR - 420}><BigTxt c={RED} fs={96}>17万円</BigTxt></Pop>
+      <Pop t={t} at={53.56} x={290} y={FLOOR - 470}><BigTxt c={RED} fs={96}>17万円</BigTxt></Pop>
     </div>
     <div style={{ position: "absolute", inset: 0, ...dimF(false, 1 - swap) }}>
       <Pop t={t} at={52.95} x={790} y={570}><Pill bg={GRN} fs={46}>増える</Pill></Pop>
       {t >= 55.68 ? <Block3D x={790} bottom={FLOOR} w={210} h={44} p={PA} label="" tf={dropTf(t, 55.68)} seed={3} /> : null}
       {t >= 55.68 ? <div style={{ position: "absolute", left: 790 - 70, top: FLOOR - 230, transform: `scale(${popK(t, 55.75)})` }}><Coin s={140} spin={t * 4} /></div> : null}
-      <Pop t={t} at={55.75} x={790} y={FLOOR - 420}><BigTxt c={GRN} fs={96}>2万円</BigTxt></Pop>
+      <Pop t={t} at={55.75} x={790} y={FLOOR - 470}><BigTxt c={GRN} fs={96}>2万円</BigTxt></Pop>
       <Sparks t={t} at={55.8} x={790} y={FLOOR - 160} />
     </div>
       </Stage>
@@ -508,10 +512,8 @@ const STsu: React.FC<{ t: number }> = ({ t }) => {
       {c.add > 0 ? <Block3D x={c.x} bottom={FLOOR - c.own * P} w={170} h={c.add * P} p={PA} tf={dropTf(t, c.at + 0.15)} seed={i + 4} /> : null}
       <Pop t={t} at={c.at + 0.25} x={c.x} y={FLOOR - c.own * P - c.add * P - 70}><Pill bg={c.add ? GRN : SUB} fs={34}>上乗せ {c.add ? `${c.add}万` : "0円"}</Pill></Pop>
     </React.Fragment> : null)}
-    {up > 0 ? <svg width={W} height={1920} style={{ position: "absolute", left: 0, top: 0 }}><path d={`M 200 ${FLOOR - 40} L 860 ${FLOOR - 230}`} stroke={GRN} strokeWidth={14} strokeLinecap="round" fill="none" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - up} opacity={0.85} /></svg> : null}
     <Slam t={t} at={59.56} x={720} y={560} rot={-4}><BigTxt fs={100}>上乗せ↓</BigTxt></Slam>
     {dn > 0 ? <svg width={W} height={1920} style={{ position: "absolute", left: 0, top: 0 }}><path d={`M 250 ${FLOOR - 330} Q 560 ${FLOOR - 420} 830 ${FLOOR - 330}`} stroke={RED} strokeWidth={10} strokeDasharray="20 12" fill="none" opacity={dn} /></svg> : null}
-    <Note t={t} a={56.6} b={60.2}>※夫の厚生年金10万円の例</Note>
       </Stage>
   </Scene>;
 };
@@ -533,9 +535,7 @@ const SMato: React.FC<{ t: number }> = ({ t }) => {
     <Ring t={t} at={63.58} x={480} y={1040} w={260} h={120} />
     <Pop t={t} at={63.1} x={330} y={800}><Pill bg={RED} fs={32}>夫の厚生年金</Pill></Pop>
     <Pop t={t} at={63.6} x={560} y={1150}><Pill bg={RED} fs={32}>自分の厚生年金</Pill></Pop>
-    <Who t={t} at={60.6} x={850} bottom={FLOOR} h={520} seq={[["taichi_full_thumbs_up", 0], ["taichi_full_circle_ok", 64.4]]} from={1} />
-    <Note t={t} a={60.4} b={63.9}>※50歳未満の定期便は、これまでの加入実績の額</Note>
-    <Note t={t} a={63.9} b={99}>※2028年4月の見直しは主に60歳未満が対象。65歳以上のこの計算は変わらない</Note>
+    <Who t={t} at={60.6} x={850} bottom={FLOOR} h={430} seq={[["taichi_full_thumbs_up", 0], ["taichi_full_circle_ok", 64.4]]} from={1} />
   </Scene>;
 };
 
@@ -573,7 +573,7 @@ const NAVI: [number, string][] = [
   [31.1, "taichi_idea"], [32.0, "talk"], [37.4, "taichi_think_chin"], [38.4, "talk"], [42.9, "taichi_idea"], [43.6, "talk"], [45.8, "taichi_happy_big"], [46.7, "talk"],
   [52.7, "taichi_worry"], [53.5, "talk"], [55.6, "taichi_sad"], [56.5, "taichi_point_up"], [57.2, "talk"], [59.5, "taichi_worry"],
 ];
-const NAVI_OFF: [number, number][] = [[22.42, 31.1], [50.6, 56.45], [60.2, 99]];
+const NAVI_OFF: [number, number][] = [[22.42, 31.4], [50.6, 56.7], [60.2, 99]];
 const BUB: [number, number, React.ReactNode][] = [
   [9.9, 12.2, <>夫婦の年金は <span style={{ color: RED }}>約27万円</span></>],
   [13.7, 14.6, <>妻の分は <span style={{ color: GRN }}>そのまま</span>！</>],
@@ -621,6 +621,7 @@ const Diagram: React.FC<{ zukai?: boolean }> = ({ zukai }) => {
     </AbsoluteFill>; })()}
     <Speed t={t} a={16.85} b={17.6} x={420} y={900} c={INK} /><Speed t={t} a={18.85} b={19.6} x={420} y={860} c={INK} /><Speed t={t} a={54.6} b={55.3} x={290} y={980} c={INK} />
     <Navi t={t} />
+    {NOTES.map(([a, b, x], i) => <Note key={i} t={t} a={a} b={b}>{x}</Note>)}
     {capOn ? <div style={{ position: "absolute", left: 80, top: 1340, width: 760, height: 146, background: "rgba(255,253,246,0.97)", border: `4px solid ${INK}`, borderRadius: 26, boxShadow: "0 8px 0 rgba(46,44,38,0.18)" }} /> : null}
     <div style={{ position: "absolute", left: -20, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.89)" }}><TypeCap subs={zukai ? SUBS.filter(([a]) => a >= VOICE.b1) : SUBS} end={N_END} top={1356} /></div>
   </AbsoluteFill>;
