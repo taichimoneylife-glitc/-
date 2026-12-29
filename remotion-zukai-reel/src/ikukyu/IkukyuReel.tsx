@@ -210,7 +210,7 @@ const IntroBg: React.FC<{ t: number }> = ({ t }) => {
 };
 // 字幕（太いフチ・*黄色*・上）
 const ICAP: [number, [string, number][], number?][] = [
-  [0, [["2027年", 0.0], ["育休を取る", 1.04], ["*パパ*", 1.72]]],
+  [0, []],
   [2.24, [["取り方を", 2.24], ["間違えると", 2.72], ["*大損*します", 3.24]]],
   [3.86, [["育休を", 3.86], ["取りたいけど", 4.56]]],
   [5.4, [["給料が", 5.4], ["*減る*のが", 5.86], ["不安", 6.3]]],
@@ -275,42 +275,49 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
   if (t > TR + 0.5) return null;
   const el: React.ReactNode[] = [];
   const DAD = pick("ik_dad_baby", "kn18_family_baby");
-  // S0 2027年の育休パパ：カレンダーの年がめくれて2027へ
+  // S0 緑のボードに「2027年／育休を取る／パパへ」を1語ずつ打ち込む（12/29 冒頭を強く）
   let o = win(t, 0, 2.24);
   if (o > 0) {
-    const s = popK(t, 0.05, 10, 160);
+    const s = popK(t, 0.0, 9, 200);
+    const word = (txt: string, at: number, y: number, fs: number, c: string, rot: number) => {
+      if (t < at) return null;
+      const q = t - at, sc = interpolate(q, [0, 0.09, 0.16, 0.24], [3.2, 0.9, 1.06, 1], clamp);
+      return <div style={{ position: "absolute", left: 540, top: y, transform: `translate(-50%,-50%) scale(${sc}) rotate(${rot}deg)`, opacity: Math.min(1, q / 0.05), ...K, fontSize: fs, color: c, WebkitTextStroke: `${Math.round(fs * 0.12)}px ${INK}`, paintOrder: "stroke fill", whiteSpace: "nowrap", textShadow: `0 ${fs * 0.07}px 0 ${INK}` }}>{txt}</div>;
+    };
     el.push(<div key="s0" style={{ opacity: o }}>
-      <div style={{ position: "absolute", left: 620 - 300, top: 1080 - 600, width: 600, height: 600, display: "flex", alignItems: "flex-end", justifyContent: "center", transform: `scale(${0.5 + 0.5 * s}) translateY(${Math.sin(t * 2.4) * 6}px)`, transformOrigin: "50% 100%" }}>
-        <div style={{ position: "absolute", left: 40, top: 60, width: 520, height: 520, borderRadius: "50%", background: "rgba(255,255,255,0.9)", border: `7px solid ${INK}` }} />
-        <Pic n={DAD} h={540} style={{ position: "relative" }} />
-      </div>
-      {(() => {
-        const yr = t < 0.15 ? 2024 : Math.min(2027, 2024 + Math.floor((t - 0.15) / 0.22) + 1);
-        const fl = t < 0.82 ? ((t - 0.15) % 0.22) / 0.22 : 1;
-        const k2 = popK(t, 0.02, 9, 200);
-        return <Board x={255} y={640} w={290} h={290} s={k2 * (1 + 0.12 * Math.max(0, 1 - (t - 0.82) / 0.3) * (t > 0.82 ? 1 : 0))} r={-6}>
-          <div style={{ height: 84, background: RED, borderBottom: `6px solid ${INK}` }} />
-          <div style={{ ...K, fontSize: 96, color: INK, textAlign: "center", lineHeight: "190px", transform: `scaleY(${t < 0.82 ? Math.abs(Math.cos(fl * Math.PI)) * 0.6 + 0.4 : 1})` }}>{yr}</div>
-        </Board>;
-      })()}
-      <Burst at={0.85} x={255} y={640} c={YEL} n={14} r={220} />
-      {t > 1.72 ? <div style={{ position: "absolute", left: 230, top: 880, transform: `translate(-50%,-50%) scale(${spr(F(t), 1.72, 8, 240)}) rotate(-6deg)` }}><Pill bg={GRN} fs={50}>育休パパ</Pill></div> : null}
+      <div style={{ position: "absolute", left: 125, top: 440, width: 830, height: 640, background: "#1F6B45", border: `16px solid #B98C4E`, outline: `6px solid ${INK}`, borderRadius: 28, boxShadow: `0 16px 0 ${INK}`, transform: `scale(${0.4 + 0.6 * s}) rotate(${(1 - s) * -8}deg)`, transformOrigin: "50% 50%", backgroundImage: "radial-gradient(rgba(255,255,255,0.07) 2px, transparent 3px)", backgroundSize: "30px 30px" }} />
+      {word("2027年", 0.02, 580, 190, YEL, -4)}
+      {word("育休を取る", 1.04, 790, 130, "#fff", 0)}
+      {word("パパへ", 1.72, 970, 150, YEL, 3)}
+      <Burst at={0.1} x={540} y={580} c={YEL} n={16} r={420} />
+      <Burst at={1.75} x={540} y={970} c={YEL} n={14} r={360} seed={3} />
+      <div style={{ position: "absolute", left: 875 - 125, top: 1150 - 250, width: 250, height: 250, display: "flex", alignItems: "flex-end", justifyContent: "center", transform: `scale(${popK(t, 1.2, 9, 180)}) rotate(${Math.sin(t * 3) * 3}deg)`, transformOrigin: "50% 100%" }}><Pic n={DAD} h={235} /></div>
     </div>);
   }
-  // S1 取り方を間違えると大損：カレンダーに✕ → 財布からコインが飛ぶ → 大損
+  // S1 取り方を間違えると → 「大損」を画面いっぱいにパーン
   o = win(t, 2.24, 3.86);
   if (o > 0) {
-    const s = popK(t, 2.26, 10, 170);
+    const s = popK(t, 2.26, 9, 200);
+    const hit = 3.24, blown = ez(t, hit, hit + 0.25, 0, 1);
     el.push(<div key="s1" style={{ opacity: o }}>
-      <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 1920, transform: `scale(${0.5 + 0.5 * s})`, transformOrigin: "400px 700px" }}>
-        <Cal x={400} y={520} w={560} ch={70} fs={32} title="1か月" hl={() => 0} />
-        {[12, 13, 14].map((d, i) => { const at = 2.45 + i * 0.14; if (t < at) return null; const p = calXY(400, 520, 560, 70, d); const q = interpolate(t - at, [0, 0.08, 0.14], [2.2, 0.9, 1], clamp);
-          return <div key={d} style={{ position: "absolute", left: p.x, top: p.y, transform: `translate(-50%,-50%) scale(${q}) rotate(-8deg)`, ...K, fontSize: 84, color: RED, WebkitTextStroke: "6px #fff", paintOrder: "stroke fill", lineHeight: 1 }}>✕</div>; })}
+      <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 1920, transform: `scale(${(0.4 + 0.6 * s) * (1 - 0.12 * blown)}) rotate(${(1 - s) * 10 - 4 * blown}deg)`, transformOrigin: "540px 760px", filter: blown > 0 ? `brightness(${1 - 0.25 * blown})` : undefined }}>
+        <Cal x={400} y={500} w={580} ch={74} fs={34} title="1か月" hl={() => 0} />
+        {[12, 13, 14].map((d, i) => { const at = 2.4 + i * 0.12; if (t < at) return null; const p = calXY(400, 500, 580, 74, d); const q = interpolate(t - at, [0, 0.07, 0.13], [2.6, 0.9, 1], clamp);
+          return <div key={d} style={{ position: "absolute", left: p.x, top: p.y, transform: `translate(-50%,-50%) scale(${q}) rotate(-8deg)`, ...K, fontSize: 96, color: RED, WebkitTextStroke: "7px #fff", paintOrder: "stroke fill", lineHeight: 1 }}>✕</div>; })}
+        <div style={{ position: "absolute", left: 840 - 130, top: 700, transform: `scale(${popK(t, 2.5)}) rotate(${t > 2.8 ? Math.sin(t * 34) * 6 : 0}deg)` }}><Pic n="ic_wallet_coins" h={250} /></div>
       </div>
-      <div style={{ position: "absolute", left: 830 - 130, top: 760, transform: `scale(${popK(t, 2.5)}) rotate(${t > 2.9 ? Math.sin(t * 30) * 4 * Math.max(0, 1 - (t - 2.9) / 0.8) : 0}deg)` }}><Pic n="ic_wallet_coins" h={240} /></div>
-      <Stream t={t} at={2.9} n={12} a={[830, 820]} b={[980, 1250]} h={380} gap={0.05} s={58} dur={0.6} />
-      <Slam t={t} at={3.24} x={560} y={930} rot={-7}><BigTxt fs={210}>大損</BigTxt></Slam>
-      <Sparks t={t} at={3.3} x={560} y={930} c={RED} n={12} r={300} />
+      <Stream t={t} at={2.8} n={8} a={[840, 800]} b={[960, 1200]} h={300} gap={0.05} s={56} dur={0.5} />
+      {/* 大損：画面いっぱい */}
+      {t >= hit ? (() => {
+        const q = t - hit, sc = interpolate(q, [0, 0.1, 0.18, 0.28], [4, 0.88, 1.08, 1], clamp) * (1 + 0.025 * Math.sin(q * 14));
+        return <div style={{ position: "absolute", left: 540, top: 820, transform: `translate(-50%,-50%) scale(${sc}) rotate(${interpolate(q, [0, 0.12], [-22, -6], clamp)}deg)`, opacity: Math.min(1, q / 0.04) }}>
+          <div style={{ ...K, fontSize: 400, color: RED, WebkitTextStroke: `46px #fff`, paintOrder: "stroke fill", lineHeight: 1, whiteSpace: "nowrap", filter: `drop-shadow(0 18px 0 ${INK})` }}>大損</div>
+        </div>;
+      })() : null}
+      <Sparks t={t} at={hit + 0.05} x={540} y={820} c={RED} n={18} r={700} />
+      <Sparks t={t} at={hit + 0.12} x={540} y={820} c="#fff" n={12} r={520} />
+      {Array.from({ length: 18 }, (_, i) => { const q = t - hit - 0.05; if (q < 0 || q > 0.8) return null; const a = (i / 18) * Math.PI * 2 + 0.2, v = 900 + rnd(i) * 500;
+        return <div key={i} style={{ position: "absolute", left: 540 + Math.cos(a) * v * q - 30, top: 820 + Math.sin(a) * v * q + 900 * q * q - 30, opacity: 1 - q / 0.8 }}><Coin s={60} spin={q * 20 + i} /></div>; })}
     </div>);
   }
   // S2 育休を取りたい：パパ＋カレンダーに「育休」の帯
@@ -343,6 +350,7 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
       </Board>
       {t > 5.95 ? <div style={{ position: "absolute", left: 830, top: 860, transform: `translate(-50%,-50%) translateY(${(t - 5.95) * 30}px) scale(${spr(F(t), 5.95, 8, 220)})`, ...K, fontSize: 130, color: RED, WebkitTextStroke: "10px #fff", paintOrder: "stroke fill" }}>↓</div> : null}
       <Stream t={t} at={6.0} n={6} a={[680, 860]} b={[760, 1180]} h={80} gap={0.06} s={46} dur={0.5} />
+      <Slam t={t} at={5.86} x={540} y={505} rot={-5}><BigTxt fs={120}>手取りダウン</BigTxt></Slam>
     </div>);
   }
   // S4 そう思っているパパも多い：不安顔のパパが3人に
@@ -381,15 +389,15 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
         {t >= 10.2 ? (() => { const p = calXY(540, y0, 780, 72, 31); return <Ring t={t} at={10.2} x={p.x} y={p.y} r={46} c={t >= 14.66 ? GRN : SUB} />; })() : null}
         {t >= 10.3 ? (() => { const p = calXY(540, y0, 780, 72, 31); return <div style={{ position: "absolute", left: p.x + 60, top: p.y - 6, transform: `translate(-50%,-50%) scale(${popK(t, 10.3)})` }}><Pill bg={t >= 14.66 ? GRN : SUB} fs={30}>月末</Pill></div>; })() : null}
       </div>
-      {t >= 9.88 && t < 10.98 ? <Pop t={t} at={9.88} x={540} y={980}><Pill bg={GOLDD} fs={48}>数日だけ</Pill></Pop> : null}
+      {t >= 9.88 && t < 10.98 ? <Slam t={t} at={9.88} x={540} y={990} rot={-4}><Pill bg={GOLDD} fs={64}>数日だけ</Pill></Slam> : null}
       {t >= 11.1 && t < brk ? <>
         <Block3D x={540} bottom={blkB} w={460} h={bh} p={PR} label="社会保険料" fs={44} tf={`translateY(${dropY(t, 11.1, 160)}px) scale(${1 + squash(t, 11.4)}, ${1 - squash(t, 11.4)})`} />
         <Dust t={t} at={11.4} x={540} y={blkB} w={460} />
       </> : null}
       {t >= 14.85 && t < brk ? <Cracks t={t} at={14.85} x={540} bottom={blkB} w={460} h={bh} /> : null}
       <Shatter t={t} at={brk} x={540} bottom={blkB} w={460} h={bh} p={PR} />
-      <Slam t={t} at={12.4} out={13.64} x={560} y={1000} rot={-8}><div style={{ background: "#fff", border: `10px solid ${RED}`, borderRadius: 24, padding: "4px 30px" }}><BigTxt fs={110}>免除なし</BigTxt></div></Slam>
-      {t >= brk + 0.1 ? <Slam t={t} at={brk + 0.1} x={540} y={1000} rot={-4}><BigTxt c={GRN} fs={110}>免除！</BigTxt></Slam> : null}
+      <Slam t={t} at={12.4} out={13.64} x={560} y={1000} rot={-8}><div style={{ background: "#fff", border: `10px solid ${RED}`, borderRadius: 24, padding: "4px 30px" }}><BigTxt fs={150}>免除なし</BigTxt></div></Slam>
+      {t >= brk + 0.1 ? <Slam t={t} at={brk + 0.1} x={540} y={1000} rot={-4}><BigTxt c={GRN} fs={150}>免除！</BigTxt></Slam> : null}
       <Sparks t={t} at={brk + 0.1} x={540} y={1000} c={YEL} n={12} r={260} />
     </div>);
   }
@@ -413,7 +421,7 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
         <circle cx={cx} cy={cy} r={30} fill={INK} />
       </svg>
       <Slam t={t} at={16.6} x={810} y={650} rot={10}><div style={{ width: 170, height: 170, borderRadius: "50%", background: GRN, border: `8px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 110, color: "#fff" }}>✓</div></Slam>
-      <Pop t={t} at={16.9} x={300} y={650}><Pill bg={GRN} fs={44}>ほぼ そのまま</Pill></Pop>
+      <Slam t={t} at={16.1} x={330} y={650} rot={-6}><Pill bg={GRN} fs={54}>ほぼ そのまま</Pill></Slam>
     </div>);
   }
   // S9 2つのポイント
@@ -432,9 +440,14 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
       })}
     </div>);
   }
-  const hits = [3.24, 12.4, 15.2];
-  let sh = 0; hits.forEach((h) => { const d = t - h; if (d > 0 && d < 0.3) sh += Math.sin(d * 60) * 14 * (1 - d / 0.3); });
-  return <div style={{ position: "absolute", inset: 0, transform: `translate(${sh}px, ${sh * 0.4}px)` }}>{el}</div>;
+  const hits: [number, number][] = [[0.02, 10], [1.04, 8], [1.72, 10], [2.4, 6], [3.24, 30], [5.86, 12], [12.4, 18], [15.2, 16], [16.6, 10]];
+  let sh = 0; hits.forEach(([h, a]) => { const d = t - h; if (d > 0 && d < 0.35) sh += Math.sin(d * 60) * a * (1 - d / 0.35); });
+  // 行が変わるたびにグッと寄って戻る
+  let si = 0; IB.forEach((b, j) => { if (t >= b[0]) si = j; });
+  const pq = t - IB[si][0], punch = si === 0 ? 0 : Math.exp(-pq * 7) * (pq < 0 ? 0 : 1);
+  const fl = [[3.24, 0.75], [12.4, 0.4], [15.2, 0.4]].reduce((a, [at, m]) => { const q = t - at; return q < 0 || q > 0.25 ? a : Math.max(a, m * (1 - q / 0.25)); }, 0);
+  return <div style={{ position: "absolute", inset: 0, transform: `translate(${sh}px, ${sh * 0.4}px) scale(${1 + 0.1 * punch}) rotate(${(si % 2 ? 1.5 : -1.5) * punch}deg)`, transformOrigin: "540px 800px" }}>{el}
+    {fl > 0 ? <div style={{ position: "absolute", left: -100, top: -100, right: -100, bottom: -100, background: "#fff", opacity: fl }} /> : null}</div>;
 };
 
 // ── 冒頭 → 図解：ピッピッ（白いスピード線 → カメラが一気に図解へ → 輪がポン）──
@@ -752,9 +765,9 @@ const CapBox: React.FC = () => { const t = useT(); const o = interpolate(t, [TR,
 const sf = (file: string, t: number, volume = 0.13) => ({ file: `user/${file}`, at: F(t), volume });
 const CUES = () => {
   const c = [
-    sf("u02s", 1.72, 0.12), sf("u02s", 2.45, 0.1), sf("u02s", 2.59, 0.1), sf("u02s", 2.73, 0.1),
+    sf("u02s", 1.04, 0.12), sf("u03s", 1.72, 0.13), sf("u02s", 2.45, 0.1), sf("u02s", 2.59, 0.1), sf("u02s", 2.73, 0.1),
     ...Array.from({ length: 5 }, (_, k) => sf("u06", 2.9 + k * 0.1, 0.05)), sf("u04", 3.24, 0.18),
-    sf("u02s", 3.9, 0.1), sf("u02s", 4.95, 0.1), sf("u03s", 5.95, 0.1), sf("u02s", 6.65, 0.1), sf("u02s", 7.5, 0.1), sf("u02s", 7.84, 0.1),
+    sf("u02s", 3.9, 0.1), sf("u02s", 4.95, 0.1), sf("u03s", 5.88, 0.13), sf("u02s", 6.65, 0.1), sf("u02s", 7.5, 0.1), sf("u02s", 7.84, 0.1),
     ...Array.from({ length: 5 }, (_, k) => sf("u06", 9.12 + k * 0.1, 0.05)), sf("u02s", 9.9, 0.1), sf("u03s", 11.4, 0.14), sf("u03s", 12.4, 0.15),
     sf("u05s", 14.66, 0.1), sf("u03s", 15.2, 0.14), sf("u02s", 15.8, 0.1), sf("u08", 16.6, 0.12), sf("u02s", 18.74, 0.11), sf("u02s", 18.98, 0.11),
     sf("u05s", WH0 - 0.3, 0.12), sf("u03", WH0 + WHD, 0.11),
