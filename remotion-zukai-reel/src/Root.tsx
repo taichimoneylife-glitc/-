@@ -85,7 +85,7 @@ import { SouzokuSplit, SOUZOKU_SPLIT_FRAMES } from "./moshi/SouzokuSplit";
 import { IzokuReel2028, IZOKU2028_FRAMES } from "./moshi/IzokuReel2028";
 import { ZairokuReel, ZAIROKU_FRAMES } from "./moshi/ZairokuReel";
 import { TsumaHook, TSUMA_HOOK_FRAMES } from "./nenkin/TsumaHook";
-import { NenkinTsuma3Reel, NT3_FRAMES } from "./nenkin/NenkinTsuma3Reel";
+import { NenkinTsuma3Reel, NT3_FRAMES, NenkinTsumaZukai, NTZ_FRAMES } from "./nenkin/NenkinTsuma3Reel";
 import { ZairokuHook, ZAIROKU_HOOK_FRAMES, ZairokuIntro, ZAIROKU_INTRO_FRAMES } from "./moshi/ZairokuHook";
 import { Taishoku3Reel, TAISHOKU3_FRAMES } from "./moshi/Taishoku3Reel";
 import { GanMama2Reel, GANMAMA2_FRAMES } from "./moshi/GanMama2Reel";
@@ -152,6 +152,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="KuriageReel" component={KuriageReel} durationInFrames={KURIAGE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BuffettReel" component={BuffettReel} durationInFrames={BUFFETT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="IzokuReel" component={IzokuReel} durationInFrames={IZOKU_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="NenkinTsumaZukai" component={NenkinTsumaZukai} durationInFrames={NTZ_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="NenkinTsuma3" component={NenkinTsuma3Reel} durationInFrames={NT3_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="TsumaHook" component={TsumaHook} durationInFrames={TSUMA_HOOK_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ZairokuHook" component={ZairokuHook} durationInFrames={ZAIROKU_HOOK_FRAMES} fps={30} width={1080} height={1920} />

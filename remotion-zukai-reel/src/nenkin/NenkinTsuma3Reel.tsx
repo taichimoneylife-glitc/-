@@ -35,6 +35,9 @@ const { SUBS } = buildTiming(LINES, VOICE, VEND, 8, 0.3);
 const N_END = VEND + 0.35;
 export const NT3_FRAMES = Math.ceil((N_END + OFF) * 30);
 const W = 1080;
+// 図解だけの版（12/29 たいちさん「解説しますまではこっちで作る。その後を全部図解で」）：声のファイルの ZS 秒から
+const ZS = 9.5;
+export const NTZ_FRAMES = Math.ceil((N_END - ZS) * 30);
 const FLOOR = 1150;
 // ── 小道具 ──
 const IO = Easing.inOut(Easing.cubic);
@@ -166,7 +169,7 @@ const SCN: { id: string; a: number; b: number; bg: BgK; c: string }[] = [
   { id: "chigau", a: 5.15, b: 6.38, bg: "swirl", c: "#9AA0A8" },
   { id: "ketsu", a: 6.38, b: 8.92, bg: "dots", c: "#FAD3DD" },
   { id: "kai", a: 8.92, b: 9.55, bg: "rays", c: "#D8F08C" },
-  { id: "c1", a: 9.55, b: 24.35, bg: "dots", c: "#FFF1C2" },
+  { id: "c1", a: 9.5, b: 24.35, bg: "dots", c: "#FFF1C2" },
   { id: "diff", a: 24.35, b: 31.05, bg: "dots", c: "#FFE0C4" },
   { id: "c2", a: 31.05, b: 37.3, bg: "dots", c: "#DCF1D6" },
   { id: "calc", a: 37.3, b: 50.65, bg: "dots", c: "#D3EEE2" },
@@ -190,10 +193,10 @@ const BgLayer: React.FC<{ s: (typeof SCN)[number]; t: number }> = ({ s, t }) => 
     <div style={{ position: "absolute", left: 540 - 1400, top: 860 - 1400, width: 2800, height: 2800, background: "repeating-conic-gradient(from 0deg, #F7E56A 0deg 9deg, #C7EC74 9deg 18deg)", transform: `rotate(${t * 30}deg)` }} />
   </AbsoluteFill>;
 };
-const BG: React.FC<{ t: number }> = ({ t }) => {
+const BG: React.FC<{ t: number; from?: number }> = ({ t, from = 0 }) => {
   let i = 0; SCN.forEach((s, k) => { if (t >= s.a) i = k; });
-  const cur = SCN[i], prev = i > 0 ? SCN[i - 1] : null;
-  const k = ez(t, cur.a, cur.a + 0.3, 0, 1);
+  const cur = SCN[i], first = cur.a <= from + 0.01, prev = i > 0 && !first ? SCN[i - 1] : null;
+  const k = first ? 1 : ez(t, cur.a, cur.a + 0.3, 0, 1);
   return <AbsoluteFill>
     {prev && k < 1 ? <BgLayer s={prev} t={t} /> : null}
     <AbsoluteFill style={{ clipPath: k < 1 ? `polygon(${100 - k * 140}% 0, 100% 0, 100% 100%, ${140 - k * 140}% 100%)` : undefined }}><BgLayer s={cur} t={t} /></AbsoluteFill>
@@ -523,16 +526,16 @@ const SMato: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ══════════ 組み立て ══════════
-const Diagram: React.FC = () => {
+const Diagram: React.FC<{ zukai?: boolean }> = ({ zukai }) => {
   const t = useT();
   if (t < 1.9) return null;
   const r = interpolate(t, [1.95, 2.18], [0, 2300], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const capOn = t >= VOICE.o1 && t < N_END;
+  const capOn = t >= (zukai ? VOICE.b1 : VOICE.o1) && t < N_END;
   return <AbsoluteFill style={{ clipPath: t < 2.18 ? `circle(${r}px at 770px 1110px)` : undefined, overflow: "hidden" }}>
-    <BG t={t} />
-    <SKan t={t} /><SChigau t={t} /><SKetsu t={t} /><SKai t={t} /><SC1 t={t} /><SDiff t={t} /><SC2 t={t} /><SCalc t={t} /><SDake t={t} /><SVs t={t} /><STsu t={t} /><SMato t={t} />
+    <BG t={t} from={zukai ? ZS : 0} />
+    {zukai ? null : <><SKan t={t} /><SChigau t={t} /><SKetsu t={t} /><SKai t={t} /></>}<SC1 t={t} /><SDiff t={t} /><SC2 t={t} /><SCalc t={t} /><SDake t={t} /><SVs t={t} /><STsu t={t} /><SMato t={t} />
     {capOn ? <div style={{ position: "absolute", left: 80, top: 1340, width: 760, height: 146, background: "rgba(255,253,246,0.97)", border: `4px solid ${INK}`, borderRadius: 26, boxShadow: "0 8px 0 rgba(46,44,38,0.18)" }} /> : null}
-    <div style={{ position: "absolute", left: -20, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.89)" }}><TypeCap subs={SUBS} end={N_END} top={1356} /></div>
+    <div style={{ position: "absolute", left: -20, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.89)" }}><TypeCap subs={zukai ? SUBS.filter(([a]) => a >= VOICE.b1) : SUBS} end={N_END} top={1356} /></div>
   </AbsoluteFill>;
 };
 const sf = (file: string, t: number, volume = 0.12) => ({ file: `user/${file}`, at: F(t), volume });
@@ -550,5 +553,14 @@ export const NenkinTsuma3Reel: React.FC = () => <AbsoluteFill style={{ backgroun
     <Diagram />
     <Sequence from={F(CUT)}><Audio src={staticFile("nenkin-tsuma-narration.wav")} startFrom={F(CUT)} /></Sequence>
     <SfxTrack cues={CUES} />
+  </Sequence>
+</AbsoluteFill>;
+
+// 図解だけ（「まず 奥さんがずっと専業主婦の場合」から最後まで）。たいちさんの実写トークの後ろにつなぐ
+export const NenkinTsumaZukai: React.FC = () => <AbsoluteFill style={{ backgroundColor: "#000", fontFamily: FONT }}>
+  <Sequence from={-F(ZS)}>
+    <Diagram zukai />
+    <Audio src={staticFile("nenkin-tsuma-narration.wav")} />
+    <SfxTrack cues={CUES.filter((c) => c.at >= F(ZS) + 12)} />
   </Sequence>
 </AbsoluteFill>;
