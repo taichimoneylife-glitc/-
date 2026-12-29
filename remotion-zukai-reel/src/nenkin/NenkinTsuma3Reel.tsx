@@ -223,18 +223,18 @@ const Band: React.FC<{ t: number; at: number; label: string; title: string; c: s
 };
 // 注記（30px以上・背景つき）
 const NOTES: [number, number, string][] = [
-  [9.7, 17.3, "※夫婦とも65歳以上・国民年金は満額（約7万円）で計算"],
-  [17.3, 24.3, "※夫の厚生年金＝定期便の老齢厚生年金（加給年金は含まない）"],
+  [9.7, 17.3, "※夫婦とも65歳以上・国民年金は満額（約7万円）"],
+  [17.3, 24.3, "※夫の厚生年金は定期便の老齢厚生年金で計算"],
   [24.5, 31, "※金額は例（夫の厚生年金×4分の3で計算）"],
   [31.2, 37.3, "※夫婦とも65歳以上・妻が生計を維持されていた場合"],
   [37.4, 50.6, "※65歳以上の妻の遺族厚生年金（日本年金機構）"],
   [56.6, 60.2, "※夫の厚生年金10万円の例"],
   [60.4, 63.9, "※50歳未満の定期便は、これまでの加入実績の額"],
-  [63.9, 99, "※2028年4月の見直しは主に60歳未満が対象（この計算は変わらない）"],
+  [63.9, 99, "※2028年4月の見直しは主に60歳未満が対象"],
 ];
 const Note: React.FC<{ t: number; a: number; b: number; children: React.ReactNode }> = ({ t, a, b, children }) => {
   const o = vis(t, a, b, 0.2) * Math.max(0, 1 - (camAt(t).z - 1) * 40); if (o <= 0) return null;
-  return <div style={{ position: "absolute", left: 80, bottom: 1920 - 1328, maxWidth: 920, background: "rgba(255,253,246,0.95)", border: `3px solid ${SUB}`, borderRadius: 12, padding: "4px 14px", ...K, fontSize: 30, color: INK, opacity: o * Math.min(1, (t - a) / 0.2) }}>{children}</div>;
+  return <div style={{ position: "absolute", left: 80, bottom: 1920 - 1328, maxWidth: 760, background: "rgba(255,253,246,0.95)", border: `3px solid ${SUB}`, borderRadius: 12, padding: "4px 14px", ...K, fontSize: 30, color: INK, opacity: o * Math.min(1, (t - a) / 0.2) }}>{children}</div>;
 };
 // 吹き出し（しっぽつき）
 const Bubble: React.FC<{ t: number; at: number; out?: number; x: number; y: number; tail?: "l" | "r" | "b" | "bl" | "br"; fs?: number; children: React.ReactNode; c?: string }> = ({ t, at, out, x, y, tail = "b", fs = 50, children, c = "#fff" }) => {
@@ -636,7 +636,6 @@ const Diagram: React.FC<{ zukai?: boolean }> = ({ zukai }) => {
       <SC1 t={t} /><SDiff t={t} /><SC2 t={t} /><SCalc t={t} /><SDake t={t} /><SVs t={t} /><STsu t={t} /><SMato t={t} />
     </AbsoluteFill>; })()}
     <Speed t={t} a={16.85} b={17.6} x={420} y={900} c={INK} /><Speed t={t} a={18.85} b={19.6} x={420} y={860} c={INK} /><Speed t={t} a={54.6} b={55.3} x={290} y={980} c={INK} />
-    <MiniTalk t={t} />
     {NOTES.map(([a, b, x], i) => <Note key={i} t={t} a={a} b={b}>{x}</Note>)}
     {capOn ? <div style={{ position: "absolute", left: 80, top: 1340, width: 760, height: 146, background: "rgba(255,253,246,0.97)", border: `4px solid ${INK}`, borderRadius: 26, boxShadow: "0 8px 0 rgba(46,44,38,0.18)" }} /> : null}
     <div style={{ position: "absolute", left: -20, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.89)" }}><TypeCap subs={zukai ? SUBS.filter(([a]) => a >= VOICE.b1) : SUBS} end={N_END} top={1356} /></div>
