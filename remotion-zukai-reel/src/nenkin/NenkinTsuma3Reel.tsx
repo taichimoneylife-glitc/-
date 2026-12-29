@@ -13,6 +13,7 @@ import { TsumaHook } from "./TsumaHook";
 //  台本：assets/script_nenkin_tsuma.md ／ 声：public/nenkin-tsuma-narration.wav の 2.30秒から（冒頭の質問は実写に置き換え）
 //  時間はすべて「声のファイルの秒」。画面全体では OFF 秒うしろにずれる。
 // ════════════════════════════════════════════════════════════════════
+import { TSUMA_MOUTH } from "./tsumaMouth";
 const HOOK = 2.633; // 実写の長さ
 const CUT = 2.3; // 声のファイルのここから使う（質問の後の無音）
 const OFF = 0.45; // 実写の声の終わり(2.38)→図解の声(2.43+OFF)まで約0.5秒
@@ -536,10 +537,24 @@ const SMato: React.FC<{ t: number }> = ({ t }) => {
     <Ring t={t} at={63.58} x={480} y={1040} w={260} h={120} />
     <Pop t={t} at={63.1} x={330} y={800}><Pill bg={RED} fs={32}>夫の厚生年金</Pill></Pop>
     <Pop t={t} at={63.6} x={560} y={1150}><Pill bg={RED} fs={32}>自分の厚生年金</Pill></Pop>
-    <Who t={t} at={60.6} x={850} bottom={FLOOR} h={430} seq={[["taichi_full_thumbs_up", 0], ["taichi_full_circle_ok", 64.4]]} from={1} />
   </Scene>;
 };
 
+
+// ══ テロップの右横の小さいたいち：大事なセリフの所だけ、声に合わせて口パク（楽天・財形のリールと同じ形・12/29）══
+const TALKS: [number, number][] = [[19.36, 22.35], [28.74, 31.0], [50.76, 56.4], [62.0, 99]];
+const MiniTalk: React.FC<{ t: number }> = ({ t }) => {
+  const w = TALKS.find(([a, b]) => t >= a - 0.1 && t < b + 0.3);
+  if (!w) return null;
+  const [a, b] = w;
+  const inP = ez(t, a - 0.1, a + 0.2, 0, 1, Easing.out(Easing.back(1.6)));
+  const outP = ez(t, b, b + 0.28, 0, 1, Easing.in(Easing.cubic));
+  const f = Math.floor(t * 30);
+  const lv = TSUMA_MOUTH.charCodeAt(Math.min(TSUMA_MOUTH.length - 1, f)) - 48;
+  const n = f % 84 >= 80 && lv === 0 ? "taichi_blink" : lv >= 2 ? (Math.floor(f / 2) % 3 === 0 ? "taichi_talk_mid" : "taichi_talk_open") : lv === 1 ? "taichi_talk_mid" : "taichi_talk_closed";
+  const sq = interpolate(t - a, [0.2, 0.3, 0.42], [1, 0.94, 1], clamp);
+  return <div style={{ position: "absolute", left: 838 + (1 - inP) * 300 + outP * 300, top: 1300 + Math.sin(t * 6) * 3, width: 190, height: 190, transform: `scaleY(${sq}) scaleX(${2 - sq})`, transformOrigin: "50% 100%", display: "flex", justifyContent: "center" }}><Pic n={n} h={190} /></div>;
+};
 
 // ══════════ インパクトの部品（12/29 「クオリティ低い・インパクトない」への答え）══════════
 const Speed: React.FC<{ t: number; a: number; b: number; x?: number; y?: number; c?: string }> = ({ t, a, b, x = 540, y = 820, c = "#fff" }) => {
@@ -621,6 +636,7 @@ const Diagram: React.FC<{ zukai?: boolean }> = ({ zukai }) => {
       <SC1 t={t} /><SDiff t={t} /><SC2 t={t} /><SCalc t={t} /><SDake t={t} /><SVs t={t} /><STsu t={t} /><SMato t={t} />
     </AbsoluteFill>; })()}
     <Speed t={t} a={16.85} b={17.6} x={420} y={900} c={INK} /><Speed t={t} a={18.85} b={19.6} x={420} y={860} c={INK} /><Speed t={t} a={54.6} b={55.3} x={290} y={980} c={INK} />
+    <MiniTalk t={t} />
     {NOTES.map(([a, b, x], i) => <Note key={i} t={t} a={a} b={b}>{x}</Note>)}
     {capOn ? <div style={{ position: "absolute", left: 80, top: 1340, width: 760, height: 146, background: "rgba(255,253,246,0.97)", border: `4px solid ${INK}`, borderRadius: 26, boxShadow: "0 8px 0 rgba(46,44,38,0.18)" }} /> : null}
     <div style={{ position: "absolute", left: -20, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.89)" }}><TypeCap subs={zukai ? SUBS.filter(([a]) => a >= VOICE.b1) : SUBS} end={N_END} top={1356} /></div>
@@ -633,7 +649,7 @@ const CUES = [
   sf("u03s", 24.35, 0.08), sf("u02s", 25.25, 0.08), sf("u02s", 25.65, 0.08), sf("u05s", 27.46, 0.08), sf("u04", 29.6, 0.12),
   sf("u03s", 31.05, 0.08), sf("u02s", 32.45, 0.08), sf("u02s", 33.55, 0.08), sf("u03s", 37.3, 0.08), sf("u02s", 40.2, 0.08), sf("u02s", 42.95, 0.1), sf("u05s", 45.85, 0.1),
   sf("u03s", 50.65, 0.08), sf("u04", 51.74, 0.12), sf("u03s", 52.7, 0.08), sf("u03s", 54.65, 0.1), sf("u02s", 55.75, 0.1),
-  sf("u03s", 56.45, 0.08), sf("u02s", 57.25, 0.07), sf("u02s", 57.75, 0.07), sf("u02s", 58.25, 0.07), sf("u03s", 60.25, 0.08), sf("u02s", 63.1, 0.08), sf("u10s", 64.45, 0.1),
+  sf("u03s", 56.45, 0.08), sf("u02s", 57.25, 0.07), sf("u02s", 57.75, 0.07), sf("u02s", 58.25, 0.07), sf("u03s", 60.25, 0.08), sf("u02s", 63.1, 0.08), 
 ];
 export const NenkinTsuma3Reel: React.FC = () => <AbsoluteFill style={{ backgroundColor: "#000", fontFamily: FONT }}>
   <Sequence durationInFrames={F(HOOK) + 1}><TsumaHook /></Sequence>
