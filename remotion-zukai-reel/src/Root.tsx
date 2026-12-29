@@ -84,6 +84,7 @@ import { SouzokuReel, SOUZOKU_FRAMES } from "./moshi/SouzokuReel";
 import { SouzokuSplit, SOUZOKU_SPLIT_FRAMES } from "./moshi/SouzokuSplit";
 import { IzokuReel2028, IZOKU2028_FRAMES } from "./moshi/IzokuReel2028";
 import { ZairokuReel, ZAIROKU_FRAMES } from "./moshi/ZairokuReel";
+import { TsumaHook, TSUMA_HOOK_FRAMES } from "./nenkin/TsumaHook";
 import { ZairokuHook, ZAIROKU_HOOK_FRAMES, ZairokuIntro, ZAIROKU_INTRO_FRAMES } from "./moshi/ZairokuHook";
 import { Taishoku3Reel, TAISHOKU3_FRAMES } from "./moshi/Taishoku3Reel";
 import { GanMama2Reel, GANMAMA2_FRAMES } from "./moshi/GanMama2Reel";
@@ -150,6 +151,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="KuriageReel" component={KuriageReel} durationInFrames={KURIAGE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="BuffettReel" component={BuffettReel} durationInFrames={BUFFETT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="IzokuReel" component={IzokuReel} durationInFrames={IZOKU_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="TsumaHook" component={TsumaHook} durationInFrames={TSUMA_HOOK_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ZairokuHook" component={ZairokuHook} durationInFrames={ZAIROKU_HOOK_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Taishoku3" component={Taishoku3Reel} durationInFrames={TAISHOKU3_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="GanMama2" component={GanMama2Reel} durationInFrames={GANMAMA2_FRAMES} fps={30} width={1080} height={1920} />

@@ -12,16 +12,16 @@ import { F, K, clamp, INK, RED, GOLD, GOLDD, CREAM, tt, spr, grow, punch, Burst 
 //  実写 public/zairoku-hook.mp4 は個人素材なので GitHub に入れない（.gitignore 済み）
 // ════════════════════════════════════════════════════════════════════
 const BLUE = "#9AD08C"; // 働く・給料（青はやめて 黄・緑で：12/20 たいちさん）
-const QB = "#3E8E3A", QD = "#24622A"; // Qカードの緑・影の濃い緑（インスタの緑の帯の色）
-const QMARKS = encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='74' height='74'><text x='16' y='60' font-size='62' font-weight='900' font-family='sans-serif' fill='#5BA552'>?</text></svg>`);
+export const QB = "#3E8E3A", QD = "#24622A"; // Qカードの緑・影の濃い緑（インスタの緑の帯の色）
+export const QMARKS = encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='74' height='74'><text x='16' y='60' font-size='62' font-weight='900' font-family='sans-serif' fill='#5BA552'>?</text></svg>`);
 // 言葉の始まり（文字起こしの時刻）
 const W = { nenkin: 0.0, morai: 0.46, hataraku: 1.08, to: 1.44, son: 1.6, suru: 1.88, ka: 2.08, q: 2.2 };
 const END = 2.42;
 
 // 1文字ずつ出る字（弾む）
 // shown=true：最初から出しておき、声の時に1文字ずつ跳ねるだけ（12/20 最初の画面で何の話かわかるように）
-const bumpAt = (t: number, a: number, d = 0.24) => (t > a && t < a + d ? Math.sin(Math.PI * (t - a) / d) : 0);
-const Chars: React.FC<{ text: string; at: number; step: number; fs: number; c?: string; shown?: boolean }> = ({ text, at, step, fs, c = INK, shown }) => {
+export const bumpAt = (t: number, a: number, d = 0.24) => (t > a && t < a + d ? Math.sin(Math.PI * (t - a) / d) : 0);
+export const Chars: React.FC<{ text: string; at: number; step: number; fs: number; c?: string; shown?: boolean }> = ({ text, at, step, fs, c = INK, shown }) => {
   const f = useCurrentFrame();
   return <>{[...text].map((ch, i) => {
     const a = at + i * step;
@@ -34,7 +34,7 @@ const Chars: React.FC<{ text: string; at: number; step: number; fs: number; c?: 
   })}</>;
 };
 // 色ブロックの言葉（本編の棒と同じ色）
-const Chip: React.FC<{ text: string; at: number; bg: string; fs: number; ink?: string; shown?: boolean }> = ({ text, at, bg, fs, ink = INK, shown }) => {
+export const Chip: React.FC<{ text: string; at: number; bg: string; fs: number; ink?: string; shown?: boolean }> = ({ text, at, bg, fs, ink = INK, shown }) => {
   const f = useCurrentFrame();
   if (!shown && tt(f) < at) return <span style={{ display: "inline-block", width: 0 }} />;
   const p = shown ? 1 + bumpAt(tt(f), at, 0.28) * 0.3 : spr(f, at, 9, 190);
