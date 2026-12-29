@@ -601,9 +601,57 @@ const Big: React.FC<{ at: number; dur: number; coins?: boolean; children: React.
     <div style={{ position: "absolute", left: 0, right: 0, top: 380, height: 520, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${(0.25 + 0.75 * s) * (1 - out * 0.4)})`, opacity: Math.min(1, s * 3) * (1 - out), filter: `drop-shadow(0 0 ${30 * glow}px #fff)` }}>{children}</div>
   </AbsoluteFill>;
 };
+
+// ════════ 約200万円：お金が飛んでいく怖さ（12/29「ポップすぎる。200万円が飛んだ怖さを」） ════════
+// 本物の紙幣に似せない札（無地の色・¥マークだけ）。ゆれ・赤い点滅は使わず、暗さと「札が逃げていく」動きで怖さを出す
+const Bill: React.FC<{ w?: number }> = ({ w = 150 }) => (
+  <div style={{ width: w, height: w * 0.48, background: "#DCE8CF", border: `4px solid #5E7F55`, borderRadius: 6, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", position: "relative" }}>
+    <div style={{ position: "absolute", left: 8, right: 8, top: 7, bottom: 7, border: "2px solid rgba(94,127,85,0.5)", borderRadius: 4 }} />
+    <div style={{ width: w * 0.3, height: w * 0.3, borderRadius: "50%", border: `3px solid #5E7F55`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: w * 0.18, color: "#5E7F55", background: "#EEF4E6" }}>¥</div>
+  </div>
+);
+const Money200: React.FC<{ at: number }> = ({ at }) => {
+  const f = useCurrentFrame(); const t = tt(f);
+  const dur = 2.3;
+  if (t < at || t > at + dur + 0.4) return null;
+  const d = t - at;
+  const dark = interpolate(t, [at, at + 0.25, at + dur, at + dur + 0.35], [0, 0.95, 0.95, 0], clamp);
+  const out = interpolate(t, [at + dur, at + dur + 0.35], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  // 束：上から重く落ちて、札が抜けるほど薄くなり、最後は上へ持っていかれる
+  const drop = spr(f, at + 0.05, 14, 160);
+  const thin = interpolate(d, [0.6, 1.9], [1, 0.15], clamp);
+  const lift = interpolate(d, [1.75, 2.2], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const digits = ["約", "2", "0", "0", "万円"];
+  const BILLS = 30;
+  return <AbsoluteFill>
+    <div style={{ position: "absolute", inset: 0, background: "#1E2230", opacity: dark }} />
+    <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 35%, rgba(0,0,0,0.55) 100%)", opacity: dark }} />
+    <div style={{ position: "absolute", inset: 0, opacity: 1 - out }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 360, textAlign: "center", ...K, fontSize: 58, color: "#E9E4D6", opacity: interpolate(d, [0.15, 0.4], [0, 1], clamp) }}>1年間で 家計から</div>
+      {/* 数字：1文字ずつ重く落ちる */}
+      <div style={{ position: "absolute", left: 0, right: 0, top: 450, display: "flex", justifyContent: "center", alignItems: "baseline" }}>
+        {digits.map((ch, k) => { const st = at + 0.3 + k * 0.09; const sp = t < st ? 0 : spr(f, st, 12, 220); const big = ch === "約" || ch === "万円" ? 0.55 : 1; return <span key={k} style={{ display: "inline-block", ...K, fontSize: 220 * big, color: ch === "約" || ch === "万円" ? "#E9E4D6" : "#FF6B5A", lineHeight: 1, opacity: Math.min(1, sp * 3), transform: `translateY(${(1 - sp) * -120}px) scale(${1.5 - 0.5 * sp})`, textShadow: "0 10px 0 rgba(0,0,0,0.45), 0 0 30px rgba(255,107,90,0.35)", WebkitTextStroke: ch === "約" || ch === "万円" ? undefined : "4px #7A1E14" }}>{ch}</span>; })}
+      </div>
+      {/* 100万円の束が2つ */}
+      {[0, 1].map((k) => <div key={k} style={{ position: "absolute", left: 260 + k * 300, top: 900 - (1 - drop) * 300 - lift * 700, opacity: Math.min(1, drop * 2) * (1 - lift), transform: `rotate(${(k ? 6 : -6) + lift * (k ? 40 : -40)}deg)` }}>
+        {Array.from({ length: Math.max(1, Math.round(7 * thin)) }, (_, j) => <div key={j} style={{ position: "absolute", left: j * 1.5, top: -j * 8 }}><Bill w={230} /></div>)}
+        <div style={{ position: "absolute", left: 85, top: -Math.round(7 * thin) * 8 - 6, width: 60, height: 130, background: "#F4EEDC", border: "3px solid #8A7A55", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", writingMode: "vertical-rl", ...K, fontSize: 24, color: "#6B5A35" }}>100万円</div>
+      </div>)}
+      {/* 札がパーンと抜けて、画面の外へ飛んでいく */}
+      {Array.from({ length: BILLS }, (_, i) => {
+        const st = at + 0.55 + (i / BILLS) * 1.3; if (t < st) return null;
+        const e = t - st; const side = i % 2 ? 1 : -1; const r = ((i * 37) % 100) / 100;
+        const x = 540 + side * (60 + r * 80) + side * e * (380 + r * 420);
+        const y = 860 - e * (900 + r * 500) + e * e * 260;
+        const flutter = Math.cos(e * (10 + r * 8) + i);
+        return <div key={i} style={{ position: "absolute", left: x - 75, top: y, transform: `rotate(${side * (e * (220 + r * 300))}deg) scaleY(${0.35 + 0.65 * Math.abs(flutter)})`, opacity: e < 1.4 ? 1 : Math.max(0, 1 - (e - 1.4) / 0.3) }}><Bill w={130 + r * 40} /></div>;
+      })}
+    </div>
+  </AbsoluteFill>;
+};
 const BIGS: React.FC = () => <>
   <Big at={23.32} dur={0.9}><div style={{ background: "#fff", border: `8px solid ${INK}`, borderRadius: 36, overflow: "hidden", boxShadow: "0 16px 0 rgba(0,0,0,0.12)" }}><div style={{ height: 80, background: PINK }} /><div style={{ ...K, fontSize: 200, color: INK, padding: "10px 60px 30px", lineHeight: 1.1 }}>2年後</div></div></Big>
-  <Big at={47.61} dur={1.4} coins><div style={{ textAlign: "center" }}><div style={{ ...K, fontSize: 80, color: INK }}>合わせて</div><div style={{ ...K, fontSize: 210, color: RED, lineHeight: 1.05 }}>約200<span style={{ fontSize: 110 }}>万円</span></div></div></Big>
+  <Money200 at={47.61} />
   <Big at={88.12} dur={1.6}><div style={{ textAlign: "center", ...K, fontSize: 112, color: INK, lineHeight: 1.2 }}>どこまで<br /><span style={{ color: GOLDD }}>生活を守れる？</span></div></Big>
 </>;
 
@@ -629,7 +677,7 @@ const CUES = () => {
     ...pops.map((t) => sf("u02s", t)),
     ...[20.95, 21.12, 30.54, 68.59, 78.17].map((t) => sf("u03s", t, 0.14)),
     ...[SC.prem[0], SC.sns[0], SC.aCut[0], SC.bRev[0], SC.two[0], SC.med[0], SC.inc[0], SC.aSum[0], SC.aLine[0], SC.bFill[0], SC.bTime[0], SC.cmp[0], SC.bal[0], SC.end[0]].map((t) => sf("u05s", t, 0.1)),
-    sf("u03s", 40.01, 0.14), sf("u03s", 44.49, 0.14), sf("u04", 47.71, 0.14), sf("u10s", 57.01, 0.12), sf("u10s", 80.44, 0.12), sf("u03s", 90.27, 0.14),
+    sf("u03s", 40.01, 0.14), sf("u03s", 44.49, 0.14), sf("u11", 47.91, 0.12), sf("u03", 48.16, 0.12), sf("u10s", 57.01, 0.12), sf("u10s", 80.44, 0.12), sf("u03s", 90.27, 0.14),
   ];
   return c.filter((x) => x.at === 0 || x.at >= 30);
 };
