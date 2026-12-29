@@ -70,10 +70,10 @@ const Scene: React.FC<{ k: SK; children: React.ReactNode }> = ({ k, children }) 
     const ty = ZOOM_IN.includes(k) || MATCH_IN.includes(k) ? 0 : (1 - i) * 70;
     const tyOut = zo || MATCH_OUT.includes(k) ? 0 : -o * 90;
     const opOut = zo ? 1 - interpolate(t, [b + 0.1, b + 0.35], [0, 1], clamp) : 1 - o;
-    const z = 1 + 0.035 * Math.min(1, Math.max(0, (t - a) / Math.max(1, b - a)));
+    const z = 1; // 画面全体のゆっくり寄りは使わない（12/16）
     return <div style={{ position: "absolute", inset: 0, opacity: opIn * opOut, transform: `translateY(${ty + tyOut}px) scale(${z * sIn * sOut})`, transformOrigin: zo && o > 0 ? `${zo[0]}px ${zo[1]}px` : "50% 45%" }}>{children}</div>;
   }
-  const z = 1 + 0.035 * Math.min(1, Math.max(0, (t - a) / Math.max(1, b - a)));
+  const z = 1; // 画面全体のゆっくり寄りは使わない（12/16）
   return <div style={{ position: "absolute", inset: 0, opacity: Math.min(1, i * 1.6) * (1 - o), transform: `translateY(${(1 - i) * 70 - o * 90}px) scale(${z})`, transformOrigin: "50% 45%" }}>{children}</div>;
 };
 const now = () => tt(useCurrentFrame());
@@ -142,7 +142,7 @@ const Cover: React.FC = () => {
     <div style={{ position: "absolute", left: 0, right: 0, top: 292, textAlign: "center", ...K, fontSize: 60, color: SUB }}>もしも</div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 368, textAlign: "center" }}><Rise at={0.3} text="30代のママが ふたり" style={{ ...K, fontSize: 84, color: INK }} /></div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 478, textAlign: "center", transform: `scale(${punch(f, 1.5, 0.06)})` }}><Rise at={1.4} text="同じ年に がんになったら" style={{ ...K, fontSize: 84, color: INK }} /></div>
-    <Abs x={110} y={600}><Pop at={0.55} from={0.85}><Pic n="mg_cover" w={860} /></Pop></Abs>
+    {[0, 1].map((side) => { const sp = spr(f, 0.35 + side * 0.25, 13, 120); return <Abs key={side} x={110 + side * 430 + (1 - sp) * (side ? 620 : -620)} y={600} style={{ width: 430, height: 490, overflow: "hidden", opacity: Math.min(1, sp * 2) }}><div style={{ marginLeft: -side * 430 }}><Pic n="mg_cover" w={860} /></div></Abs>; })}
     {t > 2.1 ? <><Abs x={330} y={600}><Pop at={2.1}><Ribbon s={80} /></Pop></Abs><Abs x={700} y={600}><Pop at={2.2}><Ribbon s={80} /></Pop></Abs></> : null}
   </Scene>;
 };
@@ -348,6 +348,7 @@ const Tank: React.FC<{ x?: number; y?: number; w?: number; h?: number; lv: numbe
       <svg style={{ position: "absolute", left: 0, top: 0 }} width={w} height={h}>
         <path d={wave(1.3, 5)} fill={c2} /><path d={wave(0, 7)} fill={c} opacity={0.92} />
       </svg>
+      {[0, 1, 2, 3, 4].map((i) => { const d = (t * 0.35 + i * 0.21) % 1; const by = h - 30 - d * (h - top - 40); return by > top + 12 ? <div key={i} style={{ position: "absolute", left: w * (0.18 + i * 0.16) + Math.sin(t * 3 + i) * 6, top: by, width: 14 + (i % 2) * 6, height: 14 + (i % 2) * 6, borderRadius: "50%", border: "3px solid rgba(255,255,255,0.85)" }} /> : null; })}
       {/* ガラスの光 */}
       <div style={{ position: "absolute", left: 22, top: 20, width: 16, height: h - 80, borderRadius: 8, background: "rgba(255,255,255,0.55)" }} />
     </div>
@@ -360,7 +361,10 @@ const Tank: React.FC<{ x?: number; y?: number; w?: number; h?: number; lv: numbe
 // 流れる水（上から下へ）
 const Stream: React.FC<{ x: number; y1: number; y2: number; w?: number; c?: string; op: number }> = ({ x, y1, y2, w = 22, c = "#6FB0E0", op }) => {
   const t = now(); if (op <= 0 || y2 <= y1) return null;
-  return <Abs x={x - w / 2} y={y1} style={{ width: w, height: y2 - y1, opacity: op, borderRadius: w / 2, background: `repeating-linear-gradient(180deg, ${c} 0 26px, rgba(255,255,255,0.7) 26px 34px)`, backgroundPositionY: `${(t * 260) % 34}px` }} />;
+  return <>
+    <Abs x={x - w / 2} y={y1} style={{ width: w, height: y2 - y1, opacity: op, borderRadius: w / 2, background: `repeating-linear-gradient(180deg, ${c} 0 26px, rgba(255,255,255,0.7) 26px 34px)`, backgroundPositionY: `${(t * 260) % 34}px` }} />
+    {[0, 1, 2, 3, 4, 5].map((i) => { const d = ((t * 1.6 + i / 6) % 1); const dir = i % 2 ? 1 : -1; const sp = 40 + (i % 3) * 25; return <Abs key={i} x={x - 8 + dir * sp * d} y={y2 - 10 - Math.sin(d * Math.PI) * 50} style={{ width: 16, height: 16, borderRadius: "50%", background: c, opacity: op * (1 - d) }} />; })}
+  </>;
 };
 // しずく（start から間隔ごとに落ちる）
 const Drops: React.FC<{ x: number; y1: number; y2: number; from: number; to: number; every?: number; c?: string }> = ({ x, y1, y2, from, to, every = 0.3, c = "#6FB0E0" }) => {
@@ -581,6 +585,28 @@ const Cap2: React.FC<{ subs: [number, string][]; end: number; top: number }> = (
   </div>;
 };
 
+
+// ════════ 山場：画面いっぱいにパーン（大は1本で3回だけ・ゆれ／赤い点滅なし） ════════
+const Big: React.FC<{ at: number; dur: number; coins?: boolean; children: React.ReactNode }> = ({ at, dur, coins, children }) => {
+  const f = useCurrentFrame(); const t = tt(f);
+  if (t < at || t > at + dur + 0.35) return null;
+  const bg = interpolate(t, [at, at + 0.12, at + dur, at + dur + 0.3], [0, 0.9, 0.9, 0], clamp);
+  const s = spr(f, at, 9, 170);
+  const out = interpolate(t, [at + dur, at + dur + 0.3], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const glow = interpolate(t, [at, at + 0.1, at + 0.45], [0, 1, 0], clamp);
+  return <AbsoluteFill>
+    <div style={{ position: "absolute", inset: 0, background: CREAM, opacity: bg }} />
+    <div style={{ position: "absolute", inset: 0, background: "#fff", opacity: glow * 0.7 }} />
+    {coins ? Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2 + 0.3; const d = Math.max(0, t - at - 0.05); const v = 900 + (i % 4) * 160; const x = 540 + Math.cos(a) * v * d - 30; const y = 640 + Math.sin(a) * v * d + 900 * d * d - 30; return <div key={i} style={{ position: "absolute", left: x, top: y, width: 60, height: 60, borderRadius: "50%", background: GOLD, border: `5px solid ${GOLDD}`, boxSizing: "border-box", transform: `rotate(${d * 300 + i * 40}deg) scaleX(${0.45 + 0.55 * Math.abs(Math.cos(d * 9 + i))})`, opacity: 1 - out, ...K, fontSize: 30, color: GOLDD, display: "flex", alignItems: "center", justifyContent: "center" }}>¥</div>; }) : null}
+    <div style={{ position: "absolute", left: 0, right: 0, top: 380, height: 520, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${(0.25 + 0.75 * s) * (1 - out * 0.4)})`, opacity: Math.min(1, s * 3) * (1 - out), filter: `drop-shadow(0 0 ${30 * glow}px #fff)` }}>{children}</div>
+  </AbsoluteFill>;
+};
+const BIGS: React.FC = () => <>
+  <Big at={24.15} dur={0.9}><div style={{ background: "#fff", border: `8px solid ${INK}`, borderRadius: 36, overflow: "hidden", boxShadow: "0 16px 0 rgba(0,0,0,0.12)" }}><div style={{ height: 80, background: PINK }} /><div style={{ ...K, fontSize: 200, color: INK, padding: "10px 60px 30px", lineHeight: 1.1 }}>2年後</div></div></Big>
+  <Big at={48.45} dur={1.4} coins><div style={{ textAlign: "center" }}><div style={{ ...K, fontSize: 80, color: INK }}>合わせて</div><div style={{ ...K, fontSize: 210, color: RED, lineHeight: 1.05 }}>約200<span style={{ fontSize: 110 }}>万円</span></div></div></Big>
+  <Big at={88.96} dur={1.6}><div style={{ textAlign: "center", ...K, fontSize: 112, color: INK, lineHeight: 1.2 }}>どこまで<br /><span style={{ color: GOLDD }}>生活を守れる？</span></div></Big>
+</>;
+
 // ════════ 注記（30px以上・背景つき・左下の安全な所） ════════
 const NOTES: [number, number, React.ReactNode][] = [
   [3.24, 10.85, <>※年収350万円（月給27万円＋賞与26万円）・<br />協会けんぽの会社員の例</>],
@@ -614,6 +640,7 @@ export const GanMama2Reel: React.FC = () => (
     <Audio src={staticFile("gan-moshi-narration.wav")} />
     <SfxTrack cues={CUES()} />
     <Cover /><Prem /><Sns /><ACut /><BRev /><Two /><Med /><Inc /><ASum /><ALine /><BFill /><BTime /><Cmp /><Bal /><End />
+    <BIGS />
     {/* 字幕の箱 y1000–1146（いいね列・下の帯に入らない） */}
     <div style={{ position: "absolute", left: 90, width: 900, top: 1000, height: 146, borderRadius: 40, background: CREAM, boxShadow: "0 8px 24px rgba(90,70,20,0.12)" }} />
     <Cap2 subs={SUBS} end={GM2_END} top={1013} />
