@@ -101,6 +101,7 @@ import { Kyoiku3Pop6, K3POP6_FRAMES } from "./moshi/Kyoiku3Pop6";
 import { Kyoiku3Pop7, K3POP7_FRAMES } from "./moshi/Kyoiku3Pop7";
 import { NenkinTsumaReel, NENKIN_TSUMA_FRAMES } from "./nenkin/NenkinTsumaReel";
 import { IkukyuReel, IKUKYU_FRAMES } from "./ikukyu/IkukyuReel";
+import { IkukyuTrial, IKT_FRAMES } from "./ikukyu/IkukyuTrial";
 import { ShogakuReel, SHOGAKU_FRAMES } from "./shogaku/ShogakuReel";
 import { Kyoiku3Pop8, K3POP8_FRAMES } from "./moshi/Kyoiku3Pop8";
 import { Xmas1224, XMAS1224_FRAMES } from "./xmas/Xmas1224";
@@ -163,6 +164,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Kyoiku3Pop7" component={Kyoiku3Pop7} durationInFrames={K3POP7_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="NenkinTsumaReel" component={NenkinTsumaReel} durationInFrames={NENKIN_TSUMA_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="IkukyuReel" component={IkukyuReel} durationInFrames={IKUKYU_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="IkukyuTrial" component={IkukyuTrial} durationInFrames={IKT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ShogakuReel" component={ShogakuReel} durationInFrames={SHOGAKU_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Kyoiku3Pop8" component={Kyoiku3Pop8} durationInFrames={K3POP8_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Kyoiku3Pop6" component={Kyoiku3Pop6} durationInFrames={K3POP6_FRAMES} fps={30} width={1080} height={1920} />
