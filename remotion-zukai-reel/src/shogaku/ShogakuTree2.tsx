@@ -285,7 +285,9 @@ const CAM: [number, number, number, number][] = [
   [24.85, 1130, 660, 1.2], [25.2, 1130, 660, 1.2], [25.9, 1130, 1275, 1.25], [33.1, 1130, 1275, 1.25],
   [33.95, 1065, D1 + DH / 2 - 15, 1.06], [43.05, 1065, D1 + DH / 2 - 15, 1.06], [43.75, 1065, D2 + DH / 2 - 15, 1.06], [50.95, 1065, D2 + DH / 2 - 15, 1.06],
   [51.7, 1065, D3 + DH / 2 - 15, 1.06], [62.15, 1065, D3 + DH / 2 - 15, 1.06], [62.85, 1065, D4 + DH / 2 - 15, 1.06], [72.6, 1065, D4 + DH / 2 - 15, 1.06],
-  [73.3, 1065, D5 + D5H / 2 - 15, 1.08], [80.5, 1065, D5 + D5H / 2 - 15, 1.08], [81.6, 750, 500, 0.613], [99, 750, 500, 0.613],
+  [73.3, 1065, D5 + D5H / 2 - 15, 1.08], [78.5, 1065, D5 + D5H / 2 - 15, 1.08],
+  // 最後：すぐ寄る（借り方・金利のチェック）→ すぐ離れて全体の地図まで一気に引く → 木へ場面転換（参考2の動き）
+  [79.1, 1170, D5 + 330, 1.55], [79.75, 1170, D5 + 330, 1.55], [80.35, 755, 2600, 0.26], [82.2, 755, 2600, 0.26], [82.8, 750, 500, 0.613], [99, 750, 500, 0.613],
 ];
 const camAt = (t: number) => {
   let i = 0; while (i < CAM.length - 2 && t >= CAM[i + 1][0]) i++;
@@ -580,6 +582,7 @@ const PanD5: React.FC<{ t: number }> = ({ t }) => {
       <div style={{ position: "absolute", top: 10, left: 10 + pos * 150, width: 170, height: 78, borderRadius: 999, background: pos < 0.5 ? OR : GOLDD, border: `4px solid ${INK}` }} />
     </div> : null}
     <Pop t={t} at={74.8} x={SX} y={D5 + 270}><Chip bg="#fff" c={INK} fs={38}>在学中の期限まで</Chip></Pop>
+    <DashBox t={t} at={74.9} out={78.45} x={SX - 205} y={D5 + 88} w={410} h={232} />
     {[["借り方", 79.0], ["金利", 79.45]].map(([s, at], i) => { const k = popK(t, (at as number) - 0.4); return k > 0 ? <div key={i} style={{ position: "absolute", left: SX - 200 + i * 210, top: D5 + 340, transform: `scale(${k})`, display: "flex", alignItems: "center", gap: 8, ...K, fontSize: 40, color: INK }}>
       <div style={{ width: 50, height: 50, borderRadius: 10, border: `5px solid ${INK}`, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", color: G1, fontSize: 46 }}>{t >= (at as number) ? "✓" : ""}</div>{s as string}</div> : null; })}
   </>;
@@ -688,7 +691,7 @@ export const ShogakuTree2: React.FC = () => {
     <SfxTrack cues={CUES} />
     <Paper cam={cam} />
     <div style={{ position: "absolute", left: 0, top: 0, width: 1600, height: 4800, transformOrigin: "0 0", transform: `translate(${SCX - cam.x * cam.z}px, ${SCY - cam.y * cam.z}px) scale(${cam.z})` }}>
-      <div style={{ position: "absolute", inset: 0, opacity: 1 - ez(t, 80.7, 81.4, 0, 1) }}><PanA t={t} /><PanB t={t} /><PanC t={t} /><PanD1 t={t} /><PanD2 t={t} /><PanD3 t={t} /><PanD4 t={t} /><PanD5 t={t} /></div>
+      <div style={{ position: "absolute", inset: 0, opacity: 1 - ez(t, 82.3, 82.7, 0, 1) }}><PanA t={t} /><PanB t={t} /><PanC t={t} /><PanD1 t={t} /><PanD2 t={t} /><PanD3 t={t} /><PanD4 t={t} /><PanD5 t={t} /></div>
       <Tree t={t} />
     </div>
     <Order t={t} cam={cam} />
