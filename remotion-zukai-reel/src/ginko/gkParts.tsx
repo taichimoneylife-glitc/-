@@ -169,7 +169,7 @@ export const DarkVeil: React.FC<{ t: number; a: number; b: number; o?: number }>
   if (t < a || t > b + 0.35) return null;
   const k = ez(t, a, a + 0.18, 0, 1) * (1 - ez(t, b, b + 0.3, 0, 1));
   return <AbsoluteFill style={{ opacity: k }}>
-    <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 45%, rgba(46,30,30,${o * 0.82}), rgba(14,10,10,${o}) 72%)` }} />
+    <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 45%, rgba(46,30,30,${o * 0.96}), rgba(14,10,10,${o}) 72%)` }} />
     <AbsoluteFill style={{ boxShadow: "inset 0 0 260px 80px rgba(120,10,10,0.45)" }} />
   </AbsoluteFill>;
 };

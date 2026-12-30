@@ -220,7 +220,7 @@ const CardsScene: React.FC<{ f: number }> = ({ f }) => {
   return <>
     <Cam x={0} y={0.3} z={8.9} lx={0} ly={0.1} />
     <Lights />
-    <ShadowCatcher z={-0.6} o={0.22} />
+    <ShadowCatcher z={-0.6} o={0.22 * (1 - oc(L(f, CARDS_F.lift, CARDS_F.lift + 6)))} />
     {/* 本（左右に開く：中身のページ2枚＋表紙が背の左で回る） */}
     <group position={[0, bookY - 5 * ic(sink), -0.3 - 1.2 * sink]} rotation={[-0.42, 0, 0.04 * (1 - openQ)]} scale={0.72}>
       <mesh castShadow position={[BKW / 2 * openQ, 0, -0.05]}><boxGeometry args={[BKW, BKH, 0.16]} /><meshStandardMaterial color="#F4EEDC" roughness={0.8} /></mesh>
