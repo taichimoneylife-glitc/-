@@ -104,6 +104,7 @@ import { IkukyuReel, IKUKYU_FRAMES } from "./ikukyu/IkukyuReel";
 import { IkukyuTrial, IKT_FRAMES } from "./ikukyu/IkukyuTrial";
 import { CanvasStudy, CANVAS_STUDY_FRAMES } from "./canvas/CanvasStudy";
 import { ShogakuTree2, SHOGAKU_TREE2_FRAMES } from "./shogaku/ShogakuTree2";
+import { GinkoReel, GINKO_FRAMES } from "./ginko/GinkoReel";
 import { ShogakuToy, SHOGAKU_TOY_FRAMES } from "./shogaku/ShogakuToy";
 import { ToyStudy3D, TOY_STUDY_FRAMES } from "./canvas/ToyStudy3D";
 import { ShogakuTree, SHOGAKU_TREE_FRAMES } from "./shogaku/ShogakuTree";
@@ -172,6 +173,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="ShogakuTree" component={ShogakuTree} durationInFrames={SHOGAKU_TREE_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="IkukyuTrial" component={IkukyuTrial} durationInFrames={IKT_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ShogakuTree2" component={ShogakuTree2} durationInFrames={SHOGAKU_TREE2_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="GinkoReel" component={GinkoReel} durationInFrames={GINKO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ShogakuToy" component={ShogakuToy} durationInFrames={SHOGAKU_TOY_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ToyStudy3D" component={ToyStudy3D} durationInFrames={TOY_STUDY_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CanvasStudy" component={CanvasStudy} durationInFrames={CANVAS_STUDY_FRAMES} fps={30} width={1080} height={1920} />
