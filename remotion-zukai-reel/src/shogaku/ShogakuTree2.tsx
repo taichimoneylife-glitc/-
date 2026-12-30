@@ -638,7 +638,7 @@ const NOTES: [number, number, string][] = [
 ];
 const Note: React.FC<{ t: number; a: number; b: number; children: React.ReactNode }> = ({ t, a, b, children }) => {
   const o = vis(t, a, b, 0.2); if (o <= 0) return null;
-  return <div style={{ position: "absolute", left: 80, bottom: 1920 - 1328, maxWidth: 760, background: "rgba(255,253,246,0.96)", border: `3px solid ${SUB}`, borderRadius: 12, padding: "4px 14px", ...K, fontSize: 30, color: INK, whiteSpace: "nowrap", opacity: o * Math.min(1, (t - a) / 0.2) }}>{children}</div>;
+  return <div style={{ position: "absolute", left: 540, transform: "translateX(-50%)", bottom: 1920 - 1328, maxWidth: 760, background: "rgba(255,253,246,0.96)", border: `3px solid ${SUB}`, borderRadius: 12, padding: "4px 14px", ...K, fontSize: 30, color: INK, whiteSpace: "nowrap", opacity: o * Math.min(1, (t - a) / 0.2) }}>{children}</div>;
 };
 // 約130万円：重く落とす（ポップにしない）
 // お札（本物に似せない：無地の色＋¥。ひらひら回りながら奥行きをつけて降る）
@@ -719,7 +719,7 @@ export const ShogakuTree2: React.FC = () => {
     <Heavy t={t} />
     <BigShow t={t} a={57.58} b={58.5}><Big fs={120}>卒業する時に</Big><Big fs={170} c={GOLD}>決まる</Big></BigShow>
     {NOTES.map(([a, b, x], i) => <Note key={i} t={t} a={a} b={b}>{x}</Note>)}
-    <div style={{ position: "absolute", left: 80, top: 1340, width: 760, height: 146, background: "rgba(255,253,246,0.97)", border: `4px solid ${INK}`, borderRadius: 26, boxShadow: "0 8px 0 rgba(46,44,38,0.18)" }} />
-    <div style={{ position: "absolute", left: -20, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.89)" }}><TypeCap subs={SUBS} end={END} top={1356} /></div>
+    <div style={{ position: "absolute", left: 160, top: 1340, width: 760, height: 146, background: "rgba(255,253,246,0.97)", border: `4px solid ${INK}`, borderRadius: 26, boxShadow: "0 8px 0 rgba(46,44,38,0.18)" }} />
+    <div style={{ position: "absolute", left: 60, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.89)" }}><TypeCap subs={SUBS} end={END} top={1356} /></div>
   </AbsoluteFill>;
 };
