@@ -287,7 +287,7 @@ const CAM: [number, number, number, number][] = [
   [51.7, 1065, D3 + DH / 2 - 15, 1.16], [62.15, 1065, D3 + DH / 2 - 15, 1.16], [62.85, 1065, D4 + DH / 2 - 15, 1.06], [72.6, 1065, D4 + DH / 2 - 15, 1.06],
   [73.3, 1065, D5 + D5H / 2 - 15, 1.08], [78.5, 1065, D5 + D5H / 2 - 15, 1.08],
   // 最後：すぐ寄る（借り方・金利のチェック）→ そのまま木へ一気に場面転換（参考2の動き）。全体の地図はいらない（12/30）
-  [79.1, 1170, D5 + 330, 1.55], [79.95, 1170, D5 + 330, 1.55], [80.55, 750, 500, 0.613], [99, 750, 500, 0.613],
+  [79.1, 1170, D5 + 330, 1.55], [79.95, 1170, D5 + 330, 1.55], [80.55, 750, 700, 0.613], [99, 750, 700, 0.613],
 ];
 const camAt = (t: number) => {
   let i = 0; while (i < CAM.length - 2 && t >= CAM[i + 1][0]) i++;
@@ -645,11 +645,19 @@ const TalkTaichi: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) 
   const k = f - TALK_F0;
   const lv = k >= 0 && k < TALK_MOUTH.length ? TALK_MOUTH.charCodeAt(k) - 48 : 0;
   const blink = f % 84 >= 80 && lv === 0;
-  const img = blink ? "taichi_blink" : lv >= 2 ? (Math.floor(f / 2) % 3 === 0 ? "taichi_talk_mid" : "taichi_talk_open") : lv === 1 ? "taichi_talk_mid" : "taichi_talk_closed";
+  // ①②③を指さす（①は上・②は右上・③は右を指しながら口パク）
+  const POSE: [number, number, string][] = [[83.04, 83.56, "taichi_point_up"], [83.56, 85.58, "taichi_point_upright"], [85.58, 86.5, "__ptalk"]];
+  const pz = POSE.find(([p0, p1]) => t >= p0 && t < p1);
+  let img = blink ? "taichi_blink" : lv >= 2 ? (Math.floor(f / 2) % 3 === 0 ? "taichi_talk_mid" : "taichi_talk_open") : lv === 1 ? "taichi_talk_mid" : "taichi_talk_closed";
+  if (pz) img = pz[2] === "__ptalk" ? (lv >= 1 ? "taichi_point_talk_open" : "taichi_point_talk_closed") : pz[2];
+  const lastSw = [83.04, 83.56, 85.58, 86.5].filter((x) => t >= x).pop();
+  const hop = lastSw === undefined ? 0 : Math.sin(Math.min(1, (t - lastSw) / 0.22) * Math.PI) * 18;
   const inP = outCubicS(lin01(t, a, a + 0.25)), outP = lin01(t, b, b + 0.3);
-  const S = 230;
-  return <div style={{ position: "absolute", left: 118, top: 1172 + (1 - inP) * 190 + outP * 190, width: S, height: S, opacity: Math.min(inP * 3, 1) * (1 - outP) }}>
-    <Img src={staticFile(`gen/${img}.png`)} style={{ width: S, height: S }} />
+  // ①②③の所は手まで見えるように、少し上に上がる
+  const up = outCubicS(lin01(t, 82.2, 82.55));
+  const S = 270 + up * 40;
+  return <div style={{ position: "absolute", left: 100 - up * 10, top: 1140 - up * 100 - hop + (1 - inP) * 220 + outP * 220, width: S, height: S, opacity: Math.min(inP * 3, 1) * (1 - outP) }}>
+    <Img src={staticFile(`gen/${img}.png`)} style={{ width: S, height: S, objectFit: "contain", objectPosition: "50% 100%" }} />
   </div>;
 };
 const outCubicS = (x: number) => 1 - Math.pow(1 - x, 3);
@@ -700,7 +708,7 @@ const Order: React.FC<{ t: number; cam: { x: number; y: number; z: number } }> =
   return <>
     {marks.map(([at, wx, wy, n]) => { const k = popK(t, at, 10, 180); if (k <= 0) return null; const [x, y] = S(wx, wy);
       return <div key={n} style={{ position: "absolute", left: x - 48, top: y - 48, width: 96, height: 96, borderRadius: "50%", background: GOLD, border: `6px solid ${INK}`, boxShadow: `inset 0 -8px 0 ${GOLDD}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 60, color: INK, transform: `scale(${k}) rotate(${(1 - k) * -90}deg)` }}>{n}</div>; })}
-    <Pop t={t} at={86.06} x={540} y={410}><Chip bg={GRN} fs={56}>この順番で考える</Chip></Pop>
+    <Pop t={t} at={86.06} x={540} y={290}><Chip bg={GRN} fs={56}>この順番で考える</Chip></Pop>
   </>;
 };
 
