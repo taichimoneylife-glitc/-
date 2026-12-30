@@ -234,7 +234,7 @@ const P10: React.FC<{ t: number }> = ({ t }) => {
         <div style={{ position: "absolute", inset: 0, background: "#fff", border: `6px solid ${INK}`, borderRadius: 30, boxShadow: on ? `0 10px 0 ${G1S}, 0 0 0 8px rgba(244,190,62,0.8)` : "0 10px 0 rgba(46,44,38,0.25)" }} />
         <div style={{ position: "absolute", left: 22, top: 45, width: 90, height: 90, borderRadius: 18, border: `6px solid ${INK}`, background: t >= chk[i] ? "#E9F7EE" : "#FFF8E6", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 72, color: t >= chk[i] ? G1 : SUB, lineHeight: 1 }}>{t >= chk[i] ? <span style={{ transform: `scale(${popK(t, chk[i], 9, 220)})`, display: "inline-block" }}>✓</span> : "?"}</div>
         <div style={{ position: "absolute", left: 134, top: 26, ...K, fontSize: 40, color: SUB, whiteSpace: "nowrap" }}>{a}</div>
-        <div style={{ position: "absolute", left: 134, top: 78, ...K, fontSize: 54, color: INK, whiteSpace: "nowrap" }}>{b}</div>
+        <div style={{ position: "absolute", left: 134, top: 80, ...K, fontSize: 50, color: INK, whiteSpace: "nowrap" }}>{b}</div>
       </div>;
     })}
     <Boing t={t} at={89.12} x={640} y={1095}><div style={{ background: G1, border: `6px solid ${INK}`, borderRadius: 999, padding: "10px 40px", ...K, fontSize: 56, color: "#fff", WebkitTextStroke: `9px ${INK}`, paintOrder: "stroke fill", boxShadow: "0 9px 0 rgba(46,44,38,0.85)", whiteSpace: "nowrap" }}>プロフから相談</div></Boing>

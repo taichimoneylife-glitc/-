@@ -235,7 +235,7 @@ const Heavy12: React.FC<{ t: number }> = ({ t }) => {
     <DarkVeil t={t} a={a} b={b} />
     <BillRain t={t} a={a + 0.15} b={b} n={30} dim={0.45} />
     <Pop t={t} at={a} x={540} y={520}><div style={{ ...K, fontSize: 70, color: "#fff", WebkitTextStroke: `12px ${INK}`, paintOrder: "stroke fill" }}>返済額が</div></Pop>
-    <div style={{ position: "absolute", left: 60, top: 640, width: 960, height: 290 }}><Hatch t={t} at={a + 0.5} x={0} y={0} w={960} h={290} /></div>
+    <div style={{ position: "absolute", left: 90, top: 640, width: 900, height: 290 }}><Hatch t={t} at={a + 0.5} x={0} y={0} w={900} h={290} /></div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 640, display: "flex", justifyContent: "center", alignItems: "flex-end" }}>
       {chars.map((c, i) => { const at = a + 0.05 + i * 0.1; if (t < at) return <div key={i} style={{ width: small(c) ? 110 : 150 }} />;
         const dy = -520 * Math.max(0, 1 - (t - at) / 0.13) ** 2, sq = squash(t, at + 0.13, 0.2);

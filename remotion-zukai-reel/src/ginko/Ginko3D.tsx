@@ -246,17 +246,17 @@ const CardsScene: React.FC<{ f: number }> = ({ f }) => {
       const A = CARDS_F.arr[i], aq = oc(L(f, A - 6, A));
       const gx = 0, gy = i ? 0.15 : 1.15;
       const lq = oc(L(f, CARDS_F.lift, CARDS_F.lift + 10));
-      const tgt: [number, number, number] = i ? [0, gy - 4.6 * ic(lq), 0.4 - 1.5 * lq] : [0, gy + 0.34 * lq, 0.4 + 0.25 * lq];
+      const tgt: [number, number, number] = i ? [0, gy - 0.8 * lq, 0.4 - 0.5 * lq] : [0, gy + 0.34 * lq, 0.4 + 0.25 * lq];
       const pos: [number, number, number] = [pop[0] + (tgt[0] - pop[0]) * aq, pop[1] + (tgt[1] - pop[1]) * aq, pop[2] + (tgt[2] - pop[2]) * aq];
       const spin = (1 - aq) * (i ? -1 : 1) * (Math.PI * 2 * pq);
       const rz = (rnd(i * 5) - 0.5) * 0.5 * (1 - aq), rx = (rnd(i * 6) - 0.5) * 0.6 * (1 - aq);
-      const s = Math.max(0.01, ob2(pq)) * (0.7 + 0.3 * aq) * (1 - (i ? 0 : 0.257) * lq);
+      const s = Math.max(0.01, ob2(pq)) * (0.63 + 0.27 * aq) * (i ? Math.max(0.01, 1 - lq) : 1 - 0.174 * lq);
       return <group key={i}>
         <mesh position={pos} rotation={[rx, spin * 0.5, rz]} scale={s} castShadow>
           <boxGeometry args={[2.55, 0.74, 0.07]} />
           {[0, 1, 2, 3].map((m) => <meshStandardMaterial key={m} attach={`material-${m}`} color="#E9E4DA" />)}
-          <meshStandardMaterial attach="material-4" map={cts[i]} roughness={0.5} />
-          <meshStandardMaterial attach="material-5" map={cts[i]} roughness={0.5} />
+          <meshStandardMaterial attach="material-4" map={cts[i]} roughness={0.5} emissive="#ffffff" emissiveMap={cts[i]} emissiveIntensity={0.45} />
+          <meshStandardMaterial attach="material-5" map={cts[i]} roughness={0.5} emissive="#ffffff" emissiveMap={cts[i]} emissiveIntensity={0.45} />
         </mesh>
         {f >= A && f < A + 7 ? Array.from({ length: 10 }, (_, k) => {
           const an = (k / 10) * Math.PI * 2 + 0.3, q = L(f, A, A + 7), r = 0.75 + 0.6 * q;
