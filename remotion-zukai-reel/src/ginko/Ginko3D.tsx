@@ -124,7 +124,7 @@ const CalScene: React.FC<{ f: number }> = ({ f }) => {
   const land = f >= 151 ? Math.exp(-(f - 151) / 3.2) * Math.sin((f - 151) * 1.1) * 0.06 : 0;
   // ── 2つ並べる（9.3秒〜）──
   const two = oc(L(f, 279, 291));
-  const s1 = 1 - 0.5 * two;
+  const s1 = 0.92 - 0.42 * two;
   const nowPos: [number, number, number] = [0.74 * two, 0.55 + (1 - oc(inQ)) * -3.2 + 0.18 * two + land, (1 - oc(inQ)) * 1.2];
   const nowRot: [number, number, number] = [(1 - oc(inQ)) * -1.25 - 0.08, -0.12 * two + 0.06 * (1 - two), 0.02 * Math.sin(f / 24)];
   // 1989：上から落ちてくる（9.6秒〜）
@@ -214,7 +214,7 @@ const CardsScene: React.FC<{ f: number }> = ({ f }) => {
   const BKW = 1.45, BKH = 1.85;
   const dq = L(f, CARDS_F.drop, CARDS_F.land);
   const bLand = f >= CARDS_F.land ? Math.exp(-(f - CARDS_F.land) / 3) * Math.sin((f - CARDS_F.land) * 1.15) * 0.07 : 0;
-  const bookY = -0.7 + 5.5 * (1 - ic(dq)) + bLand;
+  const bookY = -0.4 + 5.5 * (1 - ic(dq)) + bLand;
   const openQ = oc(L(f, CARDS_F.open, CARDS_F.open + 7));
   const sink = oc(L(f, CARDS_F.lift, CARDS_F.lift + 10));
   return <>
@@ -242,7 +242,7 @@ const CardsScene: React.FC<{ f: number }> = ({ f }) => {
     {CARD.map((_, i) => {
       const pi = CARDS_F.pop[i]; if (f < pi) return null;
       const pq = oc(L(f, pi, pi + 4));
-      const pop: [number, number, number] = [(i ? 0.9 : -0.9) * pq, -0.2 + (i ? 1.2 : 1.7) * pq, 0.6];
+      const pop: [number, number, number] = [(i ? 0.6 : -0.6) * pq, -0.2 + (i ? 1.2 : 1.7) * pq, 0.6];
       const A = CARDS_F.arr[i], aq = oc(L(f, A - 6, A));
       const gx = 0, gy = i ? 0.15 : 1.15;
       const lq = oc(L(f, CARDS_F.lift, CARDS_F.lift + 10));

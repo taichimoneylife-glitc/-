@@ -76,7 +76,7 @@ const OpenTaichi: React.FC<{ t: number }> = ({ t }) => {
   const enter = (1 - oc(t / 0.3)) * 600 + oc((t - 4.4) / 0.26) * 700;
   const fear = t >= DAI ? Math.sin((t - DAI) * 50) * 5 * Math.exp(-(t - DAI) * 4) : 0;
   const lean = Math.sin(t * 2.3) * 2.5 + fear;
-  return <div style={{ position: "absolute", left: 215, top: 1500 + enter, transform: `translate(-50%,-100%) rotate(${lean}deg) scaleY(${0.82 + 0.18 * p}) scaleX(${1.12 - 0.12 * p})`, transformOrigin: "50% 100%" }}>
+  return <div style={{ position: "absolute", left: 255, top: 1500 + enter, transform: `translate(-50%,-100%) rotate(${lean}deg) scaleY(${0.82 + 0.18 * p}) scaleX(${1.12 - 0.12 * p})`, transformOrigin: "50% 100%" }}>
     <div style={{ position: "absolute", left: "50%", bottom: -14, width: 220, height: 34, marginLeft: -110, borderRadius: "50%", background: "rgba(0,0,0,0.2)" }} />
     <Pic n={`taichi_${pose}`} h={470} style={{ position: "relative" }} />
   </div>;
@@ -170,7 +170,7 @@ const Couple: React.FC<{ t: number }> = ({ t }) => {
     {[[300, 470, 14.68], [770, 430, 14.86], [540, 360, 15.14]].map(([x, y, at], i) => <Boing key={i} t={t} at={at} out={16.4} x={x} y={y + Math.sin(t * 4 + i) * 10} rot={(i - 1) * 12}><div style={{ ...K, fontSize: 130, color: "#fff", WebkitTextStroke: `16px ${INK}`, paintOrder: "stroke fill" }}>？</div></Boing>)}
     <Boing t={t} at={13.64} out={16.4} x={540} y={300}><div style={{ background: "#fff", border: `6px solid ${INK}`, borderRadius: 24, padding: "6px 30px", ...K, fontSize: 64, color: INK, boxShadow: "0 9px 0 rgba(46,44,38,0.85)" }}>家計に <span style={{ color: RED }}>どう影響？</span></div></Boing>
     {/* 2027年に向けた対策 */}
-    {t >= 16.3 ? <div style={{ position: "absolute", left: 470, top: 420, width: 540, height: 640, transform: `scale(${popK(t, 16.3, 11, 160)})`, transformOrigin: "50% 0%" }}>
+    {t >= 16.3 ? <div style={{ position: "absolute", left: 445, top: 420, width: 525, height: 640, transform: `scale(${popK(t, 16.3, 11, 160)})`, transformOrigin: "50% 0%" }}>
       <div style={{ position: "absolute", inset: 0, background: "#fff", border: `7px solid ${INK}`, borderRadius: 34, boxShadow: "0 14px 0 rgba(46,44,38,0.85)" }} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 30, textAlign: "center", ...K, fontSize: 50, color: INK }}><span style={{ color: G1 }}>2027年</span>に向けた</div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 96, textAlign: "center", ...K, fontSize: 78, color: RED }}>対策</div>
@@ -266,7 +266,7 @@ const Memeri: React.FC<{ t: number }> = ({ t }) => {
       <Bill s={1} ci={0} dim={shrink} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 120, textAlign: "center", ...K, fontSize: 40, color: "#fff", opacity: 1 - shrink * 0.4 }}>1万円</div>
     </div> : null}
-    {t >= 56.3 ? [0, 1, 2].map((i) => <div key={i} style={{ position: "absolute", left: 790 - 45 + (i - 1) * 70, top: 1000 + ((t - 56.3) * 120 + i * 30) % 90, opacity: 0.9 }}><svg width={90} height={110} viewBox="0 0 90 110" style={{ transform: "rotate(180deg) scale(0.6)" }}><polygon points="45,4 86,52 62,52 62,106 28,106 28,52 4,52" fill="#5E96AF" stroke={INK} strokeWidth={7} strokeLinejoin="round" /></svg></div>) : null}
+    {t >= 56.3 ? [0, 1, 2].map((i) => <div key={i} style={{ position: "absolute", left: 790 - 45 + (i - 1) * 70, top: 900 + ((t - 56.3) * 120 + i * 30) % 90, opacity: 0.9 }}><svg width={90} height={110} viewBox="0 0 90 110" style={{ transform: "rotate(180deg) scale(0.6)" }}><polygon points="45,4 86,52 62,52 62,106 28,106 28,52 4,52" fill="#5E96AF" stroke={INK} strokeWidth={7} strokeLinejoin="round" /></svg></div>) : null}
     {/* 目減り（ドスン） */}
     <div style={{ position: "absolute", left: 0, right: 0, top: 1060, display: "flex", justifyContent: "center", alignItems: "flex-end" }}>
       {["目", "減", "り"].map((c, i) => { const at = 56.68 + i * 0.09; if (t < at) return <div key={i} style={{ width: 200 }} />;
