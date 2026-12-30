@@ -284,7 +284,7 @@ const CAM: [number, number, number, number][] = [
   [7.75, 380, 690, 1.2], [14.9, 380, 690, 1.2], [15.55, 380, 1230, 1.25], [19.55, 380, 1230, 1.25], [20.2, 380, 1740, 1.25], [24.1, 380, 1740, 1.25],
   [24.85, 1130, 660, 1.2], [25.2, 1130, 660, 1.2], [25.9, 1130, 1275, 1.25], [33.1, 1130, 1275, 1.25],
   [33.95, 1065, D1 + DH / 2 - 15, 1.06], [43.05, 1065, D1 + DH / 2 - 15, 1.06], [43.75, 1065, D2 + DH / 2 - 15, 1.06], [50.95, 1065, D2 + DH / 2 - 15, 1.06],
-  [51.7, 1065, D3 + DH / 2 - 15, 1.06], [62.15, 1065, D3 + DH / 2 - 15, 1.06], [62.85, 1065, D4 + DH / 2 - 15, 1.06], [72.6, 1065, D4 + DH / 2 - 15, 1.06],
+  [51.7, 1065, D3 + DH / 2 - 15, 1.16], [62.15, 1065, D3 + DH / 2 - 15, 1.16], [62.85, 1065, D4 + DH / 2 - 15, 1.06], [72.6, 1065, D4 + DH / 2 - 15, 1.06],
   [73.3, 1065, D5 + D5H / 2 - 15, 1.08], [78.5, 1065, D5 + D5H / 2 - 15, 1.08],
   // 最後：すぐ寄る（借り方・金利のチェック）→ そのまま木へ一気に場面転換（参考2の動き）。全体の地図はいらない（12/30）
   [79.1, 1170, D5 + 330, 1.55], [79.95, 1170, D5 + 330, 1.55], [80.55, 750, 500, 0.613], [99, 750, 500, 0.613],
@@ -398,8 +398,8 @@ const Tree: React.FC<{ t: number }> = ({ t }) => {
 const PanA: React.FC<{ t: number }> = ({ t }) => {
   const d = dg(t, "K"), X = PA_.x, Y = PA_.y;
   return <div style={{ position: "absolute", inset: 0, ...gray(d) }}>
-    <Conn t={t} at={14.95} d={`M${LEAF[0]} ${LEAFY + 128} V${Y}`} dur={0.35} />
-    <Panel t={t} at={15.2} x={X} y={Y} w={PA_.w} h={PA_.h} tag="JASSOの給付型" tc={G1} />
+    <Conn t={t} at={14.93} d={`M${LEAF[0]} ${LEAFY + 128} V${Y}`} dur={0.33} />
+    <Panel t={t} at={15.24} x={X} y={Y} w={PA_.w} h={PA_.h} tag="JASSOの給付型" tc={G1} />
     <Img_ t={t} at={15.45} x={X + 200} y={Y + 70} n="sg_tuition_cut" h={250} wob={18.0} />
     <Pop t={t} at={16.62} x={X + 530} y={Y + 110}><Chip bg="#fff" c={INK} fs={50}>入学金</Chip></Pop>
     <Pop t={t} at={17.34} x={X + 530} y={Y + 210}><Chip bg="#fff" c={INK} fs={50}>授業料</Chip></Pop>
@@ -415,8 +415,8 @@ const PanB: React.FC<{ t: number }> = ({ t }) => {
   const d = dg(t, "K"), X = PB_.x, Y = PB_.y, IH = 430, IW = IH * 0.931, IX = X + 300 - IW / 2, IY = Y + 100;
   const doors = [0.165, 0.46, 0.76];
   return <div style={{ position: "absolute", inset: 0, ...gray(d) }}>
-    <Conn t={t} at={19.7} d={`M${X + 300} ${PA_.y + PA_.h} V${Y}`} dur={0.3} />
-    <Panel t={t} at={19.9} x={X} y={Y} w={PB_.w} h={PB_.h} tag="JASSOしか知らないと…" tc={G1} />
+    <Conn t={t} at={19.58} d={`M${X + 300} ${PA_.y + PA_.h} V${Y}`} dur={0.28} />
+    <Panel t={t} at={19.84} x={X} y={Y} w={PB_.w} h={PB_.h} tag="JASSOしか知らないと…" tc={G1} />
     <Img_ t={t} at={20.0} x={X + 300} y={IY} n="sg_student_one" h={IH} />
     <Pop t={t} at={20.1} x={X + 300} y={IY + IH * 0.56}><Chip bg={G1} fs={30}>JASSO</Chip></Pop>
     {doors.map((r, i) => { const at = 20.85 + i * 0.12; const k = popK(t, at); if (k <= 0) return null;
@@ -433,7 +433,7 @@ const PanB: React.FC<{ t: number }> = ({ t }) => {
 const PanC: React.FC<{ t: number }> = ({ t }) => {
   const X = PC_.x, Y = PC_.y, dl = dg(t, "CL") * 0.85, dr = dimIv(t, [[25.1, 29.68]]) * 0.85;
   return <>
-    <Conn t={t} at={25.3} d={`M${T1.x} ${T1.y + 88} V${Y}`} dur={0.3} />
+    <Conn t={t} at={25.23} d={`M${T1.x} ${T1.y + 88} V${Y}`} dur={0.3} />
     <Conn t={t} at={29.8} d={`M${T2.x} ${T2.y + 88} V${Y}`} dur={0.3} />
     <Panel t={t} at={25.5} x={X} y={Y} w={PC_.w} h={PC_.h} tag="借りられる人" tc={Y1S} />
     <div style={{ position: "absolute", left: X + 360, top: Y + 40, width: 5, height: PC_.h - 70, background: "rgba(46,44,38,0.15)", borderRadius: 3, opacity: t > 25.6 ? 1 : 0 }} />
@@ -464,8 +464,8 @@ const PanD1: React.FC<{ t: number }> = ({ t }) => {
   const shown = pts.slice(0, Math.max(1, Math.round(k * N)) + 1);
   const tip = shown[shown.length - 1];
   return <>
-    <Conn t={t} at={33.2} d={`M${T2.x + 165} ${T2.y} H1530 V${D1 - 40} H1065 V${D1}`} dur={0.7} c={OR} />
-    <Panel t={t} at={33.85} x={DX} y={D1} w={DW} h={DH} tag="第二種の金利" tc={ORS} />
+    <Conn t={t} at={33.12} d={`M${T2.x + 165} ${T2.y} H1530 V${D1 - 40} H1065 V${D1}`} dur={0.45} c={OR} />
+    <Panel t={t} at={33.55} x={DX} y={D1} w={DW} h={DH} tag="第二種の金利" tc={ORS} />
     {t >= 34.0 ? <svg width={10} height={10} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", opacity: ez(t, 34.0, 34.4, 0, 1) }}>
       <line x1={GX0} y1={GY0} x2={GX1} y2={GY0} stroke={INK} strokeWidth={6} strokeLinecap="round" />
       <line x1={GX0} y1={GY0} x2={GX0} y2={GY1 - 30} stroke={INK} strokeWidth={6} strokeLinecap="round" />
@@ -490,8 +490,8 @@ const PanD2: React.FC<{ t: number }> = ({ t }) => {
   const iL = 24 * U * ez(t, 46.2, 46.6, 0, 1), iR = 159 * U * ez(t, 47.25, 47.9, 0, 1, Easing.out(Easing.back(1.3)));
   const PRED: typeof PK = { b: "#E8553E", t: "#F59A86", s: "#B23A26", ink: "#fff" };
   return <>
-    <Conn t={t} at={43.2} d={`M1065 ${D1 + DH} V${D2}`} dur={0.4} c={OR} />
-    <Panel t={t} at={43.6} x={DX} y={D2} w={DW} h={DH} tag="480万円 借りた場合" tc={ORS} />
+    <Conn t={t} at={43.08} d={`M1065 ${D1 + DH} V${D2}`} dur={0.33} c={OR} />
+    <Panel t={t} at={43.4} x={DX} y={D2} w={DW} h={DH} tag="480万円 借りた場合" tc={ORS} />
     <Block3D x={XL} bottom={BOT} w={BW} h={base} p={PK} label={gb > 0.7 ? "480万円" : undefined} fs={40} seed={1} />
     <Block3D x={XR} bottom={BOT} w={BW} h={base} p={PK} label={gb > 0.7 ? "480万円" : undefined} fs={40} seed={2} />
     <Block3D x={XL} bottom={BOT - base} w={BW} h={iL} p={PRED} shadow={false} />
@@ -513,8 +513,8 @@ const PanD3: React.FC<{ t: number }> = ({ t }) => {
   const tagX = XA + (XB - XA) * fly, tagY = D3 + 100 - Math.sin(fly * Math.PI) * 60;
   const click = t >= 56.58 ? interpolate(t - 56.58, [0, 0.08, 0.25], [1.35, 0.92, 1], clamp) : 1;
   return <>
-    <Conn t={t} at={51.2} d={`M1065 ${D2 + DH} V${D3}`} dur={0.4} c={OR} />
-    <Panel t={t} at={51.55} x={DX} y={D3} w={DW} h={DH} tag="ここが一番の注意点" tc={RED} />
+    <Conn t={t} at={50.98} d={`M1065 ${D2 + DH} V${D3}`} dur={0.33} c={OR} />
+    <Panel t={t} at={51.3} x={DX} y={D3} w={DW} h={DH} tag="ここが一番の注意点" tc={RED} />
     {t >= 52.0 ? <svg width={10} height={10} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
       <line x1={XA - 70} y1={LY} x2={XA - 70 + (XB - XA + 160) * ez(t, 52.0, 52.6, 0, 1)} y2={LY} stroke={INK} strokeWidth={10} strokeLinecap="round" />
       {t >= 52.6 ? <polygon points={`${XB + 104},${LY} ${XB + 74},${LY - 20} ${XB + 74},${LY + 20}`} fill={INK} /> : null}
@@ -552,8 +552,8 @@ const Gauge: React.FC<{ t: number; x: number; at: number; v: number; vAt: number
 const PanD4: React.FC<{ t: number }> = ({ t }) => {
   const XF = 860, XV = 1250;
   return <>
-    <Conn t={t} at={62.3} d={`M1065 ${D3 + DH} V${D4}`} dur={0.4} c={OR} />
-    <Panel t={t} at={62.7} x={DX} y={D4} w={DW} h={DH} tag="金利の決め方は2つ" tc={ORS} />
+    <Conn t={t} at={62.18} d={`M1065 ${D3 + DH} V${D4}`} dur={0.33} c={OR} />
+    <Panel t={t} at={62.5} x={DX} y={D4} w={DW} h={DH} tag="金利の決め方は2つ" tc={ORS} />
     <Img_ t={t} at={63.76} x={XF - 90} y={D4 + 60} n="sg_lock" h={140} />
     <Img_ t={t} at={64.24} x={XV - 90} y={D4 + 60} n="sg_review" h={140} />
     <Pop t={t} at={63.8} x={XF + 70} y={D4 + 130}><Chip bg={OR} fs={46}>固定</Chip></Pop>
@@ -572,8 +572,8 @@ const PanD5: React.FC<{ t: number }> = ({ t }) => {
   const pos = t < 76.2 ? 0 : t < 77.6 ? ez(t, 76.2, 76.45, 0, 1, Easing.out(Easing.back(1.6))) : 1 - ez(t, 77.6, 77.85, 0, 1, Easing.out(Easing.back(1.6)));
   const kk = popK(t, 74.4);
   return <>
-    <Conn t={t} at={72.75} d={`M1065 ${D4 + DH} V${D5}`} dur={0.4} c={OR} />
-    <Panel t={t} at={73.15} x={DX} y={D5} w={DW} h={D5H} tag="在学中なら変えられる" tc={ORS} />
+    <Conn t={t} at={72.63} d={`M1065 ${D4 + DH} V${D5}`} dur={0.33} c={OR} />
+    <Panel t={t} at={72.95} x={DX} y={D5} w={DW} h={D5H} tag="在学中なら変えられる" tc={ORS} />
     <Img_ t={t} at={73.4} x={850} y={D5 + 120} n="sg_check" h={250} />
     {kk > 0 ? <div style={{ position: "absolute", left: SX - 170, top: SY - 55, width: 340, height: 110, transform: `scale(${kk})` }}>
       <div style={{ position: "absolute", inset: 0, borderRadius: 999, background: "#fff", border: `6px solid ${INK}` }} />
@@ -641,12 +641,32 @@ const Note: React.FC<{ t: number; a: number; b: number; children: React.ReactNod
   return <div style={{ position: "absolute", left: 80, bottom: 1920 - 1328, maxWidth: 760, background: "rgba(255,253,246,0.96)", border: `3px solid ${SUB}`, borderRadius: 12, padding: "4px 14px", ...K, fontSize: 30, color: INK, whiteSpace: "nowrap", opacity: o * Math.min(1, (t - a) / 0.2) }}>{children}</div>;
 };
 // 約130万円：重く落とす（ポップにしない）
+// お札（本物に似せない：無地の色＋¥。ひらひら回りながら奥行きをつけて降る）
+const BILLC = [["#7CC495", "#4E9A6A"], ["#F3CF6E", "#C9A23E"], ["#9CCBE0", "#5E96AF"]];
+const BillRain: React.FC<{ t: number; a: number; b: number; n?: number }> = ({ t, a, b, n = 42 }) => {
+  if (t < a || t > b + 0.4) return null;
+  return <AbsoluteFill style={{ perspective: 1200, overflow: "hidden" }}>{Array.from({ length: n }, (_, i) => {
+    const d = 0.35 + rnd(i * 3.1) * 0.55, s0 = a + rnd(i * 7.7) * 1.0; const q = t - s0; if (q < 0) return null;
+    const depth = rnd(i * 5.3), sc = 0.7 + depth * 0.8, sp = 900 + depth * 700;
+    const y = -220 + q * sp, x = 60 + rnd(i * 2.2) * 960 + Math.sin(q * (3 + rnd(i) * 3) + i) * 70;
+    if (y > 2000) return null;
+    const [c1, c2] = BILLC[i % 3];
+    const ry = Math.sin(q * (5 + rnd(i * 9) * 4) + i) * 45, rx = 18 + Math.sin(q * 4 + i) * 16, rz = (rnd(i * 4.4) - 0.5) * 80 + q * 60 * (i % 2 ? 1 : -1);
+    const o = Math.min(1, q / 0.1) * (1 - lin01(t, b, b + 0.3)) * (0.55 + depth * 0.45);
+    return <div key={i} style={{ position: "absolute", left: x, top: y, width: 220 * sc, height: 110 * sc, transform: `translate(-50%,-50%) rotateZ(${rz}deg) rotateX(${rx}deg) rotateY(${ry}deg)`, opacity: o, filter: depth < 0.3 ? "blur(2px)" : undefined, zIndex: Math.round(depth * 10) }}>
+      <div style={{ position: "absolute", inset: 0, background: `linear-gradient(135deg, ${c1}, ${c2})`, border: `${4 * sc}px solid ${INK}`, borderRadius: 10 * sc, boxShadow: "0 10px 18px rgba(0,0,0,0.35)" }} />
+      <div style={{ position: "absolute", inset: 10 * sc, border: `${3 * sc}px solid rgba(255,255,255,0.7)`, borderRadius: 6 * sc }} />
+      <div style={{ position: "absolute", left: "50%", top: "50%", width: 62 * sc, height: 62 * sc, transform: "translate(-50%,-50%)", borderRadius: "50%", background: "rgba(255,255,255,0.92)", border: `${3 * sc}px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 40 * sc, color: INK }}>¥</div>
+    </div>;
+  })}</AbsoluteFill>;
+};
 const Heavy: React.FC<{ t: number }> = ({ t }) => {
   const a = 49.2, b = 50.95; if (t < a || t > b + 0.3) return null;
   const o = ez(t, a, a + 0.2, 0, 1) * (1 - ez(t, b, b + 0.3, 0, 1));
   const chars = ["約", "1", "3", "0", "万", "円"];
   return <AbsoluteFill style={{ opacity: o }}>
     <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 45%, rgba(40,30,30,0.72), rgba(20,16,14,0.9) 70%)" }} />
+    <BillRain t={t} a={a + 0.15} b={b} />
     <div style={{ position: "absolute", left: 0, right: 0, top: 640, display: "flex", justifyContent: "center", alignItems: "flex-end" }}>
       {chars.map((c, i) => { const at = a + 0.06 + i * 0.1; if (t < at) return <div key={i} style={{ width: c === "約" || c === "万" || c === "円" ? 120 : 150 }} />;
         const dy = -500 * Math.max(0, 1 - (t - at) / 0.13) ** 2, sq = squash(t, at + 0.13, 0.2);
