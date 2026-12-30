@@ -286,8 +286,8 @@ const CAM: [number, number, number, number][] = [
   [33.95, 1065, D1 + DH / 2 - 15, 1.06], [43.05, 1065, D1 + DH / 2 - 15, 1.06], [43.75, 1065, D2 + DH / 2 - 15, 1.06], [50.95, 1065, D2 + DH / 2 - 15, 1.06],
   [51.7, 1065, D3 + DH / 2 - 15, 1.06], [62.15, 1065, D3 + DH / 2 - 15, 1.06], [62.85, 1065, D4 + DH / 2 - 15, 1.06], [72.6, 1065, D4 + DH / 2 - 15, 1.06],
   [73.3, 1065, D5 + D5H / 2 - 15, 1.08], [78.5, 1065, D5 + D5H / 2 - 15, 1.08],
-  // 最後：すぐ寄る（借り方・金利のチェック）→ すぐ離れて全体の地図まで一気に引く → 木へ場面転換（参考2の動き）
-  [79.1, 1170, D5 + 330, 1.55], [79.75, 1170, D5 + 330, 1.55], [80.35, 755, 2600, 0.26], [82.2, 755, 2600, 0.26], [82.8, 750, 500, 0.613], [99, 750, 500, 0.613],
+  // 最後：すぐ寄る（借り方・金利のチェック）→ そのまま木へ一気に場面転換（参考2の動き）。全体の地図はいらない（12/30）
+  [79.1, 1170, D5 + 330, 1.55], [79.95, 1170, D5 + 330, 1.55], [80.55, 750, 500, 0.613], [99, 750, 500, 0.613],
 ];
 const camAt = (t: number) => {
   let i = 0; while (i < CAM.length - 2 && t >= CAM[i + 1][0]) i++;
@@ -691,7 +691,7 @@ export const ShogakuTree2: React.FC = () => {
     <SfxTrack cues={CUES} />
     <Paper cam={cam} />
     <div style={{ position: "absolute", left: 0, top: 0, width: 1600, height: 4800, transformOrigin: "0 0", transform: `translate(${SCX - cam.x * cam.z}px, ${SCY - cam.y * cam.z}px) scale(${cam.z})` }}>
-      <div style={{ position: "absolute", inset: 0, opacity: 1 - ez(t, 82.3, 82.7, 0, 1) }}><PanA t={t} /><PanB t={t} /><PanC t={t} /><PanD1 t={t} /><PanD2 t={t} /><PanD3 t={t} /><PanD4 t={t} /><PanD5 t={t} /></div>
+      <div style={{ position: "absolute", inset: 0, opacity: 1 - ez(t, 80.05, 80.4, 0, 1) }}><PanA t={t} /><PanB t={t} /><PanC t={t} /><PanD1 t={t} /><PanD2 t={t} /><PanD3 t={t} /><PanD4 t={t} /><PanD5 t={t} /></div>
       <Tree t={t} />
     </div>
     <Order t={t} cam={cam} />
