@@ -67,8 +67,8 @@ const PatternBg: React.FC<{ t: number }> = ({ t }) => {
 
 // ══════════ 冒頭（0〜4.6）：全身たいち＋大きな銀行＋タイトル。3.92秒「大損」で暗く重く ══════════
 const FG: [number, string][] = [[0, "full_open_arms"], [1.2, "full_introduce_right"], [2.18, "full_explain_both"], [3.28, "full_surprise"], [3.9, "full_head_hold"]];
-const DAI = 3.92; // 「大損」
-const OpenTaichi: React.FC<{ t: number }> = ({ t }) => {
+export const DAI = 3.92; // 「大損」
+export const OpenTaichi: React.FC<{ t: number }> = ({ t }) => {
   if (t > 4.9) return null;
   let k = 0; FG.forEach(([at], j) => { if (t >= at) k = j; });
   const [at0, pose] = FG[k];
@@ -82,7 +82,7 @@ const OpenTaichi: React.FC<{ t: number }> = ({ t }) => {
   </div>;
 };
 const TITLE: [string, number, number][] = [["2027年", 0.0, 0.42], ["お金を銀行に", 1.2, 2.0], ["置いたままの家庭", 2.18, 2.76]];
-const Opening: React.FC<{ t: number }> = ({ t }) => {
+export const Opening: React.FC<{ t: number }> = ({ t }) => {
   if (t > 4.9) return null;
   const out = ez(t, 4.4, 4.66, 0, 1, Easing.in(Easing.cubic));
   const dark = t >= DAI;
@@ -114,7 +114,7 @@ const Opening: React.FC<{ t: number }> = ({ t }) => {
   </AbsoluteFill>;
 };
 // 大損：暗くして文字が重く落ちる（光・放射線なし）
-const Daison: React.FC<{ t: number }> = ({ t }) => {
+export const Daison: React.FC<{ t: number }> = ({ t }) => {
   const a = DAI, b = 4.5;
   if (t < 3.25 || t > b + 0.3) return null;
   const o = 1 - ez(t, b, b + 0.16, 0, 1);
@@ -225,7 +225,7 @@ const Notebook: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ══════════ 見せ場②：年約12万円（42.12〜43.95）暗く・重く・赤い斜線 ══════════
-const Heavy12: React.FC<{ t: number }> = ({ t }) => {
+export const Heavy12: React.FC<{ t: number }> = ({ t }) => {
   const a = 42.08, b = 43.95; if (t < a || t > b + 0.3) return null;
   const o = 1 - ez(t, b, b + 0.28, 0, 1);
   const chars = ["年", "約", "1", "2", "万", "円"];
@@ -245,7 +245,7 @@ const Heavy12: React.FC<{ t: number }> = ({ t }) => {
   </AbsoluteFill>;
 };
 // ══════════ 見せ場③：返済負担は増えるのに お金の価値は目減り（54.46〜57.85）══════════
-const Memeri: React.FC<{ t: number }> = ({ t }) => {
+export const Memeri: React.FC<{ t: number }> = ({ t }) => {
   const a = 54.4, b = 57.8; if (t < a || t > b + 0.3) return null;
   const o = 1 - ez(t, b, b + 0.3, 0, 1);
   const N = 9;
