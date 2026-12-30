@@ -12,7 +12,7 @@ import * as THREE from "three";
 //   118-138f じわっと寄る／138f タイルが手前へ爆発・集中線・背景が紫／140-156f 紙が奥へ倒れて落ちる
 //   156-162f 本が上から落ちてきて着地・集中線
 // ════════════════════════════════════════════════════════════════════
-export const TOY_STUDY_FRAMES = 168;
+export const TOY_STUDY_FRAMES = 405;
 
 const L = (f: number, a: number, b: number) => Math.max(0, Math.min(1, (f - a) / (b - a)));
 const oc = (x: number) => 1 - Math.pow(1 - x, 3);
@@ -37,7 +37,7 @@ const Cam: React.FC<{ f: number }> = ({ f }) => {
   const { camera } = useThree();
   const intro = oc(L(f, 0, 14));
   let z = 8.2 + (14.6 - 8.2) * intro - 0.8 * L(f, 14, 138) * (f < 138 ? 1 : 0);
-  if (f >= 138) z = 15.2;
+  if (f >= 138) z = 15.2 + 0.6 * oc(L(f, 190, 197)) - 0.9 * oc(L(f, 213, 219)) + 1.3 * oc(L(f, 276, 281)) + 0.3 * L(f, 352, 404);
   const y = 2.6 - 0.6 * intro + (f >= 138 ? -0.4 : 0);
   const shake = f >= 62 && f < 70 ? Math.sin(f * 3.1) * 0.06 * (1 - L(f, 62, 70)) : 0;
   camera.position.set(0.15 * Math.sin(f / 40) + shake, y + shake * 0.5, z);
@@ -162,20 +162,7 @@ const Scene3D: React.FC<{ f: number }> = ({ f }) => {
       });
     }) : null}
 
-    {/* 本が上から落ちて着地（ブレ＝残像） */}
-    {f >= 156 ? [0, 1, 2, 3].map((g) => {
-      const ff = f - g * 0.6;
-      const p = L(ff, 156, 162);
-      const land = L(f, 162, 168);
-      const y = 7 - 7.2 * p * p + 0.25 * Math.sin(land * Math.PI) * (1 - land);
-      if (g > 0 && p >= 1) return null;
-      return <mesh key={g} position={[0, y + 0.2, 0.2]} rotation={[0.1, -0.15, 0.04]} castShadow>
-        <boxGeometry args={[2.3, 3.0, 0.45]} />
-        {[0, 1, 2, 3].map((m) => <meshStandardMaterial key={m} attach={`material-${m}`} color="#F3EAD6" transparent opacity={g ? 0.25 : 1} />)}
-        <meshStandardMaterial attach="material-4" map={bookT} transparent opacity={g ? 0.25 : 1} roughness={0.5} />
-        <meshStandardMaterial attach="material-5" color="#1C3F9E" transparent opacity={g ? 0.25 : 1} />
-      </mesh>;
-    }) : null}
+    {f >= 156 ? <Seg2 f={f} /> : null}
 
     {/* 舞う紙くず */}
     {Array.from({ length: 40 }, (_, i) => {
@@ -189,6 +176,180 @@ const Scene3D: React.FC<{ f: number }> = ({ f }) => {
   </>;
 };
 
+
+// ════════ 区間2（156〜404f）：本が開く→ページがめくれる→虫めがね→線が光って流れる→ペンが直す→カードが飛び出す→2列に並ぶ ════════
+const PGW = 2.1, PGH = 2.75;
+const CARDS2 = ["給付型", "貸与型", "第一種", "第二種", "金利3%", "固定", "見直し", "在学中", "卒業時", "返済"];
+const POP2: [number, number][] = [[-1.9, 1.5], [1.8, 1.9], [-2.0, 0.2], [1.9, 0.6], [-1.6, -1.0], [1.5, -0.8], [-0.4, 2.0], [0.6, -1.4], [-0.9, -1.6], [1.0, 1.1]];
+const ARR2 = [364, 365, 368, 369, 372, 373, 377, 378, 381, 382];
+const lineTex = (head: string, sub: string, hi: boolean) => tex(420, 550, (c) => {
+  c.fillStyle = "#FBF6EA"; c.fillRect(0, 0, 420, 550);
+  c.fillStyle = "#8A8070"; c.font = `900 24px ${FONT}`; c.fillText(sub, 26, 40);
+  if (hi) { c.fillStyle = "#FFD45A"; c.fillRect(150, 52, 250, 92); }
+  c.fillStyle = "#2B2620"; c.font = `900 ${hi ? 44 : 50}px ${FONT}`; c.fillText(head.slice(0, 5), hi ? 158 : 26, 96); c.fillText(head.slice(5), hi ? 158 : 26, 140);
+  if (!hi) { c.fillStyle = "#3D6FD8"; c.beginPath(); c.roundRect(40, 160, 70, 70, 12); c.fill(); c.fillStyle = "#fff"; c.font = `900 44px ${FONT}`; c.fillText("¥", 61, 212); }
+  for (let i = 0; i < 9; i++) { const y = 260 + i * 30; c.fillStyle = "#CFC6B4"; c.fillRect(hi ? 60 : 26, y, hi ? 330 : 360 - (i % 3) * 40, 9); if (hi) { c.fillStyle = "#E0523E"; c.beginPath(); c.arc(38, y + 4, 6, 0, 7); c.fill(); } }
+});
+const cardTex = (w: string, col: string) => tex(400, 130, (c) => {
+  c.fillStyle = "#FFFFFF"; c.beginPath(); c.roundRect(4, 4, 392, 122, 16); c.fill();
+  c.fillStyle = col; c.fillRect(4, 4, 18, 122);
+  c.fillStyle = "#2B2620"; c.font = `900 60px ${FONT}`; c.textBaseline = "middle"; c.textAlign = "center"; c.fillText(w, 210, 68);
+});
+const Seg2: React.FC<{ f: number }> = ({ f }) => {
+  const bookT = useMemo(() => tex(512, 680, (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 680); g.addColorStop(0, "#2D61D8"); g.addColorStop(1, "#1C3F9E");
+    c.fillStyle = g; c.fillRect(0, 0, 512, 680);
+    c.strokeStyle = "#F2C14E"; c.lineWidth = 10; c.strokeRect(30, 30, 452, 620);
+    c.fillStyle = "#F2C14E"; c.font = `900 120px ${FONT}`; c.textAlign = "center"; c.fillText("奨学金", 256, 270); c.fillText("ガイド", 256, 410);
+    c.font = `900 44px ${FONT}`; c.fillText("借りる前に読む本", 256, 560);
+  }), []);
+  const leftT = useMemo(() => lineTex("奨学金の手引き", "奨学金ガイド", false), []);
+  const rightT = useMemo(() => lineTex("借りる前のチェック点", "", true), []);
+  const blankT = useMemo(() => lineTex("", "", false), []);
+  const tickT = useMemo(() => tex(128, 128, (c) => { c.strokeStyle = "#E23B2E"; c.lineWidth = 16; c.lineCap = "round"; c.beginPath(); c.moveTo(20, 66); c.lineTo(52, 100); c.lineTo(108, 26); c.stroke(); }), []);
+  const cardTs = useMemo(() => CARDS2.map((w, i) => cardTex(w, ["#2FA36B", "#E0523E", "#F08A3C"][i % 3])), []);
+
+  // ── 本の位置：落ちる（156-162）→着地の弾み→開く（190-197）→ 352-358 奥へ消える ──
+  const p = L(f, 156, 162), land = L(f, 162, 168);
+  const fallY = 7 - 7.2 * p * p + 0.25 * Math.sin(land * Math.PI) * (1 - land);
+  const open = oc(L(f, 190, 197));
+  const shrink = f >= 276 ? 0.86 + 0.14 * (1 - oc(L(f, 276, 281))) : 1;
+  const lift = f >= 276 ? 0.35 * oc(L(f, 276, 281)) : 0;
+  const gone = ic(L(f, 352, 358));
+  const spine = -PGW / 2 + (PGW / 2) * open;
+  const bookOn = gone < 1;
+  const coverAng = Math.PI * open;
+  const pm = (o = 1) => ({ transparent: o < 1, opacity: o });
+  const Cover = ({ ang, o }: { ang: number; o: number }) => <group position={[spine, 0, 0.22]} rotation={[0, -ang, 0]}>
+    <mesh position={[PGW / 2, 0, 0]} castShadow>
+      <boxGeometry args={[PGW, PGH, 0.06]} />
+      {[0, 1, 2, 3].map((m) => <meshStandardMaterial key={m} attach={`material-${m}`} color="#1C3F9E" {...pm(o)} />)}
+      <meshStandardMaterial attach="material-4" map={bookT} roughness={0.5} {...pm(o)} />
+      <meshStandardMaterial attach="material-5" map={ang > 1.2 ? leftT : blankT} roughness={0.7} {...pm(o)} />
+    </mesh>
+  </group>;
+
+  // 虫めがね
+  let mg: [number, number, number] | null = null; let mgBlur = 0;
+  if (f >= 213 && f < 253) {
+    if (f < 219) { const q = oc(L(f, 213, 219)); mg = [3.2 + (1.05 - 3.2) * q, -2.3 + (1.55 + 2.3) * q, 1.0]; mgBlur = 1 - q; }
+    else if (f < 247) { const q = L(f, 219, 247); mg = [1.05 + Math.sin(q * 9) * 0.25, 1.55 - 2.5 * q, 0.9]; }
+    else { const q = ic(L(f, 247, 252)); mg = [1.05 + 2.4 * q, -0.95 - 1.8 * q, 1.0 + q]; mgBlur = q; }
+  }
+
+  return <group>
+    {bookOn ? <group position={[0, 0.3 + (f < 162 ? fallY - 0.1 : 0) + lift - 1.2 * gone, 0.2 - 6 * gone]} rotation={[0.1 * (1 - open), -0.15 * (1 - open), 0.04 * (1 - open)]} scale={shrink * (1 - 0.4 * gone)}>
+      {/* ページの束（右）＋裏表紙 */}
+      <mesh position={[spine + PGW / 2, 0, 0]} castShadow receiveShadow>
+        <boxGeometry args={[PGW, PGH, 0.38]} />
+        {[0, 1, 2, 3].map((m) => <meshStandardMaterial key={m} attach={`material-${m}`} color="#F3EAD6" />)}
+        <meshStandardMaterial attach="material-4" map={rightT} roughness={0.7} emissive="#ffffff" emissiveIntensity={0.08} />
+        <meshStandardMaterial attach="material-5" color="#1C3F9E" />
+      </mesh>
+      {/* 左ページの厚み（開いた後） */}
+      {open > 0.95 ? <mesh position={[spine - PGW / 2, 0, 0.02]} receiveShadow>
+        <boxGeometry args={[PGW, PGH, 0.34]} />
+        {[0, 1, 2, 3].map((m) => <meshStandardMaterial key={m} attach={`material-${m}`} color="#F3EAD6" />)}
+        <meshStandardMaterial attach="material-4" map={leftT} roughness={0.7} emissive="#ffffff" emissiveIntensity={0.08} />
+        <meshStandardMaterial attach="material-5" color="#1C3F9E" />
+      </mesh> : <Cover ang={coverAng} o={1} />}
+      {/* 開く時のブレ（残像） */}
+      {f > 190 && f < 197 ? [0.35, 0.7].map((d, k) => <Cover key={k} ang={Math.PI * oc(L(f - d * 3, 190, 197))} o={0.28} />) : null}
+      {/* ページがパラパラめくれる（197-213） */}
+      {f >= 197 && f < 214 ? Array.from({ length: 6 }, (_, k) => {
+        const s0 = 197 + k * 2.4, q = L(f, s0, s0 + 4);
+        if (q <= 0 || q >= 1) return null;
+        return <group key={k} position={[spine, 0, 0.21 + k * 0.005]} rotation={[0, -Math.PI * oc(q), 0]}>
+          <mesh position={[PGW / 2, 0, 0]}><planeGeometry args={[PGW, PGH]} /><meshStandardMaterial map={blankT} side={THREE.DoubleSide} transparent opacity={0.85} /></mesh>
+        </group>;
+      }) : null}
+      {/* 光る線（250-276）：左から右へ走ってはみ出す */}
+      {f >= 250 && f < 279 ? Array.from({ length: 14 }, (_, i) => {
+        const right = i >= 7, row = i % 7;
+        const ts = 250 + i * 0.9, q = oc(L(f, ts, ts + 4));
+        if (q <= 0) return null;
+        const x0 = right ? spine + 0.22 : spine - PGW + 0.12, w = (PGW - 0.4) * q + 0.9 * L(f, ts + 2, ts + 8);
+        const y = 0.52 - row * 0.155 - 0.15;
+        const col = i % 3 === 1 ? "#FF9A3C" : "#62E6FF";
+        return <mesh key={i} position={[x0 + w / 2, y, 0.25]}><planeGeometry args={[w, 0.07]} /><meshBasicMaterial color={col} transparent opacity={0.9 * (1 - L(f, 272, 279))} /></mesh>;
+      }) : null}
+      {/* ペンのチェック */}
+      {[[300, -1.15, 0.45], [307, 1.15, -0.35], [314, -0.7, -0.55], [320, 1.35, 0.5]].map(([at, x, y], k) => f >= at ? <mesh key={k} position={[spine + x, y, 0.27]} scale={1 + 0.3 * (1 - L(f, at, at + 3))}><planeGeometry args={[0.36, 0.36]} /><meshBasicMaterial map={tickT} transparent /></mesh> : null)}
+    </group> : null}
+
+    {/* 虫めがね */}
+    {mg ? [0, 1, 2].map((g) => {
+      if (g > 0 && mgBlur < 0.15) return null;
+      const off = g * 0.25 * mgBlur;
+      return <group key={g} position={[mg![0] + off, mg![1] - off, mg![2]]} rotation={[0, 0, -0.5]} scale={1.5}>
+        <mesh><torusGeometry args={[0.42, 0.07, 16, 48]} /><meshStandardMaterial color="#E0623E" roughness={0.35} transparent opacity={g ? 0.3 : 1} /></mesh>
+        <mesh><circleGeometry args={[0.4, 40]} /><meshStandardMaterial color="#d6ecff" transparent opacity={g ? 0.05 : 0.22} roughness={0.05} /></mesh>
+        <mesh position={[0, -0.82, 0]}><cylinderGeometry args={[0.065, 0.075, 0.75, 16]} /><meshStandardMaterial color="#5A3A2A" transparent opacity={g ? 0.3 : 1} /></mesh>
+      </group>;
+    }) : null}
+
+    {/* 光の帯が下へ流れる（256-276） */}
+    {f >= 256 && f < 280 ? Array.from({ length: 26 }, (_, i) => {
+      const s0 = 256 + i * 0.75, q = L(f, s0, s0 + 8);
+      if (q <= 0 || q >= 1) return null;
+      const sx = -2 + rnd(i * 3.1) * 4, sy = -1.1;
+      const x = sx + (0 - sx) * ic(q), y = sy + (-3.3 - sy) * q;
+      const ang = Math.atan2(-3.3 - sy, -sx) + Math.PI / 2;
+      return <mesh key={i} position={[x, y, 0.8]} rotation={[0, 0, ang]}><planeGeometry args={[0.06, 0.7]} /><meshBasicMaterial color={i % 3 === 1 ? "#FF9A3C" : "#62E6FF"} transparent opacity={0.9 * (1 - q)} /></mesh>;
+    }) : null}
+
+    {/* ペン2本が飛んできて直す（282-330） */}
+    {f >= 282 && f < 332 ? [[-4.2, 1.2, 282, [[300, -1.15, 0.45], [314, -0.7, -0.55]]], [4.2, -0.4, 288, [[307, 1.15, -0.35], [320, 1.35, 0.5]]]].map(([fx, fy, a0, pts], k) => {
+      const P = pts as number[][];
+      const sx = (spine) * 0.86;
+      let x = fx as number, y = fy as number;
+      const inQ = oc(L(f, a0 as number, (a0 as number) + 8));
+      const t1 = P[0], t2 = P[1];
+      const tx = f < t1[0] ? t1[1] : f < t2[0] ? t1[1] + (t2[1] - t1[1]) * oc(L(f, t1[0] + 2, t2[0])) : t2[1];
+      const ty = f < t1[0] ? t1[2] : f < t2[0] ? t1[2] + (t2[2] - t1[2]) * oc(L(f, t1[0] + 2, t2[0])) : t2[2];
+      x = x + ((tx * 0.86 + sx) + 0.25 - x) * inQ; y = y + ((ty * 0.86 + 0.65) + 0.25 - y) * inQ;
+      const outQ = ic(L(f, 324, 331));
+      x += (fx as number) * outQ; y += 1.5 * outQ;
+      const wig = Math.sin(f * 1.7 + k) * 0.06;
+      return <group key={k} position={[x + wig, y, 0.9]} rotation={[0.3, 0, k ? -0.7 : 0.7]}>
+        <mesh><cylinderGeometry args={[0.07, 0.07, 0.95, 6]} /><meshStandardMaterial color="#F2C14E" roughness={0.5} /></mesh>
+        <mesh position={[0, -0.57, 0]}><coneGeometry args={[0.07, 0.2, 6]} /><meshStandardMaterial color="#E8C9A0" /></mesh>
+        <mesh position={[0, 0.5, 0]}><cylinderGeometry args={[0.072, 0.072, 0.1, 12]} /><meshStandardMaterial color="#E86F7A" /></mesh>
+      </group>;
+    }) : null}
+
+    {/* カード：本から飛び出す（328-348）→ 355-358で吹き飛ぶ → 2列に並ぶ（364-382） */}
+    {f >= 328 ? CARDS2.map((_, i) => {
+      const pi = 328 + i * 2; if (f < pi) return null;
+      const [px, py] = POP2[i];
+      const pq = oc(L(f, pi, pi + 4));
+      const pop: [number, number, number] = [px * 0.62 * pq, (py * 0.7 + 0.6) * pq + 0.65 * (1 - pq), 0.5 + rnd(i) * 0.5];
+      const bl = oc(L(f, 355, 358));
+      const sc: [number, number, number] = [pop[0] * (1 + 0.4 * bl), pop[1] + 0.9 * bl, pop[2] + 0.8 * bl];
+      const A = ARR2[i], aq = oc(L(f, A - 6, A));
+      const gx = i % 2 ? 1.12 : -1.12, gy = 1.75 - Math.floor(i / 2) * 0.92;
+      const pos = (q: number): [number, number, number] => [sc[0] + (gx - sc[0]) * q, sc[1] + (gy - sc[1]) * q, sc[2] + (0.4 - sc[2]) * q];
+      const rz = (rnd(i * 5) - 0.5) * 0.5 * (1 - aq), rx = (rnd(i * 6) - 0.5) * 0.6 * (1 - aq);
+      const s = Math.max(0.01, ob2(pq)) * (0.78 + 0.38 * aq);
+      const ghosts = (f > 355 && f < 358) || (aq > 0 && aq < 0.9) ? [0.4, 0.8] : [];
+      return <group key={i}>
+        <mesh position={pos(aq)} rotation={[rx, 0, rz]} scale={s} castShadow>
+          <boxGeometry args={[1.85, 0.6, 0.06]} />
+          {[0, 1, 2, 3, 5].map((m) => <meshStandardMaterial key={m} attach={`material-${m}`} color="#E9E4DA" />)}
+          <meshStandardMaterial attach="material-4" map={cardTs[i]} roughness={0.5} />
+        </mesh>
+        {ghosts.map((d, k) => <mesh key={k} position={pos(Math.max(0, aq - d * 0.25))} rotation={[rx, 0, rz]} scale={s}><planeGeometry args={[1.85, 0.6]} /><meshBasicMaterial color="#ffffff" transparent opacity={0.18} /></mesh>)}
+        {/* 着地の火花 */}
+        {f >= A && f < A + 7 ? Array.from({ length: 8 }, (_, k) => {
+          const an = (k / 8) * Math.PI * 2 + 0.3, q = L(f, A, A + 7), r = 0.75 + 0.6 * q;
+          return <mesh key={k} position={[gx + Math.cos(an) * r * 1.4, gy + Math.sin(an) * r * 0.6, 0.45]} rotation={[0, 0, an]}><planeGeometry args={[0.22, 0.03]} /><meshBasicMaterial color="#ffffff" transparent opacity={1 - q} /></mesh>;
+        }) : null}
+      </group>;
+    }) : null}
+  </group>;
+};
+const ob2 = (x: number) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+
 const Stamp: React.FC<{ opacity?: number }> = ({ opacity = 1 }) => <group>
   <mesh castShadow position={[0, 0, -0.18]}><boxGeometry args={[1.7, 0.62, 0.32]} /><meshStandardMaterial color="#F08A3C" roughness={0.45} transparent opacity={opacity} /></mesh>
   <mesh position={[0, 0, -0.36]}><boxGeometry args={[1.62, 0.54, 0.05]} /><meshStandardMaterial color="#C2452F" roughness={0.6} transparent opacity={opacity} /></mesh>
@@ -197,7 +358,7 @@ const Stamp: React.FC<{ opacity?: number }> = ({ opacity = 1 }) => <group>
 </group>;
 
 // 背景（色が場面で変わる）と集中線
-const BG: { f: number; c: string }[] = [{ f: 0, c: "#1B2E5C" }, { f: 62, c: "#6E1C24" }, { f: 100, c: "#12506A" }, { f: 139, c: "#3A2A78" }];
+const BG: { f: number; c: string }[] = [{ f: 0, c: "#1B2E5C" }, { f: 62, c: "#6E1C24" }, { f: 100, c: "#12506A" }, { f: 139, c: "#3A2A78" }, { f: 351, c: "#1D4A8C" }];
 const bgAt = (f: number) => { let c = BG[0].c, p = BG[0].c, k = 1; for (let i = 1; i < BG.length; i++) if (f >= BG[i].f) { p = BG[i - 1].c; c = BG[i].c; k = L(f, BG[i].f, BG[i].f + 3); } return { c, p, k }; };
 const Lines: React.FC<{ f: number; a: number; b: number }> = ({ f, a, b }) => {
   if (f < a || f > b) return null;
@@ -234,5 +395,6 @@ export const ToyStudy3D: React.FC = () => {
 
     <Sparks f={f} a={138} b={160} />
     <Lines f={f} a={162} b={168} />
+    <Sparks f={f} a={161} b={192} />
   </AbsoluteFill>;
 };
