@@ -15,7 +15,7 @@ import { camEase, rrect, plen, pAt, pd, Tip, Defs, P } from "../canvas/penKit";
 // ════════════════════════════════════════════════════════════════════
 const W = 1080;
 const FLOOR = 1150;
-const LINES: [string, string][] = [
+export const LINES: [string, string][] = [
   ["a1", "奨学金は|返さなくていい*給付型*と"], ["a2", "借りて返す*貸与型*に分かれ"], ["a3", "貸与型はさらに|*利子なし*と*利子あり*に分かれます"],
   ["b1", "給付型は主に*4つ*あり"], ["b2", "*JASSO*の給付型奨学金"], ["b3", "*大学独自*の奨学金"], ["b4", "*自治体*の奨学金"], ["b5", "*民間財団*の奨学金"],
   ["b6", "ちなみに JASSOの給付型は"], ["b7", "*入学金や授業料の減免*も|受けられる場合があります"], ["b8", "JASSOしか知らないと"], ["b9", "ほかに申し込めたのに|そのまま終わることもあるんで"], ["b10", "!要チェック!です"],
@@ -28,13 +28,13 @@ const LINES: [string, string][] = [
   ["f5", "ちなみに 固定と見直しは"], ["f6", "*在学中の所定の期限*まで|なら変えられるので"], ["f7", "借り終える前に一度|借り方や金利を"], ["f8", "確認してみてください"],
   ["g1", "奨学金を検討している人は"], ["g2", "まずは*給付型*"], ["g3", "*利子なしの貸与型*"], ["g4", "最後に*利子あり*"], ["g5", "この順番で|考えてみてください"],
 ];
-const VOICE: Record<string, number> = {
+export const VOICE: Record<string, number> = {
   a1: 0.0, a2: 2.34, a3: 3.86, b1: 7.02, b2: 8.56, b3: 10.3, b4: 11.8, b5: 13.06, b6: 14.94, b7: 16.58, b8: 19.62, b9: 20.8, b10: 23.42,
   c1: 24.2, c2: 25.12, c3: 28.36, c4: 29.68, c5: 32.34, d1: 33.18, d2: 35.96, d3: 37.7, d4: 41.5, d5: 43.14, d6: 45.44, d7: 49.04,
   e1: 51.08, e2: 52.92, e3: 55.36, e4: 57.58, e5: 58.58, e6: 60.02, f1: 62.26, f2: 65.38, f3: 67.62, f4: 69.68, f5: 72.68, f6: 74.32, f7: 77.2, f8: 79.54,
   g1: 80.66, g2: 82.54, g3: 83.56, g4: 84.96, g5: 86.06,
 };
-const VEND = 87.92;
+export const VEND = 87.92;
 const { SUBS } = buildTiming(LINES, VOICE, VEND, 8, 0.3);
 const END = VEND + 0.35;
 export const SHOGAKU_TREE2_FRAMES = Math.ceil(END * 30);
@@ -628,7 +628,7 @@ const Mini: React.FC<{ t: number }> = ({ t }) => {
   </div>;
 };
 // 注記（1行・字幕のすぐ上）
-const NOTES: [number, number, string][] = [
+export const NOTES: [number, number, string][] = [
   [8.6, 14.9, "※JASSO＝日本学生支援機構"],
   [16.6, 19.6, "※減免には家計などの条件があります"],
   [37.7, 41.45, "※2022年3月に借り終わった人（固定方式）"],
@@ -713,7 +713,7 @@ const Order: React.FC<{ t: number; cam: { x: number; y: number; z: number } }> =
 };
 
 const sf = (file: string, t: number, volume = 0.12) => ({ file: `user/${file}`, at: F(t), volume });
-const CUES = [
+export const CUES = [
   { file: "user/u11", at: 0, volume: 0.15 },
   sf("u03s", 1.62), sf("u03s", 3.06), sf("u02s", 5.45, 0.1), sf("u02s", 6.12, 0.1),
   sf("u05s", 7.1), sf("u02s", 8.0, 0.1), sf("u02s", 8.86, 0.1), sf("u02s", 10.6, 0.1), sf("u02s", 12.1, 0.1), sf("u02s", 13.36, 0.1),
