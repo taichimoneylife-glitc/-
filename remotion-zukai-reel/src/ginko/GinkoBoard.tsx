@@ -46,7 +46,10 @@ const P4: React.FC<{ t: number }> = ({ t }) => {
   return <>
     <Band t={t} at={20.32} label="実は" title="利上げの背景がちがう" c={G1} />
     <Panel t={t} at={20.74} x={LX} y={CY} w={CW} h={CH} tag="1989年 バブル" tc="#E8A21A" />
-    <Panel t={t} at={21.38} x={RX} y={CY} w={CW} h={CH} tag="2026年 いま" tc={G1} />
+    {t >= 21.38 && t < 21.95 ? (() => { const q = oc(lin01(t, 21.38, 21.68)), fo = 1 - lin01(t, 21.7, 21.95);
+      return <div style={{ position: "absolute", left: LX + (RX - LX) * q, top: CY, width: CW, height: CH, borderRadius: 34, border: `5px solid ${INK}`, background: "rgba(244,190,62,0.85)", opacity: (0.35 + 0.65 * lin01(t, 21.38, 21.45)) * fo, boxShadow: "0 0 40px 10px rgba(244,190,62,0.6)" }} />; })() : null}
+    {t >= 21.42 && t < 21.7 ? <PenPath t={t} at={21.42} dur={0.25} pts={[[LX + CW / 2, CY - 6], [LX + CW / 2, CY - 18], [RX + CW / 2, CY - 18], [RX + CW / 2, CY - 6]]} w={5} /> : null}
+    <Panel t={t} at={21.66} x={RX} y={CY} w={CW} h={CH} tag="2026年 いま" tc={G1} bg="rgba(255,248,226,0.97)" />
     {/* ≠ */}
     <Boing t={t} at={22.94} x={540} y={CY + 250}><div style={{ width: 96, height: 96, borderRadius: "50%", background: RED, border: `6px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 70, color: "#fff", lineHeight: 1 }}>≠</div></Boing>
     {/* 左：当時は景気が良く、株も土地も上がりすぎ */}
@@ -62,13 +65,55 @@ const P4: React.FC<{ t: number }> = ({ t }) => {
     <ImgIn t={t} at={27.28} x={RX + CW / 2} y={CY + 50} n="gk_yen_oil" h={175} />
     <Pop t={t} at={27.5} x={RX + CW / 2} y={CY + 255}><Chip bg="#fff" c={INK} fs={38}>円安・原油高</Chip></Pop>
     <Arrow t={t} at={28.4} pts={[[RX + CW / 2, CY + 295], [RX + CW / 2, CY + 345]]} w={10} />
-    <ImgIn t={t} at={28.98} x={RX + CW / 2} y={CY + 375} n="gk_price_basket" h={185} />
-    <Pop t={t} at={29.16} x={RX + CW / 2} y={CY + 620}><Chip bg={RED} fs={42}>物価 ↑</Chip></Pop>
-    {[0, 1, 2].map((i) => <UpArrow key={i} t={t} at={29.68 + i * 0.12} x={RX + 60 + i * 55} y={CY + 500 - i * 36} s={0.5} />)}
+    <ImgIn t={t} at={28.98} x={RX + 125} y={CY + 395} n="gk_price_basket" h={160} />
+    <Pop t={t} at={29.16} x={RX + CW / 2} y={CY + 625}><Chip bg={RED} fs={40}>物価 ↑</Chip></Pop>
+    <PenGraph t={t} at={29.68} x={RX + 250} y={CY + 400} w={160} h={150} pts={[[0.04, 0.1], [0.3, 0.22], [0.55, 0.42], [0.78, 0.66], [0.97, 0.95]]} />
   </>;
 };
 
-// 金利メーター（横の目盛り・針が0.5→1.25%）
+// ══ 参考2（CanvasStudy）の部品を銀行リールの太さ・色で ══
+// 半円メーター：弧をペンで0.27秒→目盛りが0.04秒ずつ→針が振れて（outBack 0.23秒）色の点が順に光る
+const arcP = (cx: number, cy: number, r: number, a0: number, a1: number, n = 40): [number, number][] => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * (i / n); return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
+const outBack = (u: number, k = 1.2) => { u = Math.min(1, Math.max(0, u)); const c = k + 1; return 1 + c * Math.pow(u - 1, 3) + k * Math.pow(u - 1, 2); };
+const ArcGauge: React.FC<{ t: number; at: number; cx: number; cy: number; r: number; from: number; to: number; max: number; swing: number; dur?: number }> = ({ t, at, cx, cy, r, from, to, max, swing, dur = 1.0 }) => {
+  if (t < at) return null;
+  const ang = (v: number) => Math.PI + Math.PI * (v / max);
+  const zones: [number, number, string][] = [[0, 0.5, "#9BD77A"], [0.5, 1.0, GOLD], [1.0, 1.5, "#E8553B"]];
+  const zo = lin01(t, at + 0.2, at + 0.4);
+  const k = t < swing ? 0 : outBack(lin01(t, swing, swing + dur), 0.6);
+  const v = from + (to - from) * k, a = ang(v);
+  const ticks = [0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5];
+  return <>
+    <svg width={10} height={10} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+      {zones.map(([a0, a1, c], i) => <path key={i} d={`M ${arcP(cx, cy, r - 16, ang(a0), ang(a1)).map((p) => p.join(" ")).join(" L ")}`} fill="none" stroke={c} strokeWidth={26} opacity={zo} />)}
+      {ticks.map((tv, i) => { const ti = at + 0.1 + i * 0.04; if (t < ti) return null; const ta = ang(tv), o = lin01(t, ti, ti + 0.05), big = tv * 2 % 1 === 0;
+        const on = t >= swing && v >= tv - 0.001 && tv > from;
+        return <g key={i} opacity={o}>
+          <line x1={cx + Math.cos(ta) * (r - 2)} y1={cy + Math.sin(ta) * (r - 2)} x2={cx + Math.cos(ta) * (r - (big ? 36 : 24))} y2={cy + Math.sin(ta) * (r - (big ? 36 : 24))} stroke={INK} strokeWidth={big ? 6 : 4} strokeLinecap="round" />
+          {on ? <circle cx={cx + Math.cos(ta) * (r + 24)} cy={cy + Math.sin(ta) * (r + 24)} r={10} fill={tv > 1.0 ? RED : GOLD} stroke={INK} strokeWidth={3} /> : null}
+          {big ? <text x={cx + Math.cos(ta) * (r - 62)} y={cy + Math.sin(ta) * (r - 62) + 10} textAnchor="middle" style={{ ...K, fontSize: 26, fill: SUB }}>{tv}%</text> : null}
+        </g>; })}
+      {t >= at + 0.1 ? <g opacity={lin01(t, at + 0.1, at + 0.15)}>
+        <line x1={cx} y1={cy} x2={cx + Math.cos(a) * (r * 0.8)} y2={cy + Math.sin(a) * (r * 0.8)} stroke={INK} strokeWidth={15} strokeLinecap="round" />
+        <line x1={cx} y1={cy} x2={cx + Math.cos(a) * (r * 0.8)} y2={cy + Math.sin(a) * (r * 0.8)} stroke={v > 1.0 ? RED : "#fff"} strokeWidth={7} strokeLinecap="round" />
+        <circle cx={cx} cy={cy} r={16} fill={INK} />
+      </g> : null}
+    </svg>
+    <PenPath t={t} at={at} dur={0.27} pts={[[cx - r - 22, cy], ...arcP(cx, cy, r, Math.PI, 2 * Math.PI), [cx + r + 22, cy]]} w={7} />
+  </>;
+};
+// ペンで描く線グラフ（軸→線→先が光る）
+const PenGraph: React.FC<{ t: number; at: number; x: number; y: number; w: number; h: number; pts: [number, number][]; c?: string }> = ({ t, at, x, y, w, h, pts, c = RED }) => {
+  if (t < at) return null;
+  const P = pts.map(([u, v]) => [x + u * w, y + h - v * h] as [number, number]);
+  const end = lin01(t, at + 0.2, at + 0.55), tp = P[P.length - 1];
+  return <>
+    <PenPath t={t} at={at} dur={0.18} pts={[[x, y], [x, y + h], [x + w, y + h]]} w={5} />
+    <PenPath t={t} at={at + 0.2} dur={0.35} pts={P} w={9} c={c} />
+    {end >= 1 ? <div style={{ position: "absolute", left: tp[0] - 13, top: tp[1] - 13, width: 26, height: 26, borderRadius: "50%", background: c, border: `4px solid ${INK}`, transform: `scale(${popK(t, at + 0.55, 8, 220)})` }} /> : null}
+  </>;
+};
+// 金利メーター（横の目盛り・針が0.5→1.25%）※12/30 半円メーターに替えた（使っていない）
 const RateMeter: React.FC<{ t: number; at: number; x: number; y: number }> = ({ t, at, x, y }) => {
   const k = popK(t, at, 12, 160); if (k <= 0) return null;
   const v = ez(t, 39.36, 40.5, 0.5, 1.25, Easing.inOut(Easing.cubic));
@@ -97,11 +142,12 @@ const P5: React.FC<{ t: number }> = ({ t }) => {
     {t >= 35.66 && t < 36.5 ? [0, 0.12].map((d, i) => { const q = lin01(t, 35.66 + d, 36.3 + d); return <div key={i} style={{ position: "absolute", left: 770 - 60 - q * 140, top: 555 - 60 - q * 140, width: 120 + q * 280, height: 120 + q * 280, borderRadius: "50%", border: `${8 * (1 - q) + 1}px solid ${RED}`, opacity: 1 - q }} />; }) : null}
     <Slam t={t} at={37.22} x={740} y={830} rot={-5}><div style={{ background: "#fff", border: `6px solid ${INK}`, borderRadius: 18, padding: "6px 22px", ...K, fontSize: 40, color: INK, boxShadow: "0 8px 0 rgba(46,44,38,0.85)" }}>残高 <span style={{ color: RED, fontSize: 56 }}>3,000</span>万円</div></Slam>
     {/* 金利メーター */}
-    <Pop t={t} at={38.96} x={250} y={830}><Chip bg={G1} fs={40}>金利</Chip></Pop>
-    <RateMeter t={t} at={39.0} x={110} y={890} />
-    <Boing t={t} at={40.08} x={800} y={975} rot={-6}><div style={{ ...K, fontSize: 64, color: "#fff", background: RED, border: `6px solid ${INK}`, borderRadius: 20, padding: "0 22px", boxShadow: "0 8px 0 rgba(46,44,38,0.85)" }}>+0.75%</div></Boing>
+    <Pop t={t} at={38.96} x={300} y={865}><Chip bg={G1} fs={36}>金利</Chip></Pop>
+    <ArcGauge t={t} at={38.96} cx={300} cy={1060} r={150} from={0.5} to={1.25} max={1.5} swing={39.36} dur={1.0} />
+    {t >= 39.36 ? <div style={{ position: "absolute", left: 490, top: 880, ...K, fontSize: 84, color: t > 39.9 ? RED : INK, WebkitTextStroke: "10px #fff", paintOrder: "stroke fill" }}>{cnt(t, 39.36, 1.0, 0.5, 1.25, 2)}%</div> : null}
+    <Boing t={t} at={40.08} x={690} y={1035} rot={-6}><div style={{ ...K, fontSize: 64, color: "#fff", background: RED, border: `6px solid ${INK}`, borderRadius: 20, padding: "0 22px", boxShadow: "0 8px 0 rgba(46,44,38,0.85)" }}>+0.75%</div></Boing>
     {/* 返済額 月約9万 → 約10万 */}
-    <Panel t={t} at={41.2} x={110} y={1080} w={860} h={200}>
+    <Panel t={t} at={41.2} x={110} y={1100} w={860} h={190}>
       <div style={{ position: "absolute", left: 24, top: 18, ...K, fontSize: 34, color: SUB }}>毎月の返済額（約）</div>
       {t >= 41.44 ? <div style={{ position: "absolute", left: 40, top: 70, ...K, fontSize: 70, color: INK, opacity: ghost(t, 41.44).o }}>9<span style={{ fontSize: 40 }}>万円</span></div> : null}
       {t >= 41.62 ? <svg width={200} height={80} style={{ position: "absolute", left: 300, top: 85 }}><line x1={10} y1={40} x2={10 + 150 * oc(lin01(t, 41.62, 41.85))} y2={40} stroke={INK} strokeWidth={10} strokeLinecap="round" />{t >= 41.8 ? <polygon points="150,14 190,40 150,66" fill={INK} /> : null}</svg> : null}
@@ -147,11 +193,16 @@ const P8a: React.FC<{ t: number }> = ({ t }) => {
   const MON = 12, mx = (i: number) => 130 + i * 68.5, MY = 1120;
   return <>
     {t >= 60.85 ? <CardHead n="1" w="固定費の見直し" c={OR} /> : null}
-    <ImgIn t={t} at={61.98} x={540} y={580} n="gk_smartphone_bill" h={230} />
-    {[["スマホ", 61.98, 260], ["サブスク", 62.34, 540], ["保険など", 62.92, 820]].map(([s, at, x], i) => <React.Fragment key={i}>
-      <Boing t={t} at={at as number} x={x as number} y={880}><Chip bg="#fff" c={INK} fs={42}>{s as string}</Chip></Boing>
+    <ImgIn t={t} at={61.98} x={320} y={590} n="gk_smartphone_bill" h={200} />
+    <DashBox t={t} at={62.0} out={65.6} x={130} y={575} w={380} h={245} />
+    {/* かっこ：縦の線→項目ごとに短い横線→文字（参考2 Bracket：0.14秒） */}
+    <PenPath t={t} at={61.98} dur={0.14} pts={[[548, 600], [560, 600], [560, 800], [548, 800]]} w={6} />
+    {([["スマホ", 61.98, 620], ["サブスク", 62.34, 700], ["保険など", 62.92, 780]] as [string, number, number][]).map(([s, at, y], i) => <React.Fragment key={i}>
+      <PenPath t={t} at={at + 0.1} dur={0.05} pts={[[560, y], [582, y]]} w={6} tip={false} />
+      <Pop t={t} at={at + 0.12} x={592} y={y} origin="0% 50%"><div style={{ transform: "translateX(50%)", ...K, fontSize: 50, color: INK }}>{s}</div></Pop>
     </React.Fragment>)}
-    <Slam t={t} at={63.74} x={540} y={960} rot={-6}><Stamp2D c={G1} fs={50}>一度 見直す</Stamp2D></Slam>
+    <Pop t={t} at={63.12} x={690} y={548}><div style={{ ...K, fontSize: 40, color: INK }}><Marker t={t} at={63.16}>＝毎月の固定費</Marker></div></Pop>
+    <Slam t={t} at={63.74} x={540} y={900} rot={-6}><Stamp2D c={G1} fs={50}>一度 見直す</Stamp2D></Slam>
     {/* 毎月ずっと効く：12か月の箱にコインが1枚ずつ */}
     <Pop t={t} at={64.3} x={540} y={1040}><div style={{ ...K, fontSize: 40, color: INK }}><Marker t={t} at={64.4}>毎月ずっと効く</Marker></div></Pop>
     {Array.from({ length: MON }, (_, i) => {
@@ -277,7 +328,7 @@ export const World: React.FC<{ t: number }> = ({ t }) => {
 };
 // カメラ（[時刻, 中心x, 中心y, 倍率]）。動きは参考2の実測 camEase（0.6秒）。ズームは1か所だけ（返済額の所）
 export const CAM: [number, number, number, number][] = [
-  [0, 540, 960, 1], [30.45, 540, 960, 1], [31.05, 540, TOPS.p5 + 960, 1], 
+  [0, 540, 960, 1], [30.45, 540, 960, 1], [31.05, 540, TOPS.p5 + 960, 1], [44.0, 540, TOPS.p5 + 960, 1],
   [44.6, 540, TOPS.p6 + 960, 1], [57.6, 540, TOPS.p6 + 960, 1], [58.2, 540, TOPS.p8a + 960, 1], [65.45, 540, TOPS.p8a + 960, 1], [66.05, 540, TOPS.p8b + 960, 1],
   [72.95, 540, TOPS.p8b + 960, 1], [73.55, 540, TOPS.p9 + 960, 1], [79.85, 540, TOPS.p9 + 960, 1], [80.45, 540, TOPS.p10 + 960, 1], [99, 540, TOPS.p10 + 960, 1],
 ];
