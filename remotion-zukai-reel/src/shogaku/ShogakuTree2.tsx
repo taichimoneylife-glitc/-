@@ -636,6 +636,23 @@ const NOTES: [number, number, string][] = [
   [43.6, 51.0, "※月10万円×4年・20年返還の単純計算"],
   [65.4, 72.6, "※上限3%は基本月額の分（増額分は別）"],
 ];
+// 最後の呼びかけだけ、喋るたいち（テロップ箱の左上から顔を出す・声に合わせて口パク）12/30 お試し
+const TALK_F0 = 2316;
+const TALK_MOUTH = "000121222222222222222222211011112222200012221122022222100002222222220011022222211022222221222200221100000011222222200022222200222210222100222122000222222221000122210222221000022221222102220000112221122222211222222002222222221022100000000122221222222112221121222222000000222221222222222222200222222222022220201222002221100000000000000000";
+const TalkTaichi: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b }) => {
+  const f = Math.round(t * 30);
+  if (t < a - 0.1 || t > b + 0.4) return null;
+  const k = f - TALK_F0;
+  const lv = k >= 0 && k < TALK_MOUTH.length ? TALK_MOUTH.charCodeAt(k) - 48 : 0;
+  const blink = f % 84 >= 80 && lv === 0;
+  const img = blink ? "taichi_blink" : lv >= 2 ? (Math.floor(f / 2) % 3 === 0 ? "taichi_talk_mid" : "taichi_talk_open") : lv === 1 ? "taichi_talk_mid" : "taichi_talk_closed";
+  const inP = outCubicS(lin01(t, a, a + 0.25)), outP = lin01(t, b, b + 0.3);
+  const S = 230;
+  return <div style={{ position: "absolute", left: 118, top: 1172 + (1 - inP) * 190 + outP * 190, width: S, height: S, opacity: Math.min(inP * 3, 1) * (1 - outP) }}>
+    <Img src={staticFile(`gen/${img}.png`)} style={{ width: S, height: S }} />
+  </div>;
+};
+const outCubicS = (x: number) => 1 - Math.pow(1 - x, 3);
 const Note: React.FC<{ t: number; a: number; b: number; children: React.ReactNode }> = ({ t, a, b, children }) => {
   const o = vis(t, a, b, 0.2); if (o <= 0) return null;
   return <div style={{ position: "absolute", left: 540, transform: "translateX(-50%)", bottom: 1920 - 1328, maxWidth: 760, background: "rgba(255,253,246,0.96)", border: `3px solid ${SUB}`, borderRadius: 12, padding: "4px 14px", ...K, fontSize: 30, color: INK, whiteSpace: "nowrap", opacity: o * Math.min(1, (t - a) / 0.2) }}>{children}</div>;
@@ -719,6 +736,7 @@ export const ShogakuTree2: React.FC = () => {
     <Heavy t={t} />
     <BigShow t={t} a={57.58} b={58.5}><Big fs={120}>卒業する時に</Big><Big fs={170} c={GOLD}>決まる</Big></BigShow>
     {NOTES.map(([a, b, x], i) => <Note key={i} t={t} a={a} b={b}>{x}</Note>)}
+    <TalkTaichi t={t} a={77.15} b={END - 0.05} />
     <div style={{ position: "absolute", left: 160, top: 1340, width: 760, height: 146, background: "rgba(255,253,246,0.97)", border: `4px solid ${INK}`, borderRadius: 26, boxShadow: "0 8px 0 rgba(46,44,38,0.18)" }} />
     <div style={{ position: "absolute", left: 60, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.89)" }}><TypeCap subs={SUBS} end={END} top={1356} /></div>
   </AbsoluteFill>;
