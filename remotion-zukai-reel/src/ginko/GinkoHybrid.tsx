@@ -291,7 +291,7 @@ const CAMK: [number, number, number, number][] = [
   [35.85, 1620, 1260, 1],     // 右の枝：2026年
   [40.25, 1620, 2160, 1],     // 実質賃金
   [48.05, 1620, 3060, 1],     // 住宅ローン
-  [57.95, 1100, 4050, 0.8],   // チャートを育てる（1989年と2026年を並べる）
+  [57.95, 1110, 4037, 0.76],   // チャートを育てる（1989年と2026年を並べる）
   [77.3, 1080, 5683, 0.6],    // 対策のツリー
   [79.85, 540, 5760, 1],      // ① 固定費
   [85.5, 1620, 5760, 1],      // ② 置き場所
@@ -387,7 +387,7 @@ const L3: React.FC<{ t: number }> = ({ t }) => {
 };
 // ── 1つのチャート：預金の金利 と 物価（1989年 → 2026年）──
 const CFL = 4300, U = 72;
-const CX = { d89: 620, p89: 810, d26: 1310, p26: 1500 };
+const CX = { d89: 620, p89: 810, d26: 1270, p26: 1500 };
 const Chart: React.FC<{ t: number }> = ({ t }) => {
   const bw = 150;
   const h89d = 6.08 * U * ez(t, 30.3, 31.5, 0, 1, Easing.out(Easing.cubic));
@@ -402,7 +402,7 @@ const Chart: React.FC<{ t: number }> = ({ t }) => {
   const top26 = CFL - h26p;
   return <>
     {/* 床（チャートの軸）：最初は1989年の分だけ。2026年で右へ伸びる */}
-    <div style={{ position: "absolute", left: 470, top: CFL, width: (480 + 720 * ez(t, 58.1, 58.5, 0, 1)) * base, height: 14, borderRadius: 7, background: INK }} />
+    <div style={{ position: "absolute", left: 525, top: CFL, width: (425 + 720 * ez(t, 58.1, 58.5, 0, 1)) * base, height: 14, borderRadius: 7, background: INK }} />
     <Node t={t} at={29.6} x={715} y={3560} bg="#E8A21A" c="#fff" fs={56}>1989年ごろ</Node>
     {h89d > 1 ? <Block3D t={t} x={CX.d89} bottom={CFL} w={bw} h={h89d} p={PB} seed={5} /> : null}
     {num(CX.d89, h89d, t < 31.44 ? `${(6.08 * ez(t, 30.3, 31.5, 0, 1, Easing.out(Easing.cubic))).toFixed(1)}%` : "6%台", 30.35, "#2F6FA8", t < 31.44 ? 72 : 96)}
@@ -603,8 +603,8 @@ const TalkTaichi: React.FC<{ t: number }> = ({ t }) => {
   const lastSw = POSE.map(([p]) => p).filter((x) => t >= x).pop();
   const hop = lastSw === undefined ? 0 : Math.sin(Math.min(1, (t - lastSw) / 0.22) * Math.PI) * 18;
   const inP = eo((t - a) / 0.25);
-  const S = 330;
-  return <div style={{ position: "absolute", left: 30, top: 990 - hop + (1 - inP) * 300, width: S, height: S, opacity: Math.min(inP * 3, 1) }}>
+  const S = 300;
+  return <div style={{ position: "absolute", left: 80, top: 1020 - hop + (1 - inP) * 300, width: S, height: S, opacity: Math.min(inP * 3, 1) }}>
     <Pic n={img} h={S} style={{ width: S, height: S, objectFit: "contain", objectPosition: "50% 100%" }} />
   </div>;
 };
@@ -633,9 +633,11 @@ const World: React.FC<{ t: number }> = ({ t }) => {
         <Line t={t} at={29.35} d="M 540 2470 C 540 2900, 715 3100, 715 3480" c="#E8A21A" w={12} dur={0.5} head={[715, 3490, 0]} />
       </div>
       <div style={dimSt(rightDim)}>
-        {on(35.8, 79, <R1 t={t} />)}
-        {on(40.2, 79, <R2 t={t} />)}
-        {on(48.0, 79, <R3 t={t} />)}
+        <div style={{ position: "absolute", inset: 0, opacity: 1 - ez(t, 57.95, 58.4, 0, 1) }}>
+          {on(35.8, 58.5, <R1 t={t} />)}
+          {on(40.2, 58.5, <R2 t={t} />)}
+          {on(48.0, 58.5, <R3 t={t} />)}
+        </div>
         <Line t={t} at={40.2} d="M 1620 1560 L 1620 1630" c={GRN} w={12} dur={0.3} head={[1620, 1640, 0]} />
         <Line t={t} at={48.0} d="M 1620 2470 L 1620 2510" c={GRN} w={12} dur={0.3} head={[1620, 2520, 0]} />
         <Line t={t} at={57.95} d="M 1620 3380 C 1620 3440, 1405 3420, 1405 3490" c={GRN} w={12} dur={0.4} head={[1405, 3496, 0]} />
