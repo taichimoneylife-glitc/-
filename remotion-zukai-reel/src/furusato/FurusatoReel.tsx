@@ -359,8 +359,8 @@ const Speed: React.FC<{ t: number }> = ({ t }) => {
 };
 
 // ══════════ 図解：1枚の地図（横2160×縦8000）をカメラが渡る ══════════
-const MW = 2160, MH = 8200;
-const Y2 = 1200, Y3 = 2040, Y4 = 2880, Y5 = 3740, Y6 = 4680, Y7 = 5680, Y8 = 6680; // 画面ごとの地図の上端（画面のy＝地図のy−これ）
+const MW = 2160, MH = 8800;
+const Y2 = 1200, Y3 = 2100, Y4 = 3000, Y5 = 4250, Y6 = 5250, Y7 = 6300, Y8 = 7350; // 画面ごとの地図の上端（画面のy＝地図のy−これ）
 const CAMK: [number, number, number, number][] = [
   [0, 540, 960, 1],
   [27.9, 540, 960 + Y2, 1],     // 例：年収600万円
@@ -399,12 +399,12 @@ const Shikumi: React.FC<{ t: number }> = ({ t }) => {
       <Node t={t} at={19.12} x={540} y={330} fs={64} txt="ふるさと納税のしくみ"><span style={{ color: GRN }}>ふるさと納税</span>のしくみ</Node>
       <Obj t={t} at={21.62} x={195} y={590}><FrPic n="fr_man_pay_only" h={300} fb={<Person s={1.55} />} /></Obj>
       <Pop t={t} at={21.7} x={195} y={780}><div style={{ ...K, fontSize: 44, color: INK }}>あなた</div></Pop>
-      <Obj t={t} at={21.75} x={860} y={590}><FrPic n="fr_town_hall" h={270} fb={<TownHall s={1.35} />} /></Obj>
-      <Pop t={t} at={21.85} x={860} y={780}><div style={{ ...K, fontSize: 40, color: INK }}>応援したい自治体</div></Pop>
-      <Line t={t} at={21.8} d="M 330 540 H 680" c={GOLD} w={12} head={[700, 540, -90]} />
+      <Obj t={t} at={21.75} x={835} y={590}><FrPic n="fr_town_hall" h={250} fb={<TownHall s={1.2} />} /></Obj>
+      <Pop t={t} at={21.85} x={835} y={780}><div style={{ ...K, fontSize: 40, color: INK }}>応援したい自治体</div></Pop>
+      <Line t={t} at={21.8} d="M 330 540 H 665" c={GOLD} w={12} head={[685, 540, -90]} />
       <Pop t={t} at={21.9} x={505} y={490}><div style={{ ...K, fontSize: 42, color: "#B07A10" }}>寄附</div></Pop>
       {t >= 21.95 && coinQ < 1 ? <div style={{ position: "absolute", left: 340 + 340 * coinQ, top: 540 - Math.sin(coinQ * Math.PI) * 40, transform: "translate(-50%,-50%)" }}><Coin s={70} spin={t * 9} /></div> : null}
-      <Line t={t} at={23.0} d="M 680 650 H 330" c={GRN} w={12} head={[310, 650, 90]} />
+      <Line t={t} at={23.0} d="M 665 650 H 330" c={GRN} w={12} head={[310, 650, 90]} />
       <Pop t={t} at={23.1} x={505} y={705}><div style={{ ...K, fontSize: 42, color: GRN }}>返礼品</div></Pop>
       {t >= 23.1 ? <div style={{ position: "absolute", left: 680 - 360 * boxQ, top: 640 - Math.sin(boxQ * Math.PI) * 50, transform: `translate(-50%,-50%) scale(${1 + squash(t, 23.6, 0.15)})`, opacity: 1 - lin01(t, 23.75, 23.95) }}><GiftBox s={0.7} open={lin01(t, 23.6, 23.8)} /></div> : null}
       <Slam t={t} at={22.18} x={540} y={865} rot={-3}><div style={{ ...K, fontSize: 52, color: INK, background: YEL, border: `6px solid ${INK}`, borderRadius: 18, padding: "4px 22px", boxShadow: `0 7px 0 ${INK}` }}>自己負担 <span style={{ color: RED }}>2,000円</span>だけ</div></Slam>
@@ -450,14 +450,14 @@ const Rei: React.FC<{ t: number }> = ({ t }) => {
     <Node t={t} at={28.36} x={620} y={Y2 + 300} fs={58} txt="年収600万円の会社員">年収<span style={{ color: RED }}>600万円</span>の会社員</Node>
     {[["独身・共働き", "7.7万円"], ["夫婦", "6.9万円"], ["夫婦＋高校生", "6.0万円"]].map(([s, v], i) => { const at = 30.6 + i * 0.2; if (t < at) return null; const k = ez(t, at, at + 0.3, 0, 1, Easing.out(Easing.back(1.8)));
       const vk = popK(t, 32.75 + i * 0.12, 10, 200);
-      return <div key={s} style={{ position: "absolute", left: 230 + i * 310, top: Y2 + 475, width: 290, height: 128, transform: `translate(-50%,-50%) perspective(600px) rotateX(${(1 - k) * 90}deg)`, background: "#fff", border: `6px solid ${INK}`, borderRadius: 20, boxShadow: `0 7px 0 ${INK}`, boxSizing: "border-box", textAlign: "center" }}>
-        <div style={{ ...K, fontSize: s.length > 4 ? 36 : 42, color: INK, marginTop: 10, whiteSpace: "nowrap" }}>{s}</div>
+      return <div key={s} style={{ position: "absolute", left: 240 + i * 300, top: Y2 + 480, width: 280, height: 140, transform: `translate(-50%,-50%) perspective(600px) rotateX(${(1 - k) * 90}deg)`, background: "#fff", border: `6px solid ${INK}`, borderRadius: 20, boxShadow: `0 7px 0 ${INK}`, boxSizing: "border-box", textAlign: "center" }}>
+        <div style={{ ...K, fontSize: s.length > 4 ? 34 : 40, color: INK, marginTop: 12, whiteSpace: "nowrap" }}>{s}</div>
         {vk > 0 ? <div style={{ ...K, fontSize: 46, color: GRN, transform: `scale(${vk})`, lineHeight: 1.1 }}>{v}</div> : null}
       </div>; })}
-    <div style={{ position: "absolute", left: 0, right: 0, top: Y2 + 560, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 6 }}>
+    <div style={{ position: "absolute", left: 125, top: Y2 + 570, display: "flex", alignItems: "baseline", gap: 6, transformOrigin: "0 50%" }}>
       {t >= 32.2 ? <div style={{ transform: `scale(${popK(t, 32.2, 10, 200)})` }}><BigNum c={INK} fs={72}>上限</BigNum></div> : null}
-      {t >= 32.7 ? <div style={{ transform: `scale(${interpolate(t - 32.7, [0, 0.1, 0.18], [2, 0.95, 1], clamp)})` }}><BigNum fs={110}>6万</BigNum></div> : null}
-      {t >= 33.44 ? <div style={{ transform: `scale(${interpolate(t - 33.44, [0, 0.1, 0.18], [2, 0.95, 1], clamp)})` }}><BigNum fs={110}>〜7万円</BigNum></div> : null}
+      {t >= 32.7 ? <div style={{ transform: `scale(${interpolate(t - 32.7, [0, 0.1, 0.18], [2, 0.95, 1], clamp)})` }}><BigNum fs={100}>6万</BigNum></div> : null}
+      {t >= 33.44 ? <div style={{ transform: `scale(${interpolate(t - 33.44, [0, 0.1, 0.18], [2, 0.95, 1], clamp)})` }}><BigNum fs={100}>〜7万円</BigNum></div> : null}
       {t >= 33.98 ? <div style={{ transform: `scale(${popK(t, 33.98, 10, 200)})` }}><BigNum c={INK} fs={50}>くらい</BigNum></div> : null}
     </div>
     {/* 上限の枠：返礼品が入るたびに満ちていく */}
@@ -480,7 +480,7 @@ const Rei: React.FC<{ t: number }> = ({ t }) => {
 };
 // ── 食費・日用品のお金が浮く（40.4〜43.0）──
 const Uku: React.FC<{ t: number }> = ({ t }) => {
-  const wy = Y3 + 790;
+  const wy = Y3 + 680;
   return <>
     <Obj t={t} at={40.6} x={540} y={wy}><FrPic n="fr_wallet_saved" h={430} fb={<Wallet s={1.6} />} /></Obj>
     <Pop t={t} at={41.12} x={220} y={wy - 280}><Pill bg={YEL} c={INK} fs={54}>食費</Pill></Pop>
@@ -488,7 +488,7 @@ const Uku: React.FC<{ t: number }> = ({ t }) => {
     {t >= 42.45 ? Array.from({ length: 7 }, (_, i) => { const at = 42.45 + i * 0.07, q = t - at; if (q < 0) return null;
       const x = 360 + i * 60 + Math.sin(q * 5 + i) * 18, y = wy - 90 - q * 300 - Math.min(q, 0.3) * 220;
       return <div key={i} style={{ position: "absolute", left: x, top: y, transform: "translate(-50%,-50%)", opacity: 1 - lin01(q, 0.5, 0.75) }}><Coin s={76} spin={t * 7 + i} /></div>; }) : null}
-    <Pop t={t} at={42.52} x={540} y={wy + 330}><BigNum c={GRN} fs={120}>お金が浮く</BigNum></Pop>
+    <Pop t={t} at={42.52} x={540} y={wy + 300}><BigNum c={GRN} fs={120}>お金が浮く</BigNum></Pop>
   </>;
 };
 // ── やり方の入口（43.0〜47.2）：ネットで買い物 ≒ ふるさと納税 → やることは3つ ──
@@ -505,7 +505,7 @@ const Iriguchi: React.FC<{ t: number }> = ({ t }) => {
     <Pop t={t} at={44.7} x={790} y={y + 300}><div style={{ ...K, fontSize: 46, color: GRN }}>ふるさと納税</div></Pop>
     <Slam t={t} at={45.38} x={540} y={y - 10} rot={0}><div style={{ ...K, fontSize: 150, color: RED, WebkitTextStroke: `16px #fff`, paintOrder: "stroke fill", lineHeight: 1 }}>≒</div></Slam>
     <Pop t={t} at={45.4} x={540} y={y + 110}><div style={{ ...K, fontSize: 34, color: RED }}>ほとんど同じ</div></Pop>
-    <div style={{ position: "absolute", left: 0, right: 0, top: Y4 + 950, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 8 }}>
+    <div style={{ position: "absolute", top: Y4 + 950, display: "flex", alignItems: "baseline", gap: 8, left: 190 }}>
       {t >= 45.8 ? <div style={{ transform: `scale(${popK(t, 45.8, 10, 200)})` }}><BigNum c={INK} fs={70}>やることは</BigNum></div> : null}
       {t >= 46.48 ? <div style={{ transform: `scale(${interpolate(t - 46.48, [0, 0.1, 0.18], [2.2, 0.95, 1], clamp)})` }}><BigNum fs={130}>3つ</BigNum></div> : null}
       {t >= 46.8 ? <div style={{ transform: `scale(${popK(t, 46.8, 10, 200)})` }}><BigNum c={INK} fs={70}>だけ</BigNum></div> : null}
@@ -619,7 +619,7 @@ const World: React.FC<{ t: number }> = ({ t }) => {
       {on(27.8, 41.0, <Rei t={t} />)}
       <Line t={t} at={40.45} d={`M 540 ${FY + FH + 10} V ${Y3 + 440}`} c={GRN} w={12} cam head={[540, Y3 + 448, 0]} />
       {on(40.3, 43.8, <Uku t={t} />)}
-      <Line t={t} at={43.05} d={`M 540 ${Y3 + 1190} V ${Y4 + 330}`} c={GRN} w={12} cam head={[540, Y4 + 338, 0]} />
+      <Line t={t} at={43.05} d={`M 540 ${Y3 + 1060} V ${Y4 + 290}`} c={GRN} w={12} cam head={[540, Y4 + 298, 0]} />
       {on(42.9, 48.0, <Iriguchi t={t} />)}
       <Line t={t} at={47.2} d={`M 300 ${Y4 + 1232} V ${Y5 + 260}`} c={GRN} w={12} cam head={[300, Y5 + 268, 0]} />
       {on(47.1, 54.0, <Step1 t={t} />)}
