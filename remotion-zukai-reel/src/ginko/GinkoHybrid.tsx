@@ -7,6 +7,7 @@ import { Pic, Bill, Note, BillRain, DarkVeil, Hatch, cnt } from "./gkParts";
 import { Cal3D } from "./Ginko3D";
 import { Opening, OpenTaichi, Daison } from "./GinkoReel";
 import { GK3_MOUTH } from "./mouth3";
+import { TapCard } from "../components/tapCard";
 
 // ════════════════════════════════════════════════════════════════════
 //  2027年 お金を銀行に置いたままの家庭 第3版（12/31 新しい台本・声 111.3秒）
@@ -572,7 +573,7 @@ const T3: React.FC<{ t: number }> = ({ t }) => {
 // ── 3つの問い（100〜）：口パクのたいちが指さす ──
 const QS: [string, string, number][] = [["今の固定費は", "もっと安くできる？", 100.04], ["銀行には", "いくら残せばいい？", 102.14], ["お金の置き場所は", "うちに合ってる？", 104.42]];
 const T4: React.FC<{ t: number }> = ({ t }) => {
-  const chk = [106.9, 107.1, 107.3];
+  const chk = [106.25, 106.42, 106.59];
   return <>
     <Line t={t} at={99.7} d="M 1080 7300 L 1080 7420" c={GRN} w={12} dur={0.3} />
     <Node t={t} at={99.95} x={1080} y={7360} bg={GRN} c="#fff" fs={58}>うちはどう？</Node>
@@ -587,8 +588,6 @@ const T4: React.FC<{ t: number }> = ({ t }) => {
         <div style={{ position: "absolute", left: 134, top: 66, ...K, fontSize: 50, color: INK, whiteSpace: "nowrap" }}>{b}</div>
       </div>;
     })}
-    <Slam t={t} at={108.96} x={1160} y={8140} rot={-3}><Pill bg={GRN} fs={56}>プロフから相談</Pill></Slam>
-    <Sparks t={t} at={109.0} x={1160} y={8140} c={GOLD} n={12} r={260} />
   </>;
 };
 // 口パクのたいち（昔のリールの型）：声の大きさで口が動き、問いのところで指さす
@@ -596,17 +595,38 @@ const TalkTaichi: React.FC<{ t: number }> = ({ t }) => {
   const a = 99.95; if (t < a - 0.1) return null;
   const f = Math.round(t * 30), lv = f < GK3_MOUTH.length ? GK3_MOUTH.charCodeAt(f) - 48 : 0;
   const blink = f % 84 >= 80 && lv === 0;
-  const POSE: [number, number, string][] = [[100.04, 101.1, "taichi_point_upright"], [102.14, 103.2, "taichi_point_right"], [104.42, 105.5, "taichi_point_right"], [106.9, 107.6, "taichi_ok_hand"], [108.96, 110.9, "taichi_ok_circle"]];
+  const POSE: [number, number, string][] = [[100.04, 101.1, "taichi_point_upright"], [102.14, 103.2, "taichi_point_right"], [104.42, 105.5, "taichi_point_right"], [106.25, 106.9, "taichi_ok_hand"]];
   const pz = POSE.find(([p0, p1]) => t >= p0 && t < p1);
   let img = blink ? "taichi_blink" : lv >= 2 ? (Math.floor(f / 2) % 3 === 0 ? "taichi_talk_mid" : "taichi_talk_open") : lv === 1 ? "taichi_talk_mid" : "taichi_talk_closed";
   if (pz) img = pz[2];
   const lastSw = POSE.map(([p]) => p).filter((x) => t >= x).pop();
   const hop = lastSw === undefined ? 0 : Math.sin(Math.min(1, (t - lastSw) / 0.22) * Math.PI) * 18;
-  const inP = eo((t - a) / 0.25);
+  const inP = eo((t - a) / 0.25) * (1 - eo((t - CTA0 + 0.1) / 0.25));
+  if (inP <= 0.01 && t > CTA0) return null;
   const S = 300;
   return <div style={{ position: "absolute", left: 80, top: 1020 - hop + (1 - inP) * 300, width: S, height: S, opacity: Math.min(inP * 3, 1) }}>
     <Pic n={img} h={S} style={{ width: S, height: S, objectFit: "contain", objectPosition: "50% 100%" }} />
   </div>;
+};
+
+// ══════════ 締め：いつもの画面（プロフ → 公式LINE → 面談予約）を「ご家庭ごとに〜ご相談ください」に合わせて ══════════
+const CTA0 = 106.92, CTA1 = 108.5, CTA2 = 109.8;
+const LINEG = "#06C755";
+const Cta: React.FC<{ t: number }> = ({ t }) => {
+  if (t < CTA0 - 0.05) return null;
+  const bg = ez(t, CTA0, CTA0 + 0.25, 0, 1);
+  return <AbsoluteFill>
+    <div style={{ position: "absolute", inset: 0, background: "#FBF6D8", opacity: bg * 0.94 }} />
+    <TapCard at={CTA0} until={CTA1 - 0.12} src="cta_common/igprofile.jpg" iw={1179} ih={872} x={90} y={400} w={900} hit={[0.035, 0.915, 0.47, 0.07]} dimAt={CTA0 + 0.25} tapAt={CTA0 + 0.6} label={<>プロフの<span style={{ color: RED }}>リンク</span>から</>} labelAt={CTA0 + 0.35} labelTop={1110} labelLeft={130} />
+    <TapCard at={CTA1} until={CTA2 - 0.12} src="cta_common/links.jpg" iw={1179} ih={692} x={90} y={440} w={900} hit={[0.03, 0.25, 0.65, 0.16]} dimAt={CTA1 + 0.15} tapAt={CTA1 + 0.45} label={<><span style={{ color: LINEG }}>公式LINE</span>を追加</>} labelAt={CTA1 + 0.25} labelTop={1040} labelLeft={150} />
+    <TapCard at={CTA2} src="cta_common/richmenu.jpg" iw={1179} ih={802} x={90} y={420} w={900} hit={[0.69, 0.355, 0.26, 0.085]} dimAt={CTA2 + 0.2} tapAt={CTA2 + 0.55} label={<>リッチメニューの<span style={{ color: RED }}>面談予約</span></>} labelAt={CTA2 + 0.3} labelTop={1080} labelLeft={110} rot={1} />
+    <div style={{ position: "absolute", left: 0, top: 268, width: 1080, display: "flex", justifyContent: "center", gap: 14, opacity: bg }}>
+      {["プロフ", "公式LINE", "面談予約"].map((w, i) => { const at = [CTA0, CTA1, CTA2][i]; const on = t >= at; return <div key={w} style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <span style={{ display: "inline-block", ...K, fontSize: 36, padding: "4px 20px", borderRadius: 999, border: `4px solid ${INK}`, background: on ? LINEG : "#fff", color: on ? "#fff" : SUB, transform: `scale(${1 + 0.15 * Math.max(0, 1 - Math.abs(t - at - 0.08) / 0.12)})` }}>{i + 1} {w}</span>
+        {i < 2 ? <span style={{ ...K, fontSize: 36, color: INK }}>→</span> : null}
+      </div>; })}
+    </div>
+  </AbsoluteFill>;
 };
 
 // 地図ぜんたい（どの節をいつ描くか）＋ 見ていない枝は灰色に沈める
@@ -758,7 +778,7 @@ const CUES = [
   sf("u05s", 79.85, 0.1), sf("u02s", 81.38, 0.09), sf("u02s", 82.1, 0.09), sf("u02s", 82.68, 0.09), sf("u03s", 83.6, 0.12), sf("u02s", 84.4, 0.07),
   sf("u05s", 85.5, 0.1), sf("u02s", 87.28, 0.09), sf("u02s", 88.38, 0.09), sf("u02s", 89.44, 0.09), sf("u02s", 90.72, 0.09),
   sf("u05s", 91.45, 0.1), sf("u03s", 92.2, 0.12), sf("u03s", 92.8, 0.12), sf("u03s", 96.88, 0.12), sf("u02s", 97.42, 0.09), sf("u08", 98.6, 0.1),
-  sf("u05s", 99.85, 0.1), sf("u02s", 100.06, 0.09), sf("u02s", 102.16, 0.09), sf("u02s", 104.44, 0.09), sf("u02s", 106.92, 0.08), sf("u08", 108.96, 0.1),
+  sf("u05s", 99.85, 0.1), sf("u02s", 100.06, 0.09), sf("u02s", 102.16, 0.09), sf("u02s", 104.44, 0.09), sf("u02s", 106.27, 0.07), sf("u05s", CTA0, 0.1), sf("u03s", CTA0 + 0.6, 0.1), sf("u05s", CTA1, 0.1), sf("u03s", CTA1 + 0.45, 0.1), sf("u05s", CTA2, 0.1), sf("u03s", CTA2 + 0.55, 0.1),
 ];
 
 export const GinkoHybrid: React.FC = () => {
@@ -784,6 +804,7 @@ export const GinkoHybrid: React.FC = () => {
     <Heavy28 t={t} />
     <Memeri2 t={t} />
     <TalkTaichi t={t} />
+    <Cta t={t} />
     {NOTES.map(([a, b, x], i) => <Note key={i} t={t} a={a} b={b}>{x}</Note>)}
     {t >= TR ? <>
       <div style={{ position: "absolute", left: 160, top: 1340, width: 760, height: 146, background: CREAM, border: `4px solid ${INK}`, borderRadius: 26, boxShadow: "0 8px 0 rgba(46,44,38,0.18)", opacity: interpolate(t, [TR, TR + 0.25], [0, 1], clamp) }} />
