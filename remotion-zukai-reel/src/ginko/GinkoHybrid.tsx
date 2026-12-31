@@ -538,6 +538,9 @@ const Chart: React.FC<{ t: number }> = ({ t }) => {
     <DashBox t={t} at={31.44} out={33.85} x={470} y={3730} w={300} h={125} />
     <DashBox t={t} at={33.96} out={34.42} x={878} y={4022} w={190} h={92} />
     <DashBox t={t} at={66.55} out={68.8} x={1165} y={4060} w={440} h={260} />
+    {/* 12/31 囲みは要所だけ・1つずつ（0.6% → 2.5% → 差）*/}
+    <DashBox t={t} at={61.9} out={62.75} x={1120} y={4140} w={300} h={120} />
+    <DashBox t={t} at={64.95} out={66.45} x={1360} y={3982} w={280} h={110} />
     <Slam t={t} at={35.1} x={760} y={4180} rot={-6}><Stamp c={GRN} fs={50}>お金が増える時代</Stamp></Slam>
     {/* 2026年 */}
     <Node t={t} at={58.25} x={1405} y={3560} bg={GRN} c="#fff" fs={56} txt="2026年 いま">2026年 いま</Node>
@@ -625,6 +628,7 @@ const R3: React.FC<{ t: number }> = ({ t }) => {
       <div style={{ position: "absolute", left: 1880 - 90, top: FL - 180 * r1 - 76, width: 180, textAlign: "center", ...K, fontSize: 50, color: RED, WebkitTextStroke: "8px #fff", paintOrder: "stroke fill" }}>{(0.5 + 1.0 * Math.min(1, r1)).toFixed(1)}%</div>
     </> : null}
     <Slam t={t} at={54.42} x={1805} y={2990} rot={-6}><Pill bg={RED} fs={50}>+1%</Pill></Slam>
+    <DashBox t={t} at={52.3} out={53.3} x={1205} y={3075} w={380} h={245} />
   </>;
 };
 // ── 対策のツリー：やるべきことは2つ → ①固定費 ②置き場所（77.3〜91.4）──
@@ -648,6 +652,7 @@ const T1: React.FC<{ t: number }> = ({ t }) => {
     {([["スマホ", 81.36, 220], ["サブスク", 82.08, 540], ["保険など", 82.66, 860]] as [string, number, number][]).map(([s, at, x], i) => <Pop key={i} t={t} at={at} x={x} y={5730}><Pill bg="#fff" c={INK} fs={48}>{s}</Pill></Pop>)}
     <Slam t={t} at={83.6} x={800} y={5400} rot={-10}><Stamp c={GRN} fs={54}>一度 見直す</Stamp></Slam>
     <Pop t={t} at={84.3} x={540} y={5860}><BigNum c={GRN} fs={64}>毎月ずっと効く</BigNum></Pop>
+    <DashBox t={t} at={84.5} out={85.4} x={285} y={5810} w={510} h={100} />
     {Array.from({ length: MON }, (_, i) => {
       const at = 84.4 + i * 0.07; const k = popK(t, at, 12, 200); if (k <= 0) return null;
       const ca = 84.6 + i * 0.07, cq = Math.min(1, Math.max(0, (t - ca) / 0.18));
