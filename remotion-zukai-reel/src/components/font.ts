@@ -9,6 +9,7 @@ export const FONT_ROUND = "M PLUS Rounded 1c";
 export const FONT_BLACK = "Noto Sans JP Black";
 // 明朝の極太（キーワード・大きい数字を赤の明朝で出す用）
 export const FONT_SERIF = "Noto Serif JP Black";
+export const FONT_SERIF_B = "Noto Serif JP Bold";
 
 const face = (family: string, weight: number, file: string) =>
   new FontFace(family, `url(${staticFile(`fonts/${file}`)}) format('woff2')`, { weight: String(weight), style: "normal", display: "swap" });
@@ -29,6 +30,8 @@ const faces = [
   face("Noto Sans JP Black", 900, "noto-sans-jp-latin-900-normal.woff2"),
   face("Noto Serif JP Black", 900, "noto-serif-jp-japanese-900-normal.woff2"),
   face("Noto Serif JP Black", 900, "noto-serif-jp-latin-900-normal.woff2"),
+  face("Noto Serif JP Bold", 700, "noto-serif-jp-japanese-700-normal.woff2"),
+  face("Noto Serif JP Bold", 700, "noto-serif-jp-latin-700-normal.woff2"),
 ];
 
 if (typeof document !== "undefined") {
