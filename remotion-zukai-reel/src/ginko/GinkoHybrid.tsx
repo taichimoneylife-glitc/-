@@ -385,9 +385,16 @@ const parseD = (d: string): P[] => {
   return out;
 };
 const lin01 = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+// 参考4の下線を1コマずつ測った進み方（9コマ：ゆっくり出て真ん中でヒュッと速く、ピタッと止まる）
+const REFU = [0, 0.07, 0.19, 0.37, 0.6, 0.78, 0.89, 0.96, 0.99, 1];
+const refE = (u: number) => { const x = Math.min(1, Math.max(0, u)) * (REFU.length - 1); const i = Math.min(REFU.length - 2, Math.floor(x)); return REFU[i] + (REFU[i + 1] - REFU[i]) * (x - i); };
+// 線の長さで時間を決める（参考：880pxを9コマ＝約2900px/秒。短い線は2〜3コマでシュッ）
+const penDur = (L: number) => Math.min(0.4, Math.max(0.07, L / 2900));
+// 枠：上の真ん中から2つのペン先が左右に分かれて描く（参考：4コマ）
+const box2 = (x: number, y: number, w: number, h: number, r: number): [P[], P[]] => { const cx = x + w / 2; return [elbow([[cx, y], [x + w, y], [x + w, y + h], [cx, y + h]], r), elbow([[cx, y], [x, y], [x, y + h], [cx, y + h]], r)]; };
 const PenPath: React.FC<{ t: number; at: number; dur: number; pts: P[]; w?: number; c?: string; under?: string; uw?: number; dash?: string; cam?: boolean; tipS?: number }> = ({ t, at, dur, pts, w = 6, c = INK, under, uw = 0, dash, cam = false, tipS = 1.2 }) => {
   if (t < at) return null;
-  const L = plen(pts), r = lin01(t, at, at + dur), u = cam ? camEase(r) : 1 - Math.pow(1 - r, 2), tp = pAt(pts, L * u), d = pd(pts);
+  const L = plen(pts), r = lin01(t, at, at + dur), u = cam ? camEase(r) : refE(r), tp = pAt(pts, L * u), d = pd(pts);
   const tipO = r < 1 ? 1 : 1 - lin01(t, at + dur, at + dur + 0.13);
   const da = `${L * u} ${L + 10}`;
   const id = `m${Math.round(at * 100)}${Math.round(pts[0][0])}`;
@@ -402,7 +409,8 @@ const PenPath: React.FC<{ t: number; at: number; dur: number; pts: P[]; w?: numb
 const Line: React.FC<{ t: number; at: number; d: string; c?: string; w?: number; dur?: number; cam?: boolean; head?: [number, number, number] }> = ({ t, at, d, c = INK, w = 12, dur = 0.45, cam = false, head }) => {
   if (t < at) return null;
   const pts = elbow(parseD(d), 22);
-  const hk = lin01(t, at + dur - 0.02, at + dur + 0.1);
+  if (!cam) dur = penDur(plen(pts));
+  const hk = lin01(t, at + dur - 0.02, at + dur + 0.06);
   return <>
     <PenPath t={t} at={at} dur={dur} pts={pts} w={w} c={c} under={INK} uw={w + 10} cam={cam} />
     {head && hk > 0 ? <svg width={10} height={10} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><polygon points={`${head[0]},${head[1] + 26} ${head[0] - 30},${head[1] - 18} ${head[0] + 30},${head[1] - 18}`} fill={c} stroke={INK} strokeWidth={6} strokeLinejoin="round" transform={`rotate(${head[2]} ${head[0]} ${head[1]}) scale(1)`} opacity={hk} /></svg> : null}
@@ -411,17 +419,22 @@ const Line: React.FC<{ t: number; at: number; d: string; c?: string; w?: number;
 // 黄色い点線の囲み（右上から時計回りにペンで描く）
 const DashBox: React.FC<{ t: number; at: number; out: number; x: number; y: number; w: number; h: number }> = ({ t, at, out, x, y, w, h }) => {
   if (t < at || t > out + 0.12) return null;
-  return <div style={{ position: "absolute", inset: 0, opacity: 1 - lin01(t, out, out + 0.1) }}><PenPath t={t} at={at} dur={0.33} pts={rrect(x, y, w, h, 26)} w={9} c={GOLD} dash="26 15" tipS={1.6} /></div>;
+  const [A, B] = box2(x, y, w, h, 26);
+  return <div style={{ position: "absolute", inset: 0, opacity: 1 - lin01(t, out, out + 0.1) }}>
+    <PenPath t={t} at={at} dur={0.16} pts={A} w={9} c={GOLD} dash="26 15" tipS={1.6} />
+    <PenPath t={t} at={at} dur={0.16} pts={B} w={9} c={GOLD} dash="26 15" tipS={1.6} />
+  </div>;
 };
 // 見出しの札（地図の上の節）：枠をペンで描く（右上から時計回り0.25秒）→ 中身が0.15秒でピタッ（奨学金の箱と同じ）
 const textW = (s: string, fs: number) => [...s].reduce((a, ch) => a + (ch === " " ? 0.3 : /[0-9A-Za-z.%]/.test(ch) ? 0.6 : 1), 0) * fs;
 const Node: React.FC<{ t: number; at: number; x: number; y: number; bg?: string; c?: string; fs?: number; txt: string; children: React.ReactNode }> = ({ t, at, x, y, bg = "#fff", c = INK, fs = 56, txt, children }) => {
   if (t < at) return null;
   const bw = Math.round(fs / 9), w = textW(txt, fs) + fs * 1.0 + bw * 2, h = fs * 1.44 + bw * 2, r = fs * 0.45;
-  const ci = lin01(t, at + 0.2, at + 0.35);
+  const ci = lin01(t, at + 0.07, at + 0.2);
   const gs = 1.06 - 0.06 * (1 - Math.pow(1 - ci, 3));
+  const [A, B] = box2(x - w / 2 + bw / 2, y - h / 2 + bw / 2, w - bw, h - bw, r);
   return <>
-    {ci < 1 ? <PenPath t={t} at={at} dur={0.25} pts={rrect(x - w / 2 + bw / 2, y - h / 2 + bw / 2, w - bw, h - bw, r)} w={bw} tipS={1.3} /> : null}
+    {ci < 1 ? <><PenPath t={t} at={at} dur={0.13} pts={A} w={bw} tipS={1.3} /><PenPath t={t} at={at} dur={0.13} pts={B} w={bw} tipS={1.3} /></> : null}
     <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, transform: `scale(${gs})`, opacity: ci, background: bg, border: `${bw}px solid ${INK}`, borderRadius: r, boxShadow: `0 ${fs * 0.14}px 0 ${INK}`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: fs, color: c, whiteSpace: "nowrap", lineHeight: 1.2 }}>{children}</div>
   </>;
 };
