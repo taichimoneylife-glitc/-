@@ -8,6 +8,7 @@ import { Cal3D } from "./Ginko3D";
 import { Opening, OpenTaichi, Daison } from "./GinkoReel";
 import { GK3_MOUTH } from "./mouth3";
 import { TapCard } from "../components/tapCard";
+import { camEase, rrect, plen, pAt, pd, elbow, Tip, Defs, P } from "../canvas/penKit";
 
 // ════════════════════════════════════════════════════════════════════
 //  2027年 お金を銀行に置いたままの家庭 第3版（12/31 新しい台本・声 111.3秒）
@@ -305,22 +306,55 @@ const camAt = (t: number) => {
   const [a, x1, y1, z1] = CAMK[i];
   if (i === 0) return { x: x1, y: y1, z: z1 };
   const [, x0, y0, z0] = CAMK[i - 1];
-  const k = IO(Math.min(1, (t - a) / CAMD));
+  const k = camEase((t - a) / CAMD); // 参考を1コマずつ測った進み方（奨学金と同じ）
   return { x: x0 + (x1 - x0) * k, y: y0 + (y1 - y0) * k, z: Math.exp(Math.log(z0) + (Math.log(z1) - Math.log(z0)) * k) };
 };
-// 地図の線（ツリーの枝）：時間で伸びる太い線
-const Line: React.FC<{ t: number; at: number; d: string; c?: string; w?: number; dur?: number; dash?: boolean; head?: [number, number, number] }> = ({ t, at, d, c = INK, w = 14, dur = 0.45, dash = false, head }) => {
-  const k = eo((t - at) / dur); if (k <= 0) return null;
-  return <svg width={MW} height={MH} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
-    <path d={d} fill="none" stroke={INK} strokeWidth={w + 10} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={`${k} 2`} />
-    <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={dash ? undefined : `${k} 2`} style={dash ? { strokeDasharray: `${k} 2` } : undefined} />
-    {head && k >= 1 ? <polygon points={`${head[0]},${head[1] + 30} ${head[0] - 34},${head[1] - 22} ${head[0] + 34},${head[1] - 22}`} fill={c} stroke={INK} strokeWidth={6} strokeLinejoin="round" transform={`rotate(${head[2]} ${head[0]} ${head[1]})`} /> : null}
+// 地図の線（ツリーの枝）：直角に折れる線を、光るペン先が描いていく（奨学金の木と同じ）。cam＝カメラと同じ進み方で一緒に走る
+const parseD = (d: string): P[] => {
+  const tk = d.match(/[MHVL]|-?[\d.]+/g) ?? []; const out: P[] = []; let x = 0, y = 0, i = 0;
+  while (i < tk.length) { const c = tk[i++]; if (c === "M" || c === "L") { x = +tk[i++]; y = +tk[i++]; } else if (c === "H") x = +tk[i++]; else if (c === "V") y = +tk[i++]; out.push([x, y]); }
+  return out;
+};
+const lin01 = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+const PenPath: React.FC<{ t: number; at: number; dur: number; pts: P[]; w?: number; c?: string; under?: string; uw?: number; dash?: string; cam?: boolean; tipS?: number }> = ({ t, at, dur, pts, w = 6, c = INK, under, uw = 0, dash, cam = false, tipS = 1.2 }) => {
+  if (t < at) return null;
+  const L = plen(pts), r = lin01(t, at, at + dur), u = cam ? camEase(r) : 1 - Math.pow(1 - r, 2), tp = pAt(pts, L * u), d = pd(pts);
+  const tipO = r < 1 ? 1 : 1 - lin01(t, at + dur, at + dur + 0.13);
+  const da = `${L * u} ${L + 10}`;
+  const id = `m${Math.round(at * 100)}${Math.round(pts[0][0])}`;
+  return <svg width={10} height={10} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
+    <Defs />
+    {under ? <path d={d} fill="none" stroke={under} strokeWidth={uw} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={da} /> : null}
+    {dash ? <><mask id={id} maskUnits="userSpaceOnUse" x={-5000} y={-5000} width={20000} height={20000}><path d={d} fill="none" stroke="#fff" strokeWidth={w + 8} strokeDasharray={da} /></mask><path d={d} fill="none" stroke={c} strokeWidth={w} strokeDasharray={dash} mask={`url(#${id})`} /></>
+      : <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={da} />}
+    <Tip x={tp[0]} y={tp[1]} o={tipO} s={tipS} />
   </svg>;
 };
-// 見出しの札（地図の上の節）
-const Node: React.FC<{ t: number; at: number; x: number; y: number; bg?: string; c?: string; fs?: number; children: React.ReactNode }> = ({ t, at, x, y, bg = "#fff", c = INK, fs = 56, children }) => {
-  const k = popK(t, at, 11, 170); if (k <= 0) return null;
-  return <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) scale(${0.3 + 0.7 * k})`, opacity: Math.min(1, k * 2), background: bg, border: `${Math.round(fs / 9)}px solid ${INK}`, borderRadius: fs * 0.45, padding: `${fs * 0.12}px ${fs * 0.5}px`, boxShadow: `0 ${fs * 0.14}px 0 ${INK}`, ...K, fontSize: fs, color: c, whiteSpace: "nowrap", lineHeight: 1.2 }}>{children}</div>;
+const Line: React.FC<{ t: number; at: number; d: string; c?: string; w?: number; dur?: number; cam?: boolean; head?: [number, number, number] }> = ({ t, at, d, c = INK, w = 12, dur = 0.45, cam = false, head }) => {
+  if (t < at) return null;
+  const pts = elbow(parseD(d), 22);
+  const hk = lin01(t, at + dur - 0.02, at + dur + 0.1);
+  return <>
+    <PenPath t={t} at={at} dur={dur} pts={pts} w={w} c={c} under={INK} uw={w + 10} cam={cam} />
+    {head && hk > 0 ? <svg width={10} height={10} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}><polygon points={`${head[0]},${head[1] + 26} ${head[0] - 30},${head[1] - 18} ${head[0] + 30},${head[1] - 18}`} fill={c} stroke={INK} strokeWidth={6} strokeLinejoin="round" transform={`rotate(${head[2]} ${head[0]} ${head[1]}) scale(1)`} opacity={hk} /></svg> : null}
+  </>;
+};
+// 黄色い点線の囲み（右上から時計回りにペンで描く）
+const DashBox: React.FC<{ t: number; at: number; out: number; x: number; y: number; w: number; h: number }> = ({ t, at, out, x, y, w, h }) => {
+  if (t < at || t > out + 0.12) return null;
+  return <div style={{ position: "absolute", inset: 0, opacity: 1 - lin01(t, out, out + 0.1) }}><PenPath t={t} at={at} dur={0.33} pts={rrect(x, y, w, h, 26)} w={9} c={GOLD} dash="26 15" tipS={1.6} /></div>;
+};
+// 見出しの札（地図の上の節）：枠をペンで描く（右上から時計回り0.25秒）→ 中身が0.15秒でピタッ（奨学金の箱と同じ）
+const textW = (s: string, fs: number) => [...s].reduce((a, ch) => a + (ch === " " ? 0.3 : /[0-9A-Za-z.%]/.test(ch) ? 0.6 : 1), 0) * fs;
+const Node: React.FC<{ t: number; at: number; x: number; y: number; bg?: string; c?: string; fs?: number; txt: string; children: React.ReactNode }> = ({ t, at, x, y, bg = "#fff", c = INK, fs = 56, txt, children }) => {
+  if (t < at) return null;
+  const bw = Math.round(fs / 9), w = textW(txt, fs) + fs * 1.0 + bw * 2, h = fs * 1.44 + bw * 2, r = fs * 0.45;
+  const ci = lin01(t, at + 0.2, at + 0.35);
+  const gs = 1.06 - 0.06 * (1 - Math.pow(1 - ci, 3));
+  return <>
+    {ci < 1 ? <PenPath t={t} at={at} dur={0.25} pts={rrect(x - w / 2 + bw / 2, y - h / 2 + bw / 2, w - bw, h - bw, r)} w={bw} tipS={1.3} /> : null}
+    <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, transform: `scale(${gs})`, opacity: ci, background: bg, border: `${bw}px solid ${INK}`, borderRadius: r, boxShadow: `0 ${fs * 0.14}px 0 ${INK}`, boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: fs, color: c, whiteSpace: "nowrap", lineHeight: 1.2 }}>{children}</div>
+  </>;
 };
 const BigNum: React.FC<{ c?: string; fs?: number; children: React.ReactNode }> = ({ c = RED, fs = 92, children }) => (
   <div style={{ ...K, fontSize: fs, color: c, WebkitTextStroke: `${Math.round(fs * 0.15)}px #fff`, paintOrder: "stroke fill", lineHeight: 1.05, whiteSpace: "nowrap", filter: "drop-shadow(0 6px 0 rgba(60,40,10,0.18))" }}>{children}</div>
@@ -336,13 +370,13 @@ const Root: React.FC<{ t: number }> = ({ t }) => {
   const pulse = 1 + 0.08 * Math.max(0, 1 - Math.abs(t - 20.2) / 0.18);
   const dimOut = t > 22.0 ? ez(t, 22.0, 22.3, 1, 0) : 1;
   return <>
-    <Line t={t} at={18.75} d="M 1000 470 C 860 560, 680 520, 660 600" c="#E8A21A" w={16} />
-    <Line t={t} at={19.45} d="M 1160 470 C 1300 560, 1480 520, 1500 600" c={GRN} w={16} />
+    <Line t={t} at={18.75} d="M 1000 470 V 545 H 660 V 612" c="#E8A21A" w={14} />
+    <Line t={t} at={19.45} d="M 1160 470 V 545 H 1500 V 612" c={GRN} w={14} />
     <div style={{ position: "absolute", left: 1080, top: 380, transform: `translate(-50%,-50%) scale(${pulse})`, opacity: dimOut }}>
-      <Node t={t} at={18.3} x={0} y={0} fs={110}><span style={{ color: RED }}>日銀</span>の利上げ</Node>
+      <Node t={t} at={18.3} x={0} y={0} fs={110} txt="日銀の利上げ"><span style={{ color: RED }}>日銀</span>の利上げ</Node>
     </div>
-    <Node t={t} at={18.8} x={660} y={660} bg="#E8A21A" c="#fff" fs={72}>1989年 バブル</Node>
-    <Node t={t} at={19.5} x={1500} y={660} bg={GRN} c="#fff" fs={72}>2026年 いま</Node>
+    <Node t={t} at={18.8} x={660} y={660} bg="#E8A21A" c="#fff" fs={72} txt="1989年 バブル">1989年 バブル</Node>
+    <Node t={t} at={19.5} x={1500} y={660} bg={GRN} c="#fff" fs={72} txt="2026年 いま">2026年 いま</Node>
     <Who t={t} at={20.55} x={620} bottom={1100} h={380} seq={[["gk_bubble_city", 0]]} />
     <Who t={t} at={20.75} x={1540} bottom={1100} h={380} seq={[["gk_yen_oil", 0]]} />
     <div style={{ opacity: dimOut }}>
@@ -378,7 +412,7 @@ const L1: React.FC<{ t: number }> = ({ t }) => {
 const L3: React.FC<{ t: number }> = ({ t }) => {
   const FL = 2400;
   return <>
-    <Node t={t} at={26.9} x={540} y={1680} bg="#E8A21A" c="#fff" fs={50}>1989年ごろ</Node>
+    <Node t={t} at={26.9} x={540} y={1680} bg="#E8A21A" c="#fff" fs={50} txt="1989年ごろ">1989年ごろ</Node>
     <Who t={t} at={27.68} x={300} bottom={FL - 400} h={190} seq={[["mg_obj_salary_envelope", 0]]} />
     {t >= 27.68 ? <Block3D t={t} x={300} bottom={FL} w={220} h={grow(t, 27.7, 380)} p={PK} label="給料" amt="↑↑" fs={50} seed={3} /> : null}
     <Who t={t} at={28.26} x={780} bottom={FL - 260} h={170} seq={[["gk_price_basket", 0]]} />
@@ -404,7 +438,7 @@ const Chart: React.FC<{ t: number }> = ({ t }) => {
   return <>
     {/* 床（チャートの軸）：最初は1989年の分だけ。2026年で右へ伸びる */}
     <div style={{ position: "absolute", left: 525, top: CFL, width: (425 + 720 * ez(t, 58.1, 58.5, 0, 1)) * base, height: 14, borderRadius: 7, background: INK }} />
-    <Node t={t} at={29.6} x={715} y={3560} bg="#E8A21A" c="#fff" fs={56}>1989年ごろ</Node>
+    <Node t={t} at={29.6} x={715} y={3560} bg="#E8A21A" c="#fff" fs={56} txt="1989年ごろ">1989年ごろ</Node>
     {h89d > 1 ? <Block3D t={t} x={CX.d89} bottom={CFL} w={bw} h={h89d} p={PB} seed={5} /> : null}
     {num(CX.d89, h89d, t < 31.44 ? `${(6.08 * ez(t, 30.3, 31.5, 0, 1, Easing.out(Easing.cubic))).toFixed(1)}%` : "6%台", 30.35, "#2F6FA8", t < 31.44 ? 72 : 96)}
     {lbl(CX.d89, "1年定期", 30.3)}
@@ -414,10 +448,12 @@ const Chart: React.FC<{ t: number }> = ({ t }) => {
     {/* 預金 ＞ 物価 → 増える */}
     {gk > 0 ? <div style={{ position: "absolute", left: CX.p89 - bw / 2, top: CFL - 6.08 * U, width: bw, height: (6.08 - 3.1) * U * gk, backgroundImage: "repeating-linear-gradient(45deg, rgba(47,166,90,0.5) 0 10px, transparent 10px 22px)", border: `5px dashed ${GRN}`, borderRadius: 10, boxSizing: "border-box" }} /> : null}
     {t >= 34.9 ? [0, 1, 2].map((i) => { const k = popK(t, 34.9 + i * 0.12, 9, 200); return <div key={i} style={{ position: "absolute", left: CX.p89 + 20 + (i - 1) * 46, top: CFL - 6.08 * U - 110 - i * 26 + Math.sin(t * 4 + i) * 6, transform: `scale(${k})` }}><Coin s={56} /></div>; }) : null}
+    <DashBox t={t} at={34.5} out={35.8} x={515} y={3800} w={400} h={520} />
+    <DashBox t={t} at={66.55} out={68.8} x={1165} y={4060} w={440} h={260} />
     <Slam t={t} at={35.1} x={760} y={4180} rot={-6}><Stamp c={GRN} fs={50}>お金が増える時代</Stamp></Slam>
     {/* 2026年 */}
-    <Node t={t} at={58.25} x={1405} y={3560} bg={GRN} c="#fff" fs={56}>2026年 いま</Node>
-    {t >= 58.2 ? <Line t={t} at={58.3} d="M 905 3560 L 1180 3560" c="#fff" w={12} dur={0.35} head={[1210, 3560, -90]} /> : null}
+    <Node t={t} at={58.25} x={1405} y={3560} bg={GRN} c="#fff" fs={56} txt="2026年 いま">2026年 いま</Node>
+    <Line t={t} at={58.3} d="M 905 3560 H 1180" c="#fff" w={12} dur={0.35} head={[1200, 3560, -90]} />
     {h26d > 0.5 ? <Block3D t={t} x={CX.d26} bottom={CFL} w={bw} h={h26d} p={PB} seed={7} /> : null}
     {num(CX.d26, h26d, `約${(0.6 * ez(t, 61.3, 61.9, 0, 1)).toFixed(1)}%`, 61.3, "#2F6FA8", 80)}
     {lbl(CX.d26, "1年定期", 59.42)}
@@ -438,8 +474,8 @@ const R1: React.FC<{ t: number }> = ({ t }) => {
   return <>
     <Pop t={t} at={37.6} x={1380} y={1120}><Pill bg="#fff" c={INK} fs={50}>円安</Pill></Pop>
     <Pop t={t} at={38.12} x={1860} y={1120}><Pill bg="#fff" c={INK} fs={50}>原油高</Pill></Pop>
-    {t >= 38.6 ? <Line t={t} at={38.6} d="M 1420 1180 C 1460 1260, 1540 1250, 1580 1290" c={RED} w={10} dur={0.3} /> : null}
-    {t >= 38.6 ? <Line t={t} at={38.7} d="M 1820 1180 C 1780 1260, 1700 1250, 1660 1290" c={RED} w={10} dur={0.3} /> : null}
+    <Line t={t} at={38.6} d="M 1380 1165 V 1300 H 1500" c={RED} w={10} dur={0.3} head={[1510, 1300, -90]} />
+    <Line t={t} at={38.7} d="M 1860 1165 V 1300 H 1740" c={RED} w={10} dur={0.3} head={[1730, 1300, 90]} />
     {t >= 39.0 ? <Block3D t={t} x={1620} bottom={FL} w={200} h={ph} p={PR} label="物価" fs={56} seed={9} stripe /> : null}
     {t >= 39.3 ? [0, 1].map((i) => <div key={i} style={{ position: "absolute", left: 1620 + (i ? 150 : -240), top: FL - ph - 40 - ((t * 110 + i * 25) % 50) }}><UpArrow s={0.8} /></div>) : null}
     <Slam t={t} at={39.84} x={1620} y={1330} rot={-6}><Stamp fs={50}>上がり続ける</Stamp></Slam>
@@ -451,7 +487,7 @@ const R2: React.FC<{ t: number }> = ({ t }) => {
   const Z = 1960, WU = 105;
   const zk = ez(t, 42.26, 42.6, 0, 1);
   return <>
-    <Node t={t} at={40.5} x={1620} y={1680} bg={GRN} c="#fff" fs={50}>2026年 いま</Node>
+    <Node t={t} at={40.5} x={1620} y={1680} bg={GRN} c="#fff" fs={50} txt="2026年 いま">2026年 いま</Node>
     <Pop t={t} at={42.26} x={1560} y={1810}><Pill bg="#fff" c={INK} fs={48}>実質賃金（前年比）</Pill></Pop>
     <div style={{ position: "absolute", left: 1620 - 380 * zk, top: Z - 5, width: 760 * zk, height: 10, borderRadius: 5, background: INK }} />
     {zk > 0.9 ? <div style={{ position: "absolute", left: 1220, top: Z - 22, ...K, fontSize: 34, color: SUB }}>0</div> : null}
@@ -462,6 +498,7 @@ const R2: React.FC<{ t: number }> = ({ t }) => {
         <div style={{ position: "absolute", left: x - 70, top: Z - 62, width: 140, textAlign: "center", ...K, fontSize: 36, color: INK }}>{y}</div>
       </React.Fragment> : null;
     })}
+    <DashBox t={t} at={43.6} out={44.4} x={1270} y={1900} w={540} h={340} />
     <Slam t={t} at={43.94} x={1600} y={2330} rot={-5}><Stamp fs={60}>4年連続マイナス</Stamp></Slam>
     {t >= 45.58 ? <>
       <div style={{ position: "absolute", left: 1860 - 45, top: Z - 5 - 1.3 * WU * ez(t, 45.58, 46.0, 0, 1, Easing.out(Easing.back(1.4))), width: 90, height: 1.3 * WU * ez(t, 45.58, 46.0, 0, 1, Easing.out(Easing.back(1.4))), background: GRN, border: `6px solid ${INK}`, borderBottom: "none", borderRadius: "10px 10px 0 0", boxSizing: "border-box" }} />
@@ -495,13 +532,14 @@ const R3: React.FC<{ t: number }> = ({ t }) => {
 const Taisaku: React.FC<{ t: number }> = ({ t }) => {
   const big2 = popK(t, 79.34, 8, 230);
   return <>
-    <Line t={t} at={77.3} d="M 1060 4420 L 1080 4820" c={GRN} w={14} dur={0.4} />
-    <div style={{ position: "absolute", inset: 0, opacity: 1 - ez(t, 79.85, 80.2, 0, 1) }}><Node t={t} at={77.5} x={1080} y={4950} fs={100}>今やるべきことは <span style={{ color: RED, display: "inline-block", transform: `scale(${1 + 0.35 * big2 * Math.exp(-(t - 79.34) * 3)})` }}>2つ</span></Node></div>
-    <Line t={t} at={78.3} d="M 980 5040 C 860 5120, 680 5080, 650 5150" c={OR} w={16} />
-    <Line t={t} at={78.6} d="M 1180 5040 C 1300 5120, 1490 5080, 1510 5150" c={BL} w={16} />
-    <Node t={t} at={78.45} x={640} y={5210} bg={OR} c="#fff" fs={70}>① 固定費の見直し</Node>
-    <Node t={t} at={78.75} x={1520} y={5210} bg={BL} c="#fff" fs={70}>② お金の置き場所</Node>
+    <Line t={t} at={77.3} d="M 1080 4400 V 4880" c={GRN} w={12} dur={0.6} cam />
+    <div style={{ position: "absolute", inset: 0, opacity: 1 - ez(t, 79.85, 80.2, 0, 1) }}><Node t={t} at={77.5} x={1080} y={4950} fs={100} txt="今やるべきことは 2つ">今やるべきことは <span style={{ color: RED, display: "inline-block", transform: `scale(${1 + 0.35 * big2 * Math.exp(-(t - 79.34) * 3)})` }}>2つ</span></Node></div>
+    <Line t={t} at={78.3} d="M 980 5035 V 5100 H 640 V 5150" c={OR} w={14} />
+    <Line t={t} at={78.6} d="M 1180 5035 V 5100 H 1520 V 5150" c={BL} w={14} />
+    <Node t={t} at={78.45} x={640} y={5210} bg={OR} c="#fff" fs={70} txt="① 固定費の見直し">① 固定費の見直し</Node>
+    <Node t={t} at={78.75} x={1520} y={5210} bg={BL} c="#fff" fs={70} txt="② お金の置き場所">② お金の置き場所</Node>
     <Sparks t={t} at={79.36} x={1080} y={4950} c={GOLD} n={14} r={700} />
+    <Line t={t} at={85.5} d="M 975 5210 H 1180" c={BL} w={12} dur={0.6} cam head={[1188, 5210, -90]} />
   </>;
 };
 const T1: React.FC<{ t: number }> = ({ t }) => {
@@ -555,7 +593,8 @@ const T3: React.FC<{ t: number }> = ({ t }) => {
   const wo = 1 - ez(t, 97.3, 97.6, 0, 1);
   const PU = { b: "#9A7BD3", t: "#CDBDEB", s: "#6E52A6", ink: "#fff" };
   return <>
-    <Line t={t} at={91.2} d="M 1080 6300 L 1080 6440" c={PUR} w={12} dur={0.3} />
+    
+    <Line t={t} at={91.45} d="M 1620 6050 V 6200 H 1080 V 6390" c={PUR} w={12} dur={0.6} cam />
     <Who t={t} at={91.6} x={1080} bottom={7180} h={500} seq={[["gk_couple_burden", 0], ["gk_couple_protect", 97.4]]} />
     {wo > 0 ? <div style={{ opacity: wo }}>
       {t >= 91.9 ? <Block3D t={t} x={870} bottom={6600 + press} w={240} h={110} p={PU} label="税金" fs={48} seed={13} tf={drop(t, 91.9, 520)} /> : null}
@@ -575,8 +614,8 @@ const QS: [string, string, number][] = [["今の固定費は", "もっと安く�
 const T4: React.FC<{ t: number }> = ({ t }) => {
   const chk = [106.25, 106.42, 106.59];
   return <>
-    <Line t={t} at={99.7} d="M 1080 7300 L 1080 7420" c={GRN} w={12} dur={0.3} />
-    <Node t={t} at={99.95} x={1080} y={7360} bg={GRN} c="#fff" fs={58}>うちはどう？</Node>
+    <Line t={t} at={99.85} d="M 1080 7215 V 7310" c={GRN} w={12} dur={0.6} cam />
+    <Node t={t} at={99.95} x={1080} y={7360} bg={GRN} c="#fff" fs={58} txt="うちはどう？">うちはどう？</Node>
     {QS.map(([a, b, at], i) => {
       const k = popK(t, at, 11, 170); if (k <= 0) return null;
       const on = i === 2 ? t < 106.9 : t < QS[i + 1][2];
@@ -649,8 +688,8 @@ const World: React.FC<{ t: number }> = ({ t }) => {
         {on(26.6, 60, <L3 t={t} />)}
         {/* 左の枝の線：1989年 → 景気 → 給料 → チャート */}
         
-        <Line t={t} at={26.7} d="M 540 1560 L 540 1630" c="#E8A21A" w={12} dur={0.3} head={[540, 1640, 0]} />
-        <Line t={t} at={29.35} d="M 540 2470 C 540 2900, 715 3100, 715 3480" c="#E8A21A" w={12} dur={0.5} head={[715, 3490, 0]} />
+        <Line t={t} at={26.75} d="M 600 1540 V 1625" c="#E8A21A" w={12} dur={0.6} cam head={[600, 1632, 0]} />
+        <Line t={t} at={29.4} d="M 545 2460 V 3000 H 715 V 3478" c="#E8A21A" w={12} dur={0.6} cam head={[715, 3486, 0]} />
       </div>
       <div style={dimSt(rightDim)}>
         <div style={{ position: "absolute", inset: 0, opacity: 1 - ez(t, 57.95, 58.4, 0, 1) }}>
@@ -658,9 +697,8 @@ const World: React.FC<{ t: number }> = ({ t }) => {
           {on(40.2, 58.5, <R2 t={t} />)}
           {on(48.0, 58.5, <R3 t={t} />)}
         </div>
-        <Line t={t} at={40.2} d="M 1620 1560 L 1620 1630" c={GRN} w={12} dur={0.3} head={[1620, 1640, 0]} />
-        <Line t={t} at={48.0} d="M 1620 2470 L 1620 2510" c={GRN} w={12} dur={0.3} head={[1620, 2520, 0]} />
-        <Line t={t} at={57.95} d="M 1620 3380 C 1620 3440, 1405 3420, 1405 3490" c={GRN} w={12} dur={0.4} head={[1405, 3496, 0]} />
+        <Line t={t} at={40.25} d="M 1620 1550 V 1625" c={GRN} w={12} dur={0.6} cam head={[1620, 1632, 0]} />
+        <Line t={t} at={48.05} d="M 1960 2250 V 2470 H 1620 V 2515" c={GRN} w={12} dur={0.6} cam head={[1620, 2522, 0]} />
       </div>
       {on(29.3, 79, <Chart t={t} />)}
       <div style={{ position: "absolute", inset: 0, opacity: 1 - ez(t, 91.45, 91.8, 0, 1) }}>
