@@ -397,7 +397,7 @@ const PenPath: React.FC<{ t: number; at: number; dur: number; pts: P[]; w?: numb
   const L = plen(pts), r = lin01(t, at, at + dur), u = cam ? camEase(r) : refE(r), tp = pAt(pts, L * u), d = pd(pts);
   const tipO = r < 1 ? 1 : 1 - lin01(t, at + dur, at + dur + 0.13);
   const da = `${L * u} ${L + 10}`;
-  const id = `m${Math.round(at * 100)}${Math.round(pts[0][0])}`;
+  const id = `m${Math.round(at * 100)}_${Math.round(pts[0][0])}_${Math.round(pts[1][0])}_${Math.round(pts[1][1])}`;
   return <svg width={10} height={10} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
     <Defs />
     {under ? <path d={d} fill="none" stroke={under} strokeWidth={uw} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={da} /> : null}
@@ -534,6 +534,16 @@ const Chart: React.FC<{ t: number }> = ({ t }) => {
     {gk > 0 ? <div style={{ position: "absolute", left: CX.p89 - bw / 2, top: CFL - 6.08 * U, width: bw, height: (6.08 - 3.1) * U * gk, backgroundImage: "repeating-linear-gradient(45deg, rgba(47,166,90,0.5) 0 10px, transparent 10px 22px)", border: `5px dashed ${GRN}`, borderRadius: 10, boxSizing: "border-box" }} /> : null}
     {t >= 34.9 ? [0, 1, 2].map((i) => { const k = popK(t, 34.9 + i * 0.12, 9, 200); return <div key={i} style={{ position: "absolute", left: CX.p89 + 20 + (i - 1) * 46, top: CFL - 6.08 * U - 110 - i * 26 + Math.sin(t * 4 + i) * 6, transform: `scale(${k})` }}><Coin s={56} /></div>; }) : null}
     <DashBox t={t} at={34.5} out={35.8} x={515} y={3800} w={400} h={520} />
+    {/* 12/31 試作：線と囲みを増やして次々に速く（参考4の「ヒュヒュ」「シュシュシュ」）*/}
+    <Line t={t} at={30.1} d="M 715 3605 V 3650 H 620 V 3705" c="#E8A21A" w={10} />
+    <Line t={t} at={30.4} d="M 540 4392 H 700" c={RED} w={8} />
+    <DashBox t={t} at={31.44} out={35.8} x={470} y={3730} w={300} h={125} />
+    <Who t={t} at={32.44} x={330} bottom={4020} h={170} seq={[["gk_bank2", 0]]} />
+    <Line t={t} at={32.62} d="M 420 3950 H 535" c={BL} w={10} head={[548, 3950, -90]} />
+    <Line t={t} at={33.45} d="M 705 3885 H 810 V 4050" w={8} head={[810, 4062, 0]} />
+    <DashBox t={t} at={33.96} out={35.8} x={878} y={4022} w={190} h={92} />
+    <Line t={t} at={34.9} d="M 895 4072 H 935 V 3868 H 895" c={GRN} w={9} />
+    <Line t={t} at={35.32} d="M 590 4240 H 930" c={GRN} w={8} />
     <DashBox t={t} at={66.55} out={68.8} x={1165} y={4060} w={440} h={260} />
     <Slam t={t} at={35.1} x={760} y={4180} rot={-6}><Stamp c={GRN} fs={50}>お金が増える時代</Stamp></Slam>
     {/* 2026年 */}
