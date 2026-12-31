@@ -842,7 +842,7 @@ const Memeri2: React.FC<{ t: number }> = ({ t }) => {
       {t >= 71.42 ? <div style={{ position: "absolute", left: 790, top: 760, transform: `translate(-50%,-50%) scale(${(1.55 - 0.85 * shrink) * popK(t, 71.42, 12, 160)}) rotate(${-6 + shrink * 8}deg)` }}>
         <Bill s={1} ci={0} dim={shrink} />
       </div> : null}
-      {t >= 71.42 ? <div style={{ position: "absolute", left: 790 - 110, top: 560, transform: `scale(${popK(t, 71.42, 11, 160)})` }}><Pic n="gk_bank" h={150} /></div> : null}
+      {t >= 71.42 ? <div style={{ position: "absolute", left: 790 - 110, top: 560, transform: `scale(${popK(t, 71.42, 11, 160)})` }}><Pic n="gk_bank2" h={150} /></div> : null}
       {t >= 72.7 ? [0, 1, 2].map((i) => <div key={i} style={{ position: "absolute", left: 790 - 45 + (i - 1) * 70, top: 880 + ((t - 72.7) * 120 + i * 30) % 90, opacity: 0.9 }}><UpArrow c="#5E96AF" s={0.6} down /></div>) : null}
       <div style={{ position: "absolute", left: 0, right: 0, top: 1040, display: "flex", justifyContent: "center", alignItems: "flex-end" }}>
         {["目", "減", "り"].map((c, i) => { const at = 73.32 + i * 0.09; if (t < at) return <div key={i} style={{ width: 200 }} />;
@@ -917,7 +917,7 @@ export const GinkoHybrid: React.FC = () => {
     <SfxTrack cues={CUES} />
     {t < TR + 0.5 ? <div style={{ position: "absolute", inset: 0, transform: `translateY(${-1920 * w}px)` }}>
       <IntroBg t={t} />
-      <Opening t={rt} />
+      <Opening t={rt} bank="gk_bank2" bankH={450} />
       <OpenTaichi t={rt} />
       <CalCenter t={rt} />
       <Couple t={t} />

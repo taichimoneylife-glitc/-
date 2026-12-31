@@ -82,7 +82,7 @@ export const OpenTaichi: React.FC<{ t: number }> = ({ t }) => {
   </div>;
 };
 const TITLE: [string, number, number][] = [["2027年", 0.0, 0.42], ["お金を銀行に", 1.2, 2.0], ["置いたままの家庭", 2.18, 2.76]];
-export const Opening: React.FC<{ t: number }> = ({ t }) => {
+export const Opening: React.FC<{ t: number; bank?: string; bankH?: number }> = ({ t, bank = "gk_bank", bankH = 420 }) => {
   if (t > 4.9) return null;
   const out = ez(t, 4.4, 4.66, 0, 1, Easing.in(Easing.cubic));
   const dark = t >= DAI;
@@ -93,7 +93,7 @@ export const Opening: React.FC<{ t: number }> = ({ t }) => {
   return <AbsoluteFill style={{ transform: `translate(${shake}px, ${shake * 0.5 - out * 1400}px)` }}>
     {/* 銀行の後ろの白い円（0秒から目に入る） */}
     <div style={{ position: "absolute", left: 610 - 300, top: 950 - 300, width: 600, height: 600, borderRadius: "50%", background: "radial-gradient(circle, #FFFBEA 0 62%, rgba(255,251,234,0) 63%)", border: `8px solid ${INK}`, boxSizing: "border-box", opacity: dark ? 0.25 : 1 }} />
-    <div style={{ position: "absolute", left: 610, top: 1150, transform: `translate(-50%,-100%) scale(${bk}) rotate(${bankShake}deg)`, transformOrigin: "50% 100%", filter: dark ? "saturate(0.45) brightness(0.8)" : undefined }}><Pic n="gk_bank" h={420} /></div>
+    <div style={{ position: "absolute", left: 610, top: 1150, transform: `translate(-50%,-100%) scale(${bk}) rotate(${bankShake}deg)`, transformOrigin: "50% 100%", filter: dark ? "saturate(0.45) brightness(0.8)" : undefined }}><Pic n={bank} h={bankH} /></div>
     {/* 札が銀行から抜けて飛んでいく（大損） */}
     {t >= DAI ? Array.from({ length: 26 }, (_, i) => {
       const q = t - DAI - (i % 9) * 0.03; if (q < 0) return null;
