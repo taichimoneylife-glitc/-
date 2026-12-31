@@ -108,6 +108,7 @@ import { GinkoReel, GINKO_FRAMES } from "./ginko/GinkoReel";
 import { GinkoUsual, GINKO_U_FRAMES } from "./ginko/GinkoUsual";
 import { GinkoHybrid, GINKO_H_FRAMES } from "./ginko/GinkoHybrid";
 import { GinkoR4, GINKO_R4_FRAMES } from "./ginko/GinkoR4";
+import { FurusatoReel, FURUSATO_FRAMES } from "./furusato/FurusatoReel";
 import { ShogakuToy, SHOGAKU_TOY_FRAMES } from "./shogaku/ShogakuToy";
 import { ToyStudy3D, TOY_STUDY_FRAMES } from "./canvas/ToyStudy3D";
 import { ShogakuTree, SHOGAKU_TREE_FRAMES } from "./shogaku/ShogakuTree";
@@ -180,6 +181,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="GinkoUsual" component={GinkoUsual} durationInFrames={GINKO_U_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="GinkoHybrid" component={GinkoHybrid} durationInFrames={GINKO_H_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="GinkoR4" component={GinkoR4} durationInFrames={GINKO_R4_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="FurusatoReel" component={FurusatoReel} durationInFrames={FURUSATO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ShogakuToy" component={ShogakuToy} durationInFrames={SHOGAKU_TOY_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ToyStudy3D" component={ToyStudy3D} durationInFrames={TOY_STUDY_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CanvasStudy" component={CanvasStudy} durationInFrames={CANVAS_STUDY_FRAMES} fps={30} width={1080} height={1920} />
