@@ -580,7 +580,7 @@ const T4: React.FC<{ t: number }> = ({ t }) => {
       const k = popK(t, at, 11, 170); if (k <= 0) return null;
       const on = i === 2 ? t < 106.9 : t < QS[i + 1][2];
       const y = 7540 + i * 190;
-      return <div key={i} style={{ position: "absolute", left: 920, top: y - 78, width: 620, height: 156, transform: `translateX(${(1 - k) * 160}px)`, opacity: Math.min(1, k * 2) }}>
+      return <div key={i} style={{ position: "absolute", left: 915, top: y - 78, width: 600, height: 156, transform: `translateX(${(1 - k) * 160}px)`, opacity: Math.min(1, k * 2) }}>
         <div style={{ position: "absolute", inset: 0, background: "#fff", border: `6px solid ${INK}`, borderRadius: 28, boxShadow: on ? `0 9px 0 ${INK}, 0 0 0 9px rgba(244,190,62,0.85)` : `0 9px 0 ${INK}` }} />
         <div style={{ position: "absolute", left: 22, top: 33, width: 90, height: 90, borderRadius: 18, border: `6px solid ${INK}`, background: t >= chk[i] ? "#E9F7EE" : "#FFF8E6", boxSizing: "border-box", display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 70, color: t >= chk[i] ? GRN : SUB, lineHeight: 1 }}>{t >= chk[i] ? <span style={{ transform: `scale(${popK(t, chk[i], 9, 220)})`, display: "inline-block" }}>✓</span> : "?"}</div>
         <div style={{ position: "absolute", left: 134, top: 18, ...K, fontSize: 36, color: SUB, whiteSpace: "nowrap" }}>{a}</div>
