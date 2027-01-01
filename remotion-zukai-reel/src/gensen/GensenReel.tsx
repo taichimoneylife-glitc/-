@@ -14,7 +14,7 @@ import { GensenIntro, Speed, INTRO_CUES, TR, whip } from "./GensenIntro";
 //   見る欄は囲って寄る。図はどれも「関係」（矢印・比べる棒・分かれ道）で見せる。読める速さ（矢印0.7秒）
 //   時刻はすべて声の秒（faster-whisper 実測 assets/gensen_mock/voice_words.txt）
 // ════════════════════════════════════════════════════════════════════
-const LINES: [string, string][] = [
+export const LINES: [string, string][] = [
   ["g0", "2026年の|*源泉徴収票*"], ["g1", "税金を払い過ぎているかも|しれないから *ここだけは確認*して"],
   ["g2", "源泉徴収票ってもらっても|見ないでしまってる"], ["g3", "そんな人も|多いと思います"],
   ["g4", "しかも2026年は税金の|ルールが*大きく変わった*ので"], ["g5", "気づかないまま|!損してる!ことも"],
@@ -29,7 +29,7 @@ const LINES: [string, string][] = [
   ["g24", "おかしいなと思ったら|まずは*会社に確認*"], ["g25", "税金を払い過ぎていれば|*確定申告*で取り戻せることもあります"],
   ["g26", "忘れないように|この投稿を*保存*して"], ["g27", "次の投稿も|見逃さないように"], ["g28", "下のボタンをポチっと|*フォロー*お願いします"],
 ];
-const VOICE: Record<string, number> = {
+export const VOICE: Record<string, number> = {
   g0: 0, g1: 2.3, g2: 5.5, g3: 8.18, g4: 9.64, g5: 13.52, g6: 15.12, g7: 16.88, g8: 20.22, g9: 21.72, g10: 23.92, g11: 26.92, g12: 29.3,
   g13: 32.3, g14: 34.3, g15: 37.48, g16: 40.56, g17: 43.54, g18: 45.42, g19: 47.7, g20: 51.94, g21: 55.42, g22: 57.64, g23: 60.02,
   g24: 62.12, g25: 65.04, g26: 68.8, g27: 70.9, g28: 72.68,
@@ -88,13 +88,13 @@ const Title: React.FC<{ t: number; at: number; n: number; s: string }> = ({ t, a
 
 // ══ 本物の源泉徴収票（1671×2448px）。欄の位置はこの画像のpx ══
 const FW = 1671, FH = 2448;
-type R = [number, number, number, number];
-const KISO: R = [1059, 1359, 1355, 1425];      // 基礎控除の額
-const ROW2: R = [5, 502, 1316, 721];            // 配偶者〜16歳未満
-const HAIG: R = [5, 502, 235, 721];             // 控除対象配偶者の有無
-const FUYO: R = [502, 502, 1217, 721];          // 控除対象扶養親族の数
-const U16: R = [1217, 502, 1316, 721];          // 16歳未満扶養親族の数
-const SEIHO: R = [709, 724, 1029, 859];         // 生命保険料の控除額
+export type R = [number, number, number, number];
+export const KISO: R = [1059, 1359, 1355, 1425];      // 基礎控除の額
+export const ROW2: R = [5, 502, 1316, 721];            // 配偶者〜16歳未満
+export const HAIG: R = [5, 502, 235, 721];             // 控除対象配偶者の有無
+export const FUYO: R = [502, 502, 1217, 721];          // 控除対象扶養親族の数
+export const U16: R = [1217, 502, 1316, 721];          // 16歳未満扶養親族の数
+export const SEIHO: R = [709, 724, 1029, 859];         // 生命保険料の控除額
 type Cam = [number, number, number, number];    // [時刻, 中心x, 中心y, 倍率]
 type HL = { at: number; out?: number; r: R; c: string; n?: number };
 const camAt = (t: number, cams: Cam[]) => {
@@ -121,7 +121,7 @@ const Form: React.FC<{ t: number; cams: Cam[]; hls?: HL[]; sy?: number; sx?: num
 // 寄る場面の窓（見出しと字幕を隠さない）
 const Win: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={{ position: "absolute", left: 90, top: 420, width: 900, height: 700, overflow: "hidden", borderRadius: 28, border: `6px solid ${INK}`, background: "#EDE8DA", boxShadow: `0 10px 0 rgba(46,44,38,0.2)` }}>{children}</div>;
 // 欄だけを切り抜いて見せる（本物の書式の一部）
-const Crop: React.FC<{ r: R; s: number; pad?: number; hl?: string }> = ({ r, s, pad = 20, hl }) => {
+export const Crop: React.FC<{ r: R; s: number; pad?: number; hl?: string }> = ({ r, s, pad = 20, hl }) => {
   const w = (r[2] - r[0] + pad * 2) * s, h = (r[3] - r[1] + pad * 2) * s;
   return <div style={{ position: "relative", width: w, height: h, overflow: "hidden", background: "#fff", border: `6px solid ${hl ?? INK}`, borderRadius: 14, boxShadow: `0 7px 0 ${hl === GRN ? GRD : hl === YL ? YLD : hl === RED ? "#8E2A20" : INK}` }}>
     <Img src={staticFile("gensen/form_r8.png")} style={{ position: "absolute", left: -(r[0] - pad) * s, top: -(r[1] - pad) * s, width: FW * s, height: FH * s }} />
@@ -325,8 +325,8 @@ const Okashii: React.FC<{ t: number }> = ({ t }) => <>
   <Soft t={t} at={67.8} x={540} y={1215}><Tag bg={GRN} fs={48}>取り戻せることも</Tag></Soft>
 </>;
 // ══════════ 68.8〜：保存 → フォロー（Instagramの本物のフォローボタンを指さす）══════════
-const FOL = 72.68;
-const Closing: React.FC<{ t: number }> = ({ t }) => {
+export const FOL = 72.68;
+export const Closing: React.FC<{ t: number }> = ({ t }) => {
   const prof = eo(lin01(t, 70.9, 71.3));
   return <>
     <SC t={t} a={68.8} b={70.8}>

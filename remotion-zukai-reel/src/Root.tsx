@@ -109,6 +109,7 @@ import { GinkoUsual, GINKO_U_FRAMES } from "./ginko/GinkoUsual";
 import { GinkoHybrid, GINKO_H_FRAMES } from "./ginko/GinkoHybrid";
 import { GinkoR4, GINKO_R4_FRAMES } from "./ginko/GinkoR4";
 import { FurusatoReel, FURUSATO_FRAMES } from "./furusato/FurusatoReel";
+import { GensenReel3, GS3_FRAMES } from "./gensen/GensenReel3";
 import { GensenReel, GENSEN_FRAMES } from "./gensen/GensenReel";
 import { TaichiFxDemo, TFX_FRAMES } from "./kit/taichiFx";
 import { TaichiMotionBook, MOTIONBOOK_FRAMES, TaichiMotionBookStill, MOTIONBOOK_PAGES } from "./kit/motionBook";
@@ -186,6 +187,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="GinkoR4" component={GinkoR4} durationInFrames={GINKO_R4_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="FurusatoReel" component={FurusatoReel} durationInFrames={FURUSATO_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="GensenReel" component={GensenReel} durationInFrames={GENSEN_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="GensenReel3" component={GensenReel3} durationInFrames={GS3_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ShogakuToy" component={ShogakuToy} durationInFrames={SHOGAKU_TOY_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ToyStudy3D" component={ToyStudy3D} durationInFrames={TOY_STUDY_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CanvasStudy" component={CanvasStudy} durationInFrames={CANVAS_STUDY_FRAMES} fps={30} width={1080} height={1920} />
