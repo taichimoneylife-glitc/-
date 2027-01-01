@@ -118,7 +118,7 @@ const Form: React.FC<{ t: number; cams: Cam[]; hls?: HL[]; sy?: number; sx?: num
   </div>;
 };
 // 寄る場面の窓（見出しと字幕を隠さない）
-const Win: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={{ position: "absolute", left: 90, top: 420, width: 900, height: 860, overflow: "hidden", borderRadius: 28, border: `6px solid ${INK}`, background: "#EDE8DA", boxShadow: `0 10px 0 rgba(46,44,38,0.2)` }}>{children}</div>;
+const Win: React.FC<{ children: React.ReactNode }> = ({ children }) => <div style={{ position: "absolute", left: 90, top: 420, width: 900, height: 700, overflow: "hidden", borderRadius: 28, border: `6px solid ${INK}`, background: "#EDE8DA", boxShadow: `0 10px 0 rgba(46,44,38,0.2)` }}>{children}</div>;
 // 欄だけを切り抜いて見せる（本物の書式の一部）
 const Crop: React.FC<{ r: R; s: number; pad?: number; hl?: string }> = ({ r, s, pad = 20, hl }) => {
   const w = (r[2] - r[0] + pad * 2) * s, h = (r[3] - r[1] + pad * 2) * s;
@@ -148,20 +148,20 @@ const Check: React.FC<{ ok?: boolean; s?: number }> = ({ ok = true, s = 1 }) => 
 // ══════════ 0〜5.45：冒頭（本物の源泉徴収票 → 税金 払い過ぎ？ → ここだけは確認）══════════
 const Hook: React.FC<{ t: number }> = ({ t }) => {
   const mv = IO(lin01(t, 2.3, 2.9)); // 紙が左へ寄って、税金の山と矢印がつながる
-  const mag = eo(lin01(t, 4.36, 4.9)), mx = 300 + Math.sin(t * 2.2) * 14;
+  const mag = eo(lin01(t, 4.36, 4.9)), mx = 360 + Math.sin(t * 2.2) * 14;
   const drop = eo(lin01(t, 0, 0.45));
   return <>
-    <div style={{ position: "absolute", inset: 0, transform: `translate(${-230 * mv}px, ${(1 - drop) * -700}px)` }}>
-      <Form t={t} cams={[[0, FW / 2, FH / 2, 0.36], [2.9, FW / 2, FH / 2, 0.3]]} sy={860} rot={-3} hls={[{ at: 4.6, r: [5, 380, 1660, 1430], c: YL }]} />
+    <div style={{ position: "absolute", inset: 0, transform: `translate(${-170 * mv}px, ${(1 - drop) * -700}px)` }}>
+      <Form t={t} cams={[[0, FW / 2, FH / 2, 0.32], [2.9, FW / 2, FH / 2, 0.29]]} sy={800} rot={-3} hls={[{ at: 4.6, r: [5, 380, 1660, 1430], c: YL }]} />
     </div>
     <Soft t={t} at={0.05} x={540} y={330}><div style={{ background: GRN, border: `8px solid ${INK}`, borderRadius: 24, padding: "2px 30px", boxShadow: `0 10px 0 ${INK}`, ...K, fontSize: 84, color: "#fff", whiteSpace: "nowrap" }}>2026年の<span style={{ color: "#FFE36E" }}>源泉徴収票</span></div></Soft>
     {/* 税金 → 払い過ぎ？ */}
-    <Arrow t={t} at={2.6} pts={[[560, 760], [700, 760]]} c={RED} />
-    <Soft t={t} at={2.64} x={860} y={800}><div style={{ position: "relative", width: 240, height: 250 }}>
+    <Arrow t={t} at={2.6} pts={[[610, 760], [690, 760]]} c={RED} dur={0.4} />
+    <Soft t={t} at={2.64} x={820} y={800}><div style={{ position: "relative", width: 240, height: 250 }}>
       {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} style={{ position: "absolute", left: 50 + (i % 2) * 12, top: 170 - i * 30, opacity: t >= 2.64 + i * 0.06 ? 1 : 0 }}><div style={{ width: 130, height: 44, borderRadius: "50%", background: "#F6C431", border: `6px solid #8A5E0B`, boxSizing: "border-box" }} /></div>)}
       <div style={{ position: "absolute", left: 0, right: 0, top: 230, textAlign: "center", ...K, fontSize: 44, color: INK }}>税金</div>
     </div></Soft>
-    <Soft t={t} at={2.98} x={860} y={560}><div style={{ ...K, fontSize: 70, color: RED, WebkitTextStroke: `12px #fff`, paintOrder: "stroke fill", whiteSpace: "nowrap" }}>払い過ぎ？</div></Soft>
+    <Soft t={t} at={2.98} x={820} y={560}><div style={{ ...K, fontSize: 62, color: RED, WebkitTextStroke: `12px #fff`, paintOrder: "stroke fill", whiteSpace: "nowrap" }}>払い過ぎ？</div></Soft>
     {/* ここだけは確認 */}
     {mag > 0 ? <div style={{ position: "absolute", left: mx, top: 900, opacity: mag, transform: `translate(-50%,-50%) scale(${0.7 + 0.3 * mag}) rotate(-12deg)` }}>
       <svg width={260} height={300} viewBox="0 0 260 300" style={{ overflow: "visible" }}><circle cx={110} cy={110} r={90} fill="rgba(255,255,255,0.35)" stroke={INK} strokeWidth={16} /><circle cx={110} cy={110} r={90} fill="none" stroke="#fff" strokeWidth={5} strokeDasharray="60 500" transform="rotate(200 110 110)" /><rect x={172} y={176} width={34} height={110} rx={14} fill={YL} stroke={INK} strokeWidth={8} transform="rotate(-45 189 231)" /></svg></div> : null}
@@ -178,7 +178,7 @@ const Shimau: React.FC<{ t: number }> = ({ t }) => {
     <Soft t={t} at={5.6} x={230} y={640}><div style={{ textAlign: "center" }}><Pic n="kabe_company_building" h={230} /><div style={{ ...K, fontSize: 38, color: INK }}>会社</div></div></Soft>
     <Arrow t={t} at={6.0} pts={[[360, 640], [620, 640]]} c={GRN} />
     <Soft t={t} at={6.52} x={490} y={560}><div style={{ ...K, fontSize: 34, color: GRD }}>もらう</div></Soft>
-    {t >= 6.1 ? <div style={{ position: "absolute", left: interpolate(q, [0, 1], [800, 540]), top: interpolate(q, [0, 1], [640, 1080]), transform: `translate(-50%,-50%) rotate(${-6 + q * 10}deg) scale(${(0.3 - q * 0.12) * eo(lin01(t, 6.1, 6.45))})`, transformOrigin: "50% 50%" }}>
+    {t >= 6.1 ? <div style={{ position: "absolute", left: interpolate(q, [0, 1], [760, 540]), top: interpolate(q, [0, 1], [640, 1080]), transform: `translate(-50%,-50%) rotate(${-6 + q * 10}deg) scale(${(0.24 - q * 0.08) * eo(lin01(t, 6.1, 6.45))})`, transformOrigin: "50% 50%" }}>
       <div style={{ width: FW * 1, height: FH * 0.6, overflow: "hidden", background: "#fff", border: `16px solid ${INK}`, borderRadius: 30 }}><Img src={staticFile("gensen/form_r8.png")} style={{ width: FW, display: "block" }} /></div></div> : null}
     {/* 見ないで → 引き出し */}
     <Soft t={t} at={7.28} x={830} y={880}><Tag bg="#fff" c={INK} fs={40}>見ないで</Tag></Soft>
@@ -203,11 +203,11 @@ const Kawatta: React.FC<{ t: number }> = ({ t }) => <>
   <Soft t={t} at={13.1} x={730} y={910}><Box c={GRN} fs={40} w={520}>生命保険料控除 <span style={{ color: RED }}>↑</span></Box></Soft>
   <Soft t={t} at={13.52} x={250} y={850}><div style={{ textAlign: "center" }}><Pic n="taichi_full_scratch_head" h={300} /></div></Soft>
   <Arrow t={t} at={13.9} pts={[[250, 1020], [250, 1110]]} c={RED} dur={0.45} />
-  <Soft t={t} at={14.28} x={540} y={1210}><Tag bg={RED} fs={52}>気づかないまま 損してることも</Tag></Soft>
+  <Soft t={t} at={14.28} x={490} y={1210}><Tag bg={RED} fs={46}>気づかないまま 損してることも</Tag></Soft>
 </>;
 // ══════════ 15.1〜20.2：見るところは3つ（本物の書式で3か所）══════════
 const Mittsu: React.FC<{ t: number }> = ({ t }) => <>
-  <Form t={t} cams={[[15.1, FW / 2, FH / 2, 0.355]]} sy={835} hls={[{ at: 16.04, r: KISO, c: GRN, n: 1 }, { at: 16.5, r: ROW2, c: YL, n: 2 }, { at: 16.9, r: SEIHO, c: RED, n: 3 }]} />
+  <Form t={t} cams={[[15.1, FW / 2, FH / 2, 0.335]]} sy={830} hls={[{ at: 16.04, r: KISO, c: GRN, n: 1 }, { at: 16.5, r: ROW2, c: YL, n: 2 }, { at: 16.9, r: SEIHO, c: RED, n: 3 }]} />
   <Soft t={t} at={15.3} x={540} y={290}><div style={{ ...K, fontSize: 56, color: INK, whiteSpace: "nowrap", background: "rgba(255,255,255,0.0)" }}>見るところは <span style={{ color: RED, fontSize: 84 }}>{t >= 16.04 ? "3つ" : "　"}</span> だけ</div></Soft>
   <Soft t={t} at={18.5} x={540} y={1240}><Tag bg={GRN} fs={46}>手元に置いて 一緒に確認</Tag></Soft>
 </>;
@@ -215,7 +215,7 @@ const Mittsu: React.FC<{ t: number }> = ({ t }) => <>
 const Kiso: React.FC<{ t: number }> = ({ t }) => <>
   <SC t={t} a={20.2} b={21.7}>
     <Title t={t} at={20.3} n={1} s="基礎控除の額" />
-    <Win><Form t={t} cams={[[20.2, FW / 2, FH / 2, 0.33], [21.3, 1207, 1392, 1.6]]} sx={444} sy={424} hls={[{ at: 20.86, r: KISO, c: GRN }]} dimOut={KISO} dimAt={20.9} /></Win>
+    <Win><Form t={t} cams={[[20.2, FW / 2, FH / 2, 0.33], [21.3, 1207, 1392, 1.6]]} sx={444} sy={344} hls={[{ at: 20.86, r: KISO, c: GRN }]} dimOut={KISO} dimAt={20.9} /></Win>
   </SC>
   <SC t={t} a={21.72} b={26.9}>
     <Title t={t} at={21.72} n={1} s="基礎控除の額" />
@@ -232,19 +232,19 @@ const Kiso: React.FC<{ t: number }> = ({ t }) => <>
       <div style={{ display: "flex", background: INK, color: "#fff", padding: "10px 26px" }}><div style={{ flex: 1 }}>年収（給与だけ）</div><div>基礎控除</div></div>
       {[["約665万円まで", "104万円"], ["850万円まで", "67万円"], ["2,545万円まで", "62万円"]].map(([a, b], i) => <div key={i} style={{ display: "flex", padding: "14px 26px", borderTop: i ? "3px solid #ddd" : "none", background: i === 0 && t >= 29.3 ? "rgba(85,185,124,0.22)" : "#fff", opacity: lin01(t, 27.8 + i * 0.3, 28.1 + i * 0.3) }}><div style={{ flex: 1 }}>{a}</div><div style={{ color: i === 0 ? RED : INK }}>{b}</div></div>)}
     </div></Soft>
-    <Arrow t={t} at={29.9} pts={[[500, 930], [500, 1040]]} c={GRN} both />
-    <Soft t={t} at={30.2} x={700} y={985}><div style={{ ...K, fontSize: 42, color: GRD }}>見比べる</div></Soft>
-    <Soft t={t} at={29.6} x={500} y={1150}><Crop r={KISO} s={1.35} hl={GRN} /></Soft>
-    <Soft t={t} at={30.0} x={880} y={1150}><div style={{ ...K, fontSize: 34, color: INK, textAlign: "center", lineHeight: 1.2 }}>自分の<br />源泉徴収票</div></Soft>
+    <Arrow t={t} at={29.9} pts={[[500, 900], [500, 990]]} c={GRN} both />
+    <Soft t={t} at={30.2} x={700} y={945}><div style={{ ...K, fontSize: 42, color: GRD }}>見比べる</div></Soft>
+    <Soft t={t} at={29.6} x={500} y={1100}><Crop r={KISO} s={1.35} hl={GRN} /></Soft>
+    <Soft t={t} at={30.0} x={880} y={1080}><div style={{ ...K, fontSize: 34, color: INK, textAlign: "center", lineHeight: 1.2 }}>自分の<br />源泉徴収票</div></Soft>
   </SC>
 </>;
 // ══════════ ② 配偶者と扶養（32.3〜45.4）══════════
-const RS = 0.66; // 欄の行を見せる倍率
+const RS = 0.62; // 欄の行を見せる倍率
 const rowX = (x: number) => 540 + (x - (ROW2[0] + ROW2[2]) / 2) * RS;
 const Fuyo: React.FC<{ t: number }> = ({ t }) => <>
   <SC t={t} a={32.3} b={34.2}>
     <Title t={t} at={32.4} n={2} s="配偶者と扶養の欄" />
-    <Win><Form t={t} cams={[[32.3, FW / 2, FH / 2, 0.33], [33.4, 660, 612, 0.64]]} sx={444} sy={424} hls={[{ at: 33.0, r: ROW2, c: YL }]} dimOut={ROW2} dimAt={33.0} /></Win>
+    <Win><Form t={t} cams={[[32.3, FW / 2, FH / 2, 0.33], [33.4, 660, 612, 0.64]]} sx={444} sy={344} hls={[{ at: 33.0, r: ROW2, c: YL }]} dimOut={ROW2} dimAt={33.0} /></Win>
   </SC>
   <SC t={t} a={34.3} b={40.45}>
     <Title t={t} at={34.3} n={2} s="配偶者と扶養の欄" />
@@ -279,13 +279,13 @@ const Fuyo: React.FC<{ t: number }> = ({ t }) => <>
 const Seiho: React.FC<{ t: number }> = ({ t }) => <>
   <SC t={t} a={45.42} b={47.6}>
     <Title t={t} at={45.5} n={3} s="生命保険料の控除額" />
-    <Win><Form t={t} cams={[[45.42, FW / 2, FH / 2, 0.33], [46.6, 869, 792, 1.5]]} sx={444} sy={424} hls={[{ at: 46.16, r: SEIHO, c: RED }]} dimOut={SEIHO} dimAt={46.2} /></Win>
+    <Win><Form t={t} cams={[[45.42, FW / 2, FH / 2, 0.33], [46.6, 869, 792, 1.5]]} sx={444} sy={344} hls={[{ at: 46.16, r: SEIHO, c: RED }]} dimOut={SEIHO} dimAt={46.2} /></Win>
   </SC>
   <SC t={t} a={47.7} b={57.55}>
     <Title t={t} at={47.7} n={3} s="生命保険料の控除額" />
-    <Soft t={t} at={47.8} x={170} y={470}><Tag bg={GRN} fs={40}>2026年</Tag></Soft>
-    <Soft t={t} at={49.0} x={640} y={470}><Box c={INK} fs={40} w={620}><span style={{ color: RED }}>23歳未満</span>の子どもなどを<br />扶養している人</Box></Soft>
-    <Soft t={t} at={49.2} x={170} y={640}><Pic n="iz_family" h={230} /></Soft>
+    <Soft t={t} at={47.8} x={215} y={470}><Tag bg={GRN} fs={40}>2026年</Tag></Soft>
+    <Soft t={t} at={49.0} x={660} y={470}><Box c={INK} fs={40} w={580}><span style={{ color: RED }}>23歳未満</span>の子どもなどを<br />扶養している人</Box></Soft>
+    <Soft t={t} at={49.2} x={215} y={650}><Pic n="iz_family" h={230} /></Soft>
     <Arrow t={t} at={51.3} pts={[[640, 560], [640, 660]]} c={GRN} dur={0.6} />
     <Soft t={t} at={53.1} x={640} y={740}><div style={{ ...K, fontSize: 38, color: INK, textAlign: "center", lineHeight: 1.25, whiteSpace: "nowrap" }}>一般生命保険料控除の<span style={{ color: RED }}>上限</span><br /><span style={{ fontSize: 30, color: "#777" }}>（死亡保障など）</span></div></Soft>
     <Bar t={t} at={55.42} x={290} y={930} w={227} c="#E2DED2" label="これまで" val="4万円" />
@@ -346,10 +346,10 @@ const Closing: React.FC<{ t: number }> = ({ t }) => {
 
 // ══════════ 注記（確定した事実だけ・30px）══════════
 const NOTES: [number, number, string][] = [
-  [21.72, 26.9, "※給与だけの場合の例（2025年分→2026年分）"],
-  [26.92, 32.2, "※基礎控除は合計所得金額で決まります（2026年分）"],
-  [47.7, 57.55, "※所得税の話。2026年分の措置（3つの合計の上限12万円は同じ）"],
-  [65.04, 68.7, "※払い過ぎた税金を取り戻す申告は5年以内にできます"],
+  [21.72, 26.9, "※給与だけの例（2025年分→2026年分）"],
+  [26.92, 32.2, "※基礎控除は合計所得で決まる（2026年分）"],
+  [47.7, 57.55, "※所得税・2026年分の話（合計上限は同じ）"],
+  [65.04, 68.7, "※取り戻す申告は5年以内にできます"],
 ];
 
 // ── 効果音（u01〜u11のみ・u04は3回まで・0秒は警告音1）──
@@ -388,7 +388,7 @@ export const GensenReel: React.FC = () => {
     <SC t={t} a={62.12} b={68.75}><Okashii t={t} /></SC>
     <Closing t={t} />
     {NOTES.map(([a, b, x], i) => <Note key={i} t={t} a={a} b={b}>{x}</Note>)}
-    <div style={{ position: "absolute", left: 160, top: 1340, width: 760, height: 146, background: CREAM, border: `4px solid ${INK}`, borderRadius: 26, boxShadow: "0 8px 0 rgba(46,44,38,0.18)", opacity: capO }} />
-    <div style={{ position: "absolute", left: 60, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.89)", opacity: capO }}><TypeCap subs={SUBS} end={END} from={0} top={1356} /></div>
+    <div style={{ position: "absolute", left: 150, top: 1340, width: 690, height: 146, background: CREAM, border: `4px solid ${INK}`, borderRadius: 26, boxShadow: "0 8px 0 rgba(46,44,38,0.18)", opacity: capO }} />
+    <div style={{ position: "absolute", left: 60, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.8)", opacity: capO }}><TypeCap subs={SUBS} end={END} from={0} top={1356} /></div>
   </AbsoluteFill>;
 };
