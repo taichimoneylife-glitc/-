@@ -360,7 +360,7 @@ const Split: React.FC<{ t: number }> = ({ t }) => {
     </>, gray)}
     {col(560, inR, 900, "返礼品ももらう人", GRN, 10.66, <>
       {hall}
-      <div style={{ position: "absolute", left: CW / 2, top: 615, transform: `translate(-50%,-100%) scale(${1 + squash(t, 11.2, 0.08)})`, transformOrigin: "50% 100%" }}><FrPic n={t >= 11.2 ? "fr_man_gifts_happy" : "fr_man_pay_only"} h={400} fb={<Person s={2} face={t >= 11.2 ? "smile" : "flat"} />} /></div>
+      <div style={{ position: "absolute", left: CW / 2, top: 615, transform: `translate(-50%,-100%) scale(${1 + squash(t, 11.2, 0.08)})`, transformOrigin: "50% 100%" }}><FrPic n="fr_man_gifts_happy" h={400} fb={<Person s={2} face="smile" />} /></div>
       {env(8.84)}
       {boxes.map((at, i) => { if (t < at) return null; const q = eo((t - at) / 0.35);
         const tx = i < 3 ? 60 + i * 0 : CW - 60, ty = 585 - (i % 3) * 78;
@@ -531,7 +531,7 @@ const Shikumi2: React.FC<{ t: number }> = ({ t }) => {
       <HankoAt t={t} at={20.52} x={JX} y={900} rot={-6} burst={t < 21.6}><div style={{ transform: `scale(${JS})` }}><Stamp c={RED} fs={62}>上限額</Stamp></div></HankoAt>
       {t >= 21.32 && t < 21.62 ? <PenBurst t={t} at={21.32} x={540} y={700} r={220} c={GRN} /> : null}
       {/* あなた */}
-      {t >= 21.6 ? <div style={{ position: "absolute", left: 800, top: 1230 + (1 - over(t, 21.6, 0.3)) * 400, transform: `translate(-50%,-100%) ${sw(3)}`, transformOrigin: "50% 100%" }}><FrPic n={t >= 23.3 ? "fr_man_gifts_happy" : "fr_man_pay_only"} h={560} fb={<Person s={2.2} />} /></div> : null}
+      <Tai t={t} a={21.6} x={800} y={1230} h={560} ps={[[21.6, "one_finger"], [22.18, "present"], [22.7, "talk"], [23.32, "jump"], [23.8, "circle_ok"]]} />
       <HankoAt t={t} at={21.88} x={800} y={590} rot={4} burst={false}><Pill bg={YEL} c={INK} fs={50}>自己負担</Pill></HankoAt>
       {/* 2,000円のコイン：ど真ん中に押す → 手元へ */}
       {t >= c2 ? <div style={{ position: "absolute", left: interpolate(eo(c2to), [0, 1], [540, 700]), top: interpolate(eo(c2to), [0, 1], [760, 1000]), transform: `translate(-50%,-50%) scale(${hanko(t, c2).s * interpolate(c2to, [0, 1], [1, 0.42])})` }}>
@@ -765,31 +765,251 @@ const Branch: React.FC<{ t: number }> = ({ t }) => {
   </>;
 };
 
+// ══════════ v4 図解（27.9〜72.2）：場面を上へ抜いてつなぐ・たいちが横で説明する・0.5秒ごとに大きく動く ══════════
+const SC: React.FC<{ t: number; a: number; b: number; dir?: "up" | "left"; children: React.ReactNode }> = ({ t, a, b, dir = "up", children }) => {
+  if (t < a || t > b + 0.12) return null;
+  const ein = Easing.out(Easing.cubic)(lin01(t, a, a + 4 / 30)), eout = Easing.in(Easing.quad)(lin01(t, b, b + 3 / 30));
+  const d = 1500 * (1 - ein) - 1500 * eout, bl = (ein < 1 ? 10 * (1 - ein) : 0) + (eout > 0 ? 10 : 0);
+  return <div style={{ position: "absolute", inset: 0, transform: dir === "up" ? `translateY(${d}px)` : `translateX(${d * 0.75}px)`, filter: bl > 0.3 ? `blur(${bl}px)` : undefined }}>{children}</div>;
+};
+// たいち（解説役）：言葉に合わせてポーズを変える。"talk" は口パク。切り替わるたびにぴょんと跳ねる
+const Tai: React.FC<{ t: number; a: number; x: number; y: number; h?: number; ps: [number, string][] }> = ({ t, a, x, y, h = 380, ps }) => {
+  if (t < a) return null;
+  let k = 0; ps.forEach(([at], j) => { if (t >= at) k = j; });
+  const [sw, pose0] = ps[k];
+  const f = Math.round(t * 30), lv = f < FR_MOUTH.length ? FR_MOUTH.charCodeAt(f) - 48 : 0;
+  const pose = pose0 === "talk" ? (lv >= 2 ? "talk_open" : lv === 1 ? "talk_mid" : "talk_closed") : pose0;
+  const q = Math.min(1, (t - sw) / 0.22), hop = pose0 === "talk" && k > 0 && ps[k - 1][1] === "talk" ? 0 : Math.sin(q * Math.PI) * 24;
+  const sq = pose0 === "talk" ? 0 : squash(t, sw + 0.22, 0.1), e = over(t, a, 0.3);
+  return <div style={{ position: "absolute", left: x, top: y - hop + (1 - Math.min(1, e)) * 300, transform: `translate(-50%,-100%) rotate(${Math.sin(t * 2.3) * 2}deg) scale(${(1 + sq)}, ${(1 - sq)})`, transformOrigin: "50% 100%", opacity: Math.min(1, e * 3) }}>
+    <div style={{ position: "absolute", left: "50%", bottom: -10, width: h * 0.5, height: 26, marginLeft: -h * 0.25, borderRadius: "50%", background: "rgba(0,0,0,0.13)" }} />
+    <Pic n={`taichi_full_${pose}`} h={h} style={{ position: "relative" }} /></div>;
+};
+// 章の番号：真ん中に大きく押す → 0.45秒後に4コマで左上へ飛んで付箋になる → 題名がせり上がる
+const Chap: React.FC<{ t: number; at: number; n: string; title: string; tAt: number }> = ({ t, at, n, title, tAt }) => {
+  if (t < at) return null; const h = hanko(t, at), fl = lin01(t, at + 0.45, at + 0.45 + 4 / 30);
+  const x = interpolate(fl, [0, 1], [540, 150]), y = interpolate(fl, [0, 1], [760, 340]), s = interpolate(fl, [0, 0.33, 0.66, 1], [1, 0.7, 0.45, 0.36]);
+  return <>
+    <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) rotate(${h.r * (1 - fl) - 4 * fl}deg) scale(${h.s * h.sx * s}, ${h.s * h.sy * s})` }}>
+      <div style={{ width: 330, height: 330, background: YEL, border: `14px solid ${INK}`, borderRadius: 40, boxShadow: `0 18px 0 ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 250, color: INK, lineHeight: 1 }}>{n}</div></div>
+    {fl < 1 ? <PenBurst t={t} at={at + 2 / 30} x={540} y={760} r={260} /> : null}
+    {t >= tAt ? <div style={{ position: "absolute", left: 240, top: 340, transform: "translateY(-50%)", ...K, fontSize: 66, color: INK, whiteSpace: "nowrap" }}>
+      <span style={{ background: `linear-gradient(90deg, rgba(255,224,70,0.85) ${eo((t - tAt - 0.15) / 0.2) * 100}%, transparent 0)`, backgroundSize: "100% 42%", backgroundRepeat: "no-repeat", backgroundPosition: "0 90%" }}><Rise t={t} at={tAt} s={title} step={0.04} /></span></div> : null}
+  </>;
+};
+const Card: React.FC<{ children: React.ReactNode; w?: number; pad?: string; bg?: string }> = ({ children, w, pad = "10px 28px", bg = "#fff" }) =>
+  <div style={{ width: w, background: bg, border: `6px solid ${INK}`, borderRadius: 22, boxShadow: `0 8px 0 ${INK}`, padding: pad, ...K, color: INK, whiteSpace: "nowrap", textAlign: "center" }}>{children}</div>;
+const swy = (t: number, i: number, a = 1.5) => `rotate(${Math.sin(t * 2.4 + i) * a}deg) translateY(${Math.sin(t * 2 + i * 1.7) * 5}px)`;
+const Drop: React.FC<{ t: number; at: number; x: number; y: number; d?: number; k?: number; children: React.ReactNode }> = ({ t, at, x, y, d = 0.18, k = 0.6, children }) => {
+  if (t < at) return null; const land = at + d; const yy = t < land ? interpolate(Easing.in(Easing.quad)(lin01(t, at, land)), [0, 1], [-900, 0]) : 0;
+  const sq = t < land ? 0 : kf((t - land) * 30, [0, 3, 6, 9], [0, 1, -0.3, 0]) * k;
+  return <div style={{ position: "absolute", left: x, top: y + yy, transform: `translate(-50%,-100%) scale(${1 + sq * 0.2}, ${1 - sq * 0.22})`, transformOrigin: "50% 100%" }}>{children}</div>;
+};
+const BigCoin: React.FC<{ s?: number; txt: string }> = ({ s = 250, txt }) => <div style={{ width: s, height: s, borderRadius: "50%", background: `radial-gradient(circle at 32% 28%, #FFF3C4, ${GOLD} 55%, #D99A16)`, border: `${s * 0.04}px solid #8A5E0B`, boxShadow: "0 12px 0 rgba(120,80,0,0.35)", display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: s * 0.21, color: "#6B4708", whiteSpace: "nowrap", ...TAB }}>{txt}</div>;
+
+// ── ① 例え（27.9〜40.5）──
+const REI_ITEMS = [
+  { k: "tp", n: "fr_toilet_paper", a: "トイレットペーパー", b: "96ロール", at: 34.24, big: 35.16 },
+  { k: "salmon", n: "fr_salmon", a: "鮭", b: "2kg", at: 36.26, big: 36.48 },
+  { k: "tan", n: "fr_gyutan", a: "牛タン", b: "1kg", at: 36.84, big: 37.36 },
+  { k: "hotate", n: "fr_hotate", a: "ホタテ", b: "1kg", at: 37.92, big: 38.3 },
+];
+const Rei4: React.FC<{ t: number }> = ({ t }) => {
+  const P = 34.1, pq = Easing.in(Easing.quad)(lin01(t, P, P + 3 / 30));
+  const FX = 300, FY = 430, FW = 680, FH = 700;
+  const inN = REI_ITEMS.filter((it) => t >= it.at + 0.18).length, lvl = inN / 4 * 0.9;
+  const sk = shake(t, 39.06 + 3 / 30, 0.9);
+  return <>
+    {t < P + 0.12 ? <div style={{ position: "absolute", inset: 0, transform: `translateY(${-1500 * pq}px)`, filter: pq > 0 ? "blur(10px)" : undefined }}>
+      <HankoAt t={t} at={27.98} x={200} y={340} rot={-6} burst={false}><Pill bg={YEL} c={INK} fs={48}>例えば</Pill></HankoAt>
+      {t >= 28.38 ? <div style={{ position: "absolute", left: 560, top: 500, transform: "translate(-50%,-50%)", display: "flex", alignItems: "baseline", ...K, whiteSpace: "nowrap" }}>
+        <span style={{ fontSize: 70, color: INK, transform: `scale(${over(t, 28.38, 0.3)})`, display: "inline-block" }}>年収</span>
+        <span style={{ fontSize: 150, color: RED, ...TAB }}><Rise t={t} at={28.94} s="600" step={0.07} /></span>
+        {t >= 29.14 ? <span style={{ fontSize: 76, color: RED, transform: `scale(${over(t, 29.14, 0.3)})`, display: "inline-block" }}>万円</span> : null}</div> : null}
+      <HankoAt t={t} at={29.9} x={560} y={640} burst={false}><Card pad="4px 26px"><span style={{ fontSize: 50 }}>の会社員</span></Card></HankoAt>
+      {[["独身・共働き", "7.7万円"], ["夫婦", "6.9万円"], ["夫婦＋高校生", "6.0万円"]].map(([s, v], i) => { const at = 30.94 + i * 0.1; if (t < at) return null; const fl = flip(t, 32.2 + i * 0.12);
+        return <div key={s} style={{ position: "absolute", left: 250 + i * 290, top: 840, width: 270, height: 180, transform: `translate(-50%,-50%) scale(${over(t, at, 0.3)}) scaleX(${fl.sx}) ${swy(t, i, 1)}`, background: fl.back ? "#EAF5E1" : "#fff", border: `6px solid ${INK}`, borderRadius: 22, boxShadow: `0 8px 0 ${INK}`, boxSizing: "border-box", textAlign: "center", overflow: "hidden" }}>
+          <div style={{ ...K, fontSize: s.length > 4 ? 34 : 42, color: INK, marginTop: 20, whiteSpace: "nowrap" }}>{s}</div>
+          <div style={{ ...K, fontSize: 60, color: fl.back ? GRN : "#C9C2B2", lineHeight: 1.25, ...TAB }}>{fl.back ? v : "？"}</div>
+          <div style={{ position: "absolute", inset: 0, background: `rgba(0,0,0,${fl.shade})` }} /></div>; })}
+      <div style={{ position: "absolute", left: 620, top: 1100, transform: "translate(-50%,-50%)", display: "flex", alignItems: "baseline", gap: 6, whiteSpace: "nowrap" }}>
+        {t >= 32.2 ? <div style={{ transform: `scale(${over(t, 32.2, 0.3)})` }}><BigNum c={INK} fs={66}>上限</BigNum></div> : null}
+        <ZoomIn t={t} at={32.7}><BigNum fs={110}>6万</BigNum></ZoomIn>
+        <ZoomIn t={t} at={33.44}><BigNum fs={110}>〜7万円</BigNum></ZoomIn>
+        {t >= 33.98 ? <div style={{ transform: `scale(${over(t, 33.98, 0.3)})` }}><BigNum c={INK} fs={46}>くらい</BigNum></div> : null}</div>
+    </div> : null}
+    {/* 上限の枠（ズームアウトで下から）→ 返礼品が落ちて満ちていく */}
+    {t >= P ? <div style={{ position: "absolute", inset: 0, transform: `translate(${sk.x}px, ${sk.y + 1500 * (1 - Easing.out(Easing.cubic)(lin01(t, P, P + 4 / 30)))}px)` }}>
+      <div style={{ position: "absolute", left: FX, top: FY, width: FW, height: FH, borderRadius: 40, border: `9px solid ${INK}`, background: "rgba(255,255,255,0.7)", overflow: "hidden", boxShadow: `0 12px 0 ${INK}` }}>
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${interpolate(lvl, [0, 1], [0, 100])}%`, background: "linear-gradient(180deg, rgba(85,185,124,0.45), rgba(85,185,124,0.22))" }} /></div>
+      <div style={{ position: "absolute", left: FX - 20, top: FY + 60, width: FW + 40, borderTop: `9px dashed ${RED}` }} />
+      <HankoAt t={t} at={P + 0.12} x={FX + FW / 2} y={FY - 6} burst={false}><div style={{ ...K, fontSize: 40, color: "#fff", background: RED, border: `5px solid ${INK}`, borderRadius: 14, padding: "2px 20px" }}>上限 約6〜7万円</div></HankoAt>
+      {REI_ITEMS.map((it, i) => { const cx = FX + 175 + (i % 2) * 330, cy = FY + 330 + Math.floor(i / 2) * 320; const pb = 1 + 0.18 * Math.max(0, 1 - Math.abs(t - it.big - 0.08) / 0.14);
+        const hopI = t >= 38.74 ? Math.max(0, Math.sin(lin01(t, 38.74 + i * 0.06, 38.74 + i * 0.06 + 0.2) * Math.PI)) * 30 : 0;
+        return <Drop key={i} t={t} at={it.at} x={cx} y={cy - hopI}><div style={{ position: "relative", background: "#fff", border: `6px solid ${INK}`, borderRadius: 24, boxShadow: `0 8px 0 ${INK}`, width: 310, height: 290, boxSizing: "border-box", overflow: "hidden", transform: swy(t, i, 1) }}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 8, height: 190, display: "flex", alignItems: "center", justifyContent: "center" }}><Img src={staticFile(`gen/${it.n}.png`)} style={{ maxWidth: 270, maxHeight: 190, objectFit: "contain" }} /></div>
+          <div style={{ position: "absolute", left: 0, right: 0, bottom: 8, textAlign: "center", whiteSpace: "nowrap" }}><span style={{ ...K, fontSize: it.a.length > 5 ? 26 : 36, color: INK }}>{it.a.length > 5 ? "トイレットペーパー" : it.a} </span><span style={{ ...K, fontSize: 48, color: RED, display: "inline-block", transform: `scale(${pb})` }}>{it.b}</span></div>
+        </div></Drop>; })}
+      {t >= 39.06 ? <div style={{ position: "absolute", left: FX + FW / 2, top: FY + FH / 2 + 20, transform: `translate(-50%,-50%) rotate(${hanko(t, 39.06).r}deg) scale(${hanko(t, 39.06).s})` }}>
+        <div style={{ position: "relative", background: "rgba(255,255,255,0.96)", border: `12px solid ${RED}`, borderRadius: 30, padding: "10px 36px", textAlign: "center", overflow: "hidden", boxShadow: "0 14px 0 rgba(150,30,20,0.35)" }}>
+          <div style={{ ...K, fontSize: 44, color: RED }}>全部で 自己負担</div><div style={{ ...K, fontSize: 120, color: RED, lineHeight: 1, whiteSpace: "nowrap", ...TAB }}>2,000円</div>
+          <Sweep t={t} at={39.5} x={0} y={0} w={480} h={230} r={0} /></div></div> : null}
+      <PenBurst t={t} at={39.06 + 2 / 30} x={FX + FW / 2} y={FY + FH / 2 + 20} r={300} />
+    </div> : null}
+    <Tai t={t} a={28.0} x={160} y={1255} h={380} ps={[[28.0, "one_finger"], [28.5, "talk"], [30.52, "think_chin"], [32.2, "present"], [32.9, "talk"], [34.24, "open_arms"], [35.2, "talk"], [36.26, "point_right"], [36.9, "talk"], [38.74, "talk"], [39.06, "jump"], [39.6, "circle_ok"]]} />
+  </>;
+};
+// ── ② 食費・日用品のお金が浮く（40.5〜43.1）──
+const Uku4: React.FC<{ t: number }> = ({ t }) => <>
+  {t >= 40.55 ? <div style={{ position: "absolute", left: 560, top: 1090 + (1 - over(t, 40.55, 0.3)) * 500, transform: `translate(-50%,-100%) ${swy(t, 2, 1)}`, transformOrigin: "50% 100%" }}><FrPic n="fr_wallet_saved" h={600} fb={<Wallet s={1.6} />} /></div> : null}
+  {([["食費", 41.12, 230, "¥"], ["日用品", 41.62, 880, "¥"]] as const).map(([s, at, x], i) => t < at ? null : <React.Fragment key={s}>
+    <HankoAt t={t} at={at} x={x} y={520} rot={i ? 6 : -6} burst={false}><Pill bg={YEL} c={INK} fs={58}>{s}</Pill></HankoAt>
+    {/* 払わずにすんだ分：コインが財布へ戻る（金額は出さない） */}
+    {[0, 1, 2].map((j) => { const q = lin01(t, at + 0.15 + j * 0.07, at + 0.45 + j * 0.07); if (q <= 0 || q >= 1) return null;
+      return <div key={j} style={{ position: "absolute", left: interpolate(q, [0, 1], [x, 560]), top: 600 - Math.sin(q * Math.PI) * 160 + q * 250, transform: "translate(-50%,-50%)" }}><Coin s={70} spin={t * 9 + j} /></div>; })}
+  </React.Fragment>)}
+  {t >= 42.3 ? Array.from({ length: 16 }, (_, i) => { const at = 42.3 + i * 0.045, q = t - at; if (q < 0) return null; const x = 560 + (rnd(i) - 0.5) * 560 + Math.sin(q * 5 + i) * 20, y = 800 - q * 700;
+    return <div key={i} style={{ position: "absolute", left: x, top: y, transform: "translate(-50%,-50%)", opacity: 1 - lin01(q, 0.6, 0.85) }}><Coin s={70 + (i % 3) * 12} spin={t * 7 + i} /></div>; }) : null}
+  {t >= 42.52 ? <div style={{ position: "absolute", left: 540, top: 1190, transform: "translate(-50%,-50%)" }}><Rise t={t} at={42.52} s="お金が浮く" step={0.06}>{(ch) => <BigNum c={GRN} fs={130}>{ch}</BigNum>}</Rise></div> : null}
+</>;
+// ── ③ ネットで買い物と同じ → やることは3つ（43.1〜47.2）──
+const Iri4: React.FC<{ t: number }> = ({ t }) => {
+  const P = 45.8, pq = Easing.in(Easing.quad)(lin01(t, P, P + 3 / 30));
+  return <>
+    {t < P + 0.12 ? <div style={{ position: "absolute", inset: 0, transform: `translateY(${-1500 * pq}px)`, filter: pq > 0 ? "blur(10px)" : undefined }}>
+      {t >= 43.4 ? <div style={{ position: "absolute", left: 280, top: 780, transform: `translate(-50%,-50%) scale(${over(t, 43.4, 0.3)}) ${swy(t, 1, 1.5)}` }}><FrPic n="fr_phone_cart" h={520} fb={<Phone w={290} h={500}><MiniShop /></Phone>} /></div> : null}
+      <HankoAt t={t} at={43.78} x={280} y={1110} burst={false}><Card><span style={{ fontSize: 46 }}>ネットで買い物</span></Card></HankoAt>
+      {t >= 44.6 ? <div style={{ position: "absolute", left: 800, top: 780, transform: `translate(-50%,-50%) scale(${over(t, 44.6, 0.3)}) ${swy(t, 4, 1.5)}` }}><Phone w={290} h={500}><MiniShop gift /></Phone></div> : null}
+      <HankoAt t={t} at={44.7} x={800} y={1110} burst={false}><Card bg="#EAF5E1"><span style={{ fontSize: 46, color: GRN }}>ふるさと納税</span></Card></HankoAt>
+      {t >= 45.38 ? <div style={{ position: "absolute", left: 540, top: 760, transform: `translate(-50%,-50%) scale(${over(t, 45.38, 0.3)}) rotate(${kf(t, [45.38, 45.5, 45.62, 45.72], [-40, 12, -4, 0])}deg)`, ...K, fontSize: 170, color: RED, WebkitTextStroke: "18px #fff", paintOrder: "stroke fill", lineHeight: 1 }}>≒</div> : null}
+      <PenBurst t={t} at={45.44} x={540} y={760} r={150} />
+    </div> : null}
+    {t >= P ? <div style={{ position: "absolute", inset: 0 }}>
+      <HankoAt t={t} at={P} x={600} y={520} burst={false}><BigNum c={INK} fs={80}>やることは</BigNum></HankoAt>
+      <div style={{ position: "absolute", left: 600, top: 760, transform: "translate(-50%,-50%)" }}><ZoomIn t={t} at={46.48}><BigNum fs={230}>3つ</BigNum></ZoomIn></div>
+      {[0, 1, 2].map((i) => <HankoAt key={i} t={t} at={46.66 + i * 0.1} x={420 + i * 200} y={1060} rot={(i - 1) * 6} burst={i === 2}><div style={{ width: 150, height: 150, background: YEL, border: `8px solid ${INK}`, borderRadius: 24, boxShadow: `0 9px 0 ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 100, color: INK }}>{i + 1}</div></HankoAt>)}
+      <Tai t={t} a={P} x={170} y={1255} h={380} ps={[[P, "talk"], [46.48, "three_fingers"]]} />
+    </div> : null}
+  </>;
+};
+// ── ④ 1つ目 上限額を調べる（47.2〜53.2）──
+const St1: React.FC<{ t: number }> = ({ t }) => {
+  const IH = 700, IW = IH * 1000 / 997, IL = 640 - IW / 2, IT = 470;
+  const fx = IL + IW * 0.31, f1 = IT + IH * 254 / 997, f2 = IT + IH * 436 / 997;
+  const ph = over(t, 49.16, 0.35);
+  const tx = (y: number, val: string, at: number) => t < at - 0.5 ? null : <div style={{ position: "absolute", left: fx, top: y, transform: "translateY(-50%)", ...K, fontSize: 48, color: INK, whiteSpace: "nowrap", opacity: lin01(t, at - 0.5, at - 0.3) }}>{t >= at ? typed(t, at, val) : ""}{t >= at - 0.3 && t < at + 0.8 && Math.floor(t * 4) % 2 === 0 ? "｜" : ""}</div>;
+  const RS = 52.2, rdone = RS + 0.15 + 5 * 0.13, res = over(t, RS, 0.3);
+  return <>
+    <Chap t={t} at={47.24} n="1" title="上限額を調べる" tAt={47.9} />
+    {ph > 0 ? <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - Math.min(1, ph)) * 500}px)` }}>
+      <Img src={staticFile("gen/fr_phone_input.png")} style={{ position: "absolute", left: IL, top: IT, height: IH, width: IW, transform: swy(t, 2, 0.6) }} />
+      {tx(f1, "600万円", 50.56)}{tx(f2, "夫婦", 51.22)}
+    </div> : null}
+    {res > 0 ? <div style={{ position: "absolute", left: 620, top: IT + IH * 0.45, transform: `translate(-50%,-50%) scale(${res}) rotate(-3deg)`, background: "#fff", border: `9px solid ${INK}`, borderRadius: 32, padding: "20px 46px", boxShadow: `0 14px 0 ${INK}`, textAlign: "center", overflow: "hidden" }}>
+      <div style={{ ...K, fontSize: 44, color: SUB }}>{t < rdone ? "けいさん中…" : "上限額の目安"}</div>
+      <div style={{ ...K, fontSize: 116, color: RED, lineHeight: 1.05 }}><Scramble t={t} at={RS + 0.15} s="69,000" step={0.13} fs={116} c={RED} /><span style={{ fontSize: 62, color: t >= rdone ? RED : INK }}>円</span></div>
+      <Sweep t={t} at={rdone + 0.05} x={0} y={0} w={560} h={260} r={0} /></div> : null}
+    <Tai t={t} a={47.5} x={160} y={1255} h={370} ps={[[47.5, "point_upright"], [48.2, "talk"], [50.56, "point_right"], [51.3, "talk"], [52.2, "think_chin"], [52.98, "circle_ok"]]} />
+  </>;
+};
+// ── ⑤ 2つ目 返礼品を選んで寄附（53.2〜58.2）──
+const St2: React.FC<{ t: number }> = ({ t }) => {
+  const pk = over(t, 54.2, 0.35), PW = 400, PH = 720;
+  return <>
+    <Chap t={t} at={53.16} n="2" title="返礼品を選んで寄附" tAt={54.0} />
+    {pk > 0 ? <div style={{ position: "absolute", left: 600, top: 440, transform: `translateX(-50%) scale(${pk})`, transformOrigin: "50% 0%" }}>
+      <Phone w={PW} h={PH}>
+        <Sequence from={F(54.2)} layout="none"><OffthreadVideo src={staticFile("private/furu/site_scroll.mp4")} muted style={{ width: "100%", display: "block" }} /></Sequence>
+        {t >= 56.75 ? <div style={{ position: "absolute", left: 36, top: 240, width: 150, height: 150, borderRadius: 16, border: `8px solid ${GOLD}`, boxSizing: "border-box", transform: `scale(${over(t, 56.75, 0.25)})` }} /> : null}
+        <div style={{ position: "absolute", left: 20, right: 20, bottom: 24, height: 76, borderRadius: 18, background: RED, border: `5px solid ${INK}`, ...K, fontSize: 38, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", transform: `translateY(${(1 - eo((t - 56.9) / 0.2)) * 140}px) scale(${t >= 57.5 && t < 57.62 ? 0.92 : 1})` }}>寄附する（支払い）</div>
+      </Phone></div> : null}
+    <Finger t={t} at={56.75} x={700} y={760} />
+    <Finger t={t} at={57.5} x={620} y={1100} />
+    <Drop t={t} at={57.7} x={880} y={760} d={0.2}><FrPic n="fr_gift_box" h={230} fb={<GiftBox s={0.9} />} /></Drop>
+    <HankoAt t={t} at={57.96} x={880} y={520} rot={6}><Stamp c={GRN} fs={60}>届く！</Stamp></HankoAt>
+    <Tai t={t} a={53.5} x={160} y={1255} h={370} ps={[[53.5, "point_upright"], [54.3, "talk"], [55.8, "point_right"], [56.4, "talk"], [57.96, "guts"]]} />
+  </>;
+};
+// ── ⑥ 3つ目 申請する（58.2〜64.1）悪い話：灰色・✕・線も光もなし ──
+const St3: React.FC<{ t: number }> = ({ t }) => {
+  const P = 62.02, pq = Easing.in(Easing.quad)(lin01(t, P, P + 3 / 30)), g = lin01(t, 61.32, 61.32 + 4 / 30);
+  const formOut = eo((t - 60.0) / 0.15);
+  return <>
+    <Chap t={t} at={58.24} n="3" title="申請する" tAt={58.96} />
+    {t < P + 0.12 ? <div style={{ position: "absolute", inset: 0, transform: `translateY(${-1500 * pq}px)`, filter: pq > 0 ? "blur(10px)" : undefined }}>
+      {t < 60.2 ? <div style={{ position: "absolute", left: 0, top: 0, transform: `translateX(${formOut * 900}px)` }}><Drop t={t} at={59.22} x={640} y={1150} d={0.18}><div style={{ transform: swy(t, 1, 1.5) }}><FrPic n="fr_onestop_form" h={480} fb={<FormPaper s={1.2} />} /></div></Drop></div> : null}
+      {/* 寄附 → 控除 のはずが…… */}
+      <div style={{ position: "absolute", inset: 0, filter: g > 0 ? `grayscale(${g})` : undefined, opacity: 1 - g * 0.25 }}>
+        <Drop t={t} at={60.02} x={400} y={900} d={0.16}><div style={{ transform: swy(t, 2, 1.5) }}><GiftBox s={1.0} /></div></Drop>
+        <HankoAt t={t} at={60.24} x={400} y={980} burst={false}><Card pad="2px 22px"><span style={{ fontSize: 44 }}>寄附した</span></Card></HankoAt>
+        {t >= 60.6 ? <Line t={t} at={60.6} d="M 530 800 H 700" c={GRN} w={14} head={[722, 800, -90]} /> : null}
+        {t >= 60.74 ? <div style={{ position: "absolute", left: 0, top: 0 }}>{[0, 1, 2].map((i) => <Drop key={i} t={t} at={60.74 + i * 0.06} x={800 + (i - 1) * 50} y={900} d={0.14}><div style={{ position: "relative", width: 122, height: 240 }}><Stk n={9} x={61} y={240} c="#55B97C" /></div></Drop>)}</div> : null}
+        <HankoAt t={t} at={61.0} x={800} y={980} burst={false}><Card pad="2px 22px" bg="#EAF5E1"><span style={{ fontSize: 44, color: GRN }}>税金から控除</span></Card></HankoAt>
+      </div>
+      <Batsu t={t} at={61.32} x={640} y={830} s={230} />
+      <HankoAt t={t} at={61.8} x={600} y={1150} burst={false}><Out fs={84} c="#FF5A44">控除されない</Out></HankoAt>
+    </div> : null}
+    {t >= P ? <div style={{ position: "absolute", inset: 0, transform: `translate(${shake(t, 62.86 + 2 / 30, 1).x}px, ${1500 * (1 - Easing.out(Easing.cubic)(lin01(t, P, P + 4 / 30)))}px)` }}>
+      <div style={{ position: "absolute", left: 540, top: 1180, transform: `translate(-50%,-100%) ${swy(t, 5, 1)}`, transformOrigin: "50% 100%" }}><FrPic n="fr_man_forget" h={640} fb={<FormPaper s={1.1} />} /></div>
+      <HankoAt t={t} at={62.58} x={300} y={520} rot={-6} burst={false}><Card pad="4px 24px"><span style={{ fontSize: 50 }}>ここが一番</span></Card></HankoAt>
+      <HankoAt t={t} at={62.86} x={740} y={1060} rot={-8} burst={false}><Stamp fs={96}>忘れやすい</Stamp></HankoAt>
+    </div> : null}
+    {t < P + 0.12 ? <div style={{ position: "absolute", inset: 0, transform: `translateY(${-1500 * pq}px)` }}><Tai t={t} a={58.5} x={150} y={1255} h={360} ps={[[58.5, "point_upright"], [59.2, "talk"], [61.32, "cross_no"]]} /></div> : null}
+  </>;
+};
+// ── ⑦ 会社員 → ワンストップ特例／個人事業主 → 確定申告（64.1〜72.2）──
+const Br4: React.FC<{ t: number }> = ({ t }) => {
+  const P = 68.46, pq = Easing.in(Easing.quad)(lin01(t, P, P + 3 / 30)), pin = Easing.out(Easing.cubic)(lin01(t, P, P + 4 / 30));
+  const one = nodeBox(540, 650, 80, "ワンストップ特例");
+  return <>
+    {t < P + 0.12 ? <div style={{ position: "absolute", inset: 0, transform: `translateX(${-1200 * pq}px)`, filter: pq > 0 ? "blur(10px)" : undefined }}>
+      <Node t={t} at={64.1} x={560} y={380} fs={58} txt="確定申告が必要ない会社員">確定申告が<span style={{ color: RED }}>必要ない</span>会社員</Node>
+      <Pop t={t} at={64.9} x={560} y={480}><div style={{ ...K, fontSize: 40, color: SUB }}>年末調整で終わる人</div></Pop>
+      <Line t={t} at={65.8} d="M 560 515 V 560" c={GRN} w={12} head={[560, 568, 0]} />
+      <div style={{ position: "absolute", left: 0, top: 0, transform: `scale(${1 + 0.06 * Math.max(0, 1 - Math.abs(t - 66.9) / 0.2)})`, transformOrigin: "560px 650px" }}>
+        <Node t={t} at={65.96} x={560} y={650} bg={GRN} c="#fff" fs={80} txt="ワンストップ特例">ワンストップ特例</Node>
+        <Sweep t={t} at={66.85} {...one} x={one.x + 20} /></div>
+      <Drop t={t} at={67.44} x={600} y={1200} d={0.18}><div style={{ transform: swy(t, 3, 1.5) }}><FrPic n="fr_onestop_form" h={400} fb={<FormPaper s={1.1} />} /></div></Drop>
+      <HankoAt t={t} at={67.96} x={760} y={900} rot={6}><Stamp c={GRN} fs={56}>申請するだけ</Stamp></HankoAt>
+      <Tai t={t} a={64.3} x={150} y={1255} h={360} ps={[[64.3, "talk"], [65.96, "point_upright"], [66.6, "talk"], [67.96, "circle_ok"]]} />
+    </div> : null}
+    {t >= P ? <div style={{ position: "absolute", inset: 0, transform: `translateX(${1200 * (1 - pin)}px)`, filter: pin < 1 ? `blur(${10 * (1 - pin)}px)` : undefined }}>
+      <Node t={t} at={P + 0.05} x={560} y={380} fs={64} txt="個人事業主">個人事業主</Node>
+      <Pop t={t} at={68.95} x={560} y={480}><div style={{ ...K, fontSize: 40, color: SUB }}>毎年 確定申告する人</div></Pop>
+      <Line t={t} at={69.56} d="M 560 515 V 560" c="#E8A21A" w={12} head={[560, 568, 0]} />
+      <Node t={t} at={69.66} x={560} y={650} bg="#E8A21A" c="#fff" fs={70} txt="確定申告で一緒に">確定申告で一緒に</Node>
+      <Drop t={t} at={70.3} x={560} y={1200} d={0.18}><div style={{ transform: swy(t, 4, 1) }}><FrPic n="fr_freelance_pc" h={400} fb={<Laptop s={1.35} />} /></div></Drop>
+      <HankoAt t={t} at={71.62} x={830} y={900} rot={-8}><div style={{ width: 200, height: 200, borderRadius: "50%", background: GRN, border: `10px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 96, color: "#fff", boxShadow: "0 12px 0 rgba(46,44,38,0.85)" }}>OK</div></HankoAt>
+      <Tai t={t} a={P + 0.1} x={150} y={1255} h={360} ps={[[P + 0.1, "point_upright"], [69.2, "talk"], [71.62, "thumbs_up"]]} />
+    </div> : null}
+  </>;
+};
+const PAPER4: [number, "yellow" | "green"][] = [[27.9, "yellow"], [30.52, "green"], [32.2, "yellow"], [34.1, "green"], [38.74, "yellow"], [40.5, "green"], [43.12, "yellow"], [45.8, "green"], [47.24, "yellow"], [49.16, "green"], [52.2, "yellow"], [53.16, "green"], [55.8, "yellow"], [58.24, "green"], [60.02, "yellow"], [62.02, "green"], [64.1, "yellow"], [65.96, "green"], [68.46, "yellow"], [69.66, "green"]];
+const Diagram4: React.FC<{ t: number }> = ({ t }) => {
+  if (t < 27.9 || t > 72.5) return null;
+  return <AbsoluteFill>
+    <PaperTint t={t} dots={false} steps={PAPER4} />
+    <div style={{ position: "absolute", inset: -60, backgroundImage: "radial-gradient(rgba(176,146,60,0.2) 3px, transparent 3.6px)", backgroundSize: "40px 40px", backgroundPosition: `${t * 18}px ${t * 18}px` }} />
+    <SC t={t} a={27.9} b={40.45}><Rei4 t={t} /></SC>
+    <SC t={t} a={40.45} b={43.1}><Uku4 t={t} /></SC>
+    <SC t={t} a={43.1} b={47.2}><Iri4 t={t} /></SC>
+    <SC t={t} a={47.2} b={53.12}><St1 t={t} /></SC>
+    <SC t={t} a={53.12} b={58.2}><St2 t={t} /></SC>
+    <SC t={t} a={58.2} b={64.06}><St3 t={t} /></SC>
+    <SC t={t} a={64.06} b={72.4}><Br4 t={t} /></SC>
+  </AbsoluteFill>;
+};
+
 // 地図ぜんたい
 const World: React.FC<{ t: number }> = ({ t }) => {
-  if (t < WH0) return null;
-  const cam = camAt(t), w = whip(t);
+  if (t < WH0 || t > 28.1) return null;
+  const cam = camAt(Math.min(t, 27.89)), w = whip(t), wout = Easing.in(Easing.quad)(lin01(t, 27.9, 27.9 + 3 / 30));
   const on = (a: number, b: number, el: React.ReactNode) => (t >= a && t <= b ? el : null);
-  return <div style={{ position: "absolute", inset: 0, transform: `translateY(${1920 * (1 - w)}px)` }}>
+  return <div style={{ position: "absolute", inset: 0, transform: `translateY(${1920 * (1 - w) - 1500 * wout}px)`, filter: wout > 0 ? "blur(10px)" : undefined }}>
     <PaperTint t={t} dots={false} steps={[[0, "yellow"], [21.6, "green"], [24.06, "yellow"], [26.0, "green"], [27.9, "yellow"]]} />
     <div style={{ position: "absolute", left: 0, top: 0, width: MW, height: MH, transformOrigin: "0 0", transform: `translate(${540 - cam.x * cam.z}px, ${960 - cam.y * cam.z}px) scale(${cam.z})` }}>
       <div style={{ position: "absolute", left: -600, top: -600, width: MW + 1200, height: MH + 1200, backgroundImage: "radial-gradient(rgba(176,146,60,0.2) 3px, transparent 3.6px)", backgroundSize: "40px 40px", backgroundPosition: `${t * 18}px ${t * 18}px` }} />
       {on(TR - 0.2, 29, <Shikumi2 t={t} />)}
-      <Line t={t} at={27.9} d={`M 600 1262 V ${Y2 + 240}`} c={GRN} w={12} cam head={[600, Y2 + 248, 0]} />
-      {on(27.8, 41.0, <Rei t={t} />)}
-      <Line t={t} at={40.45} d={`M 540 ${FY + FH + 10} V ${Y3 + 440}`} c={GRN} w={12} cam head={[540, Y3 + 448, 0]} />
-      {on(40.3, 43.8, <Uku t={t} />)}
-      <Line t={t} at={43.05} d={`M 540 ${Y3 + 1060} V ${Y4 + 290}`} c={GRN} w={12} cam head={[540, Y4 + 298, 0]} />
-      {on(42.9, 48.0, <Iriguchi t={t} />)}
-      <Line t={t} at={47.2} d={`M 300 ${Y4 + 1232} V ${Y5 + 260}`} c={GRN} w={12} cam head={[300, Y5 + 268, 0]} />
-      {on(47.1, 53.75, <Step1 t={t} />)}
-      <Line t={t} at={53.1} d={`M 540 ${Y5 + 1190} V ${Y6 + 270}`} c={GRN} w={12} cam head={[540, Y6 + 278, 0]} />
-      {on(53.0, 58.7, <Step2 t={t} />)}
-      <Line t={t} at={58.18} d={`M 540 ${Y6 + 1150} V ${Y7 + 270}`} c={GRN} w={12} cam head={[540, Y7 + 278, 0]} />
-      {on(58.1, 65.0, <Step3 t={t} />)}
-      <Line t={t} at={64.04} d={`M 540 ${Y7 + 1165} V ${Y8 + 270}`} c={GRN} w={12} cam head={[540, Y8 + 278, 0]} />
-      <Line t={t} at={68.4} d={`M 540 ${Y8 + 120} H 1620 V ${Y8 + 270}`} c="#E8A21A" w={12} cam head={[1620, Y8 + 278, 0]} />
-      {on(63.9, 80, <Branch t={t} />)}
     </div>
   </div>;
 };
@@ -858,15 +1078,15 @@ const CUES = [
   sf("u03", WH0 + WHD, 0.12),
   sf("u03s", 19.04, 0.12), sf("u05s", 19.9, 0.08), sf("u03s", 20.42, 0.12), sf("u02s", 20.52, 0.08), sf("u02s", 20.95, 0.06), sf("u02s", 21.1, 0.06), sf("u02s", 21.25, 0.06), sf("u05s", 21.6, 0.08), sf("u02s", 21.88, 0.08), sf("u03s", 22.18, 0.12), sf("u02s", 22.7, 0.07), sf("u05s", 23.06, 0.08), sf("u02s", 23.32, 0.07), sf("u02s", 23.48, 0.07), sf("u03s", 23.78, 0.1),
   sf("u05s", 24.06, 0.1), sf("u02s", 24.68, 0.07), sf("u02s", 24.88, 0.07), sf("u02s", 25.08, 0.07), sf("u02s", 25.3, 0.08), sf("u02s", 26.0, 0.07), sf("u03s", 26.78, 0.11), sf("u05s", 27.24, 0.08), sf("u03s", 27.36, 0.12),
-  sf("u05s", 27.9, 0.1), sf("u02s", 28.38, 0.09), sf("u02s", 30.6, 0.07), sf("u02s", 30.8, 0.07), sf("u02s", 31.0, 0.07), sf("u03s", 32.7, 0.11), sf("u03s", 33.44, 0.11), sf("u02s", 34.02, 0.08),
-  sf("u02s", 34.6, 0.1), sf("u02s", 36.56, 0.1), sf("u02s", 37.14, 0.1), sf("u02s", 38.22, 0.1), sf("u04", 39.06, 0.15),
-  sf("u05s", 40.45, 0.1), sf("u02s", 41.12, 0.08), sf("u02s", 41.62, 0.08), sf("u08", 42.5, 0.1),
-  sf("u05s", 43.05, 0.1), sf("u02s", 43.4, 0.08), sf("u02s", 44.6, 0.08), sf("u03s", 45.38, 0.12), sf("u02s", 45.82, 0.08), sf("u03s", 46.48, 0.12),
-  sf("u05s", 47.2, 0.1), sf("u02s", 47.32, 0.09), sf("u02s", 49.22, 0.08), sf("u02s", 50.6, 0.06), sf("u02s", 51.26, 0.06), sf("u02s", 52.2, 0.09), sf("u03s", 53.0, 0.11),
-  sf("u05s", 53.1, 0.1), sf("u02s", 53.22, 0.09), sf("u02s", 56.75, 0.09), sf("u02s", 57.5, 0.09), sf("u03s", 58.05, 0.11),
-  sf("u05s", 58.18, 0.1), sf("u02s", 58.32, 0.09), sf("u02s", 60.02, 0.08), sf("u11", 61.32, 0.18), sf("u03s", 62.86, 0.13),
-  sf("u05s", 64.04, 0.1), sf("u02s", 64.16, 0.09), sf("u02s", 66.0, 0.09), sf("u02s", 66.5, 0.07), sf("u02s", 67.44, 0.08),
-  sf("u05s", 68.4, 0.1), sf("u02s", 68.52, 0.09), sf("u02s", 69.7, 0.09), sf("u02s", 70.3, 0.08), sf("u04", 71.62, 0.15),
+  sf("u05s", 27.9, 0.1), sf("u03s", 27.98, 0.1), sf("u02s", 28.38, 0.08), sf("u02s", 28.94, 0.06), sf("u02s", 29.02, 0.06), sf("u02s", 29.1, 0.06), sf("u02s", 29.9, 0.08), sf("u02s", 30.94, 0.07), sf("u02s", 31.04, 0.07), sf("u02s", 31.14, 0.07),
+  sf("u05s", 32.2, 0.06), sf("u05s", 32.32, 0.06), sf("u05s", 32.44, 0.06), sf("u03s", 32.86, 0.11), sf("u03s", 33.6, 0.11), sf("u05s", 34.1, 0.1), sf("u02s", 34.42, 0.1), sf("u02s", 36.44, 0.1), sf("u02s", 37.02, 0.1), sf("u02s", 38.1, 0.1), sf("u02s", 38.74, 0.07), sf("u04", 39.06, 0.15),
+  sf("u05s", 40.45, 0.1), sf("u03s", 41.12, 0.1), sf("u03s", 41.62, 0.1), sf("u08", 42.35, 0.1), sf("u02s", 42.52, 0.08),
+  sf("u05s", 43.1, 0.1), sf("u02s", 43.4, 0.08), sf("u02s", 43.78, 0.08), sf("u02s", 44.6, 0.08), sf("u02s", 44.7, 0.08), sf("u03s", 45.38, 0.12), sf("u05s", 45.8, 0.1), sf("u03s", 46.6, 0.12), sf("u02s", 46.66, 0.08), sf("u02s", 46.76, 0.08), sf("u02s", 46.86, 0.08),
+  sf("u05s", 47.2, 0.1), sf("u03s", 47.24, 0.12), sf("u05s", 47.69, 0.07), sf("u02s", 49.16, 0.08), sf("u02s", 50.6, 0.06), sf("u02s", 51.26, 0.06), sf("u02s", 52.2, 0.09), sf("u03s", 53.0, 0.11),
+  sf("u05s", 53.12, 0.1), sf("u03s", 53.16, 0.12), sf("u05s", 53.61, 0.07), sf("u02s", 54.2, 0.08), sf("u02s", 56.75, 0.09), sf("u02s", 57.5, 0.09), sf("u03s", 57.9, 0.11), sf("u03s", 57.96, 0.1),
+  sf("u05s", 58.2, 0.1), sf("u03s", 58.24, 0.12), sf("u05s", 58.69, 0.07), sf("u03s", 59.4, 0.1), sf("u02s", 60.02, 0.08), sf("u02s", 60.24, 0.07), sf("u02s", 60.9, 0.07), sf("u02s", 61.0, 0.07), sf("u11", 61.32, 0.18), sf("u05s", 62.02, 0.1), sf("u02s", 62.58, 0.08), sf("u03s", 62.86, 0.13),
+  sf("u05s", 64.06, 0.1), sf("u02s", 64.12, 0.09), sf("u02s", 66.0, 0.09), sf("u03s", 67.62, 0.1), sf("u03s", 67.96, 0.1),
+  sf("u05s", 68.46, 0.1), sf("u02s", 68.52, 0.09), sf("u02s", 69.7, 0.09), sf("u03s", 70.48, 0.1), sf("u04", 71.62, 0.15),
   sf("u05s", CL, 0.1), sf("u02s", 72.5, 0.08), sf("u02s", 73.72, 0.08), sf("u05s", FOL, 0.1), sf("u04", 77.52, 0.14),
 ];
 
@@ -887,6 +1107,7 @@ export const FurusatoReel: React.FC = () => {
       <Daison t={t} />
     </div> : null}
     <World t={t} />
+    <Diagram4 t={t} />
     <Speed t={t} />
     <Closing t={t} />
     {NOTES.map(([a, b, x], i) => <Note key={i} t={t} a={a} b={b}>{x}</Note>)}
