@@ -6,6 +6,7 @@ import { F, K, clamp, INK, RED, GRN, CREAM, TypeCap, buildTiming } from "../mosh
 import { Pic, Note } from "../ginko/gkParts";
 import { plen, pAt, pd, elbow, Tip, Defs, P } from "../canvas/penKit";
 import { PaperTint } from "../kit/taichiFx";
+import { GensenIntro, Speed, INTRO_CUES, TR, whip } from "./GensenIntro";
 
 // ════════════════════════════════════════════════════════════════════
 //  2026年の源泉徴収票リール（1/1・たいちクローン v4 の声 75.3秒）
@@ -356,10 +357,7 @@ const NOTES: [number, number, string][] = [
 const sf = (file: string, t: number, volume = 0.1) => ({ file: `user/${file}`, at: F(t), volume });
 const CUES = [
   { file: "user/u11", at: 0, volume: 0.15 },
-  sf("u02s", 2.6, 0.08), sf("u03s", 2.98, 0.1), sf("u02s", 4.5, 0.09),
-  sf("u05s", 5.45, 0.09), sf("u02s", 6.0, 0.07), sf("u02s", 7.3, 0.07), sf("u03s", 8.86, 0.09),
-  sf("u05s", 9.6, 0.09), sf("u02s", 10.2, 0.07), sf("u02s", 12.9, 0.07), sf("u02s", 13.1, 0.07), sf("u03s", 14.28, 0.1),
-  sf("u05s", 15.1, 0.09), sf("u02s", 16.04, 0.08), sf("u02s", 16.5, 0.08), sf("u02s", 16.9, 0.08), sf("u02s", 18.5, 0.07),
+  ...INTRO_CUES.map(([f, at, v]) => sf(f, at, v)),
   sf("u05s", 20.2, 0.09), sf("u02s", 20.86, 0.08), sf("u05s", 21.72, 0.08), sf("u02s", 23.92, 0.08), sf("u03s", 25.6, 0.1), sf("u04", 26.04, 0.13),
   sf("u05s", 26.92, 0.08), sf("u02s", 29.9, 0.07),
   sf("u05s", 32.3, 0.09), sf("u02s", 33.0, 0.08), sf("u05s", 34.3, 0.08), sf("u02s", 35.6, 0.07), sf("u02s", 36.8, 0.07), sf("u03s", 37.48, 0.09),
@@ -368,27 +366,28 @@ const CUES = [
   sf("u05s", 57.64, 0.08), sf("u02s", 58.1, 0.07), sf("u02s", 60.02, 0.07), sf("u02s", 61.04, 0.07),
   sf("u05s", 62.12, 0.09), sf("u02s", 63.9, 0.07), sf("u02s", 66.62, 0.08), sf("u03s", 67.8, 0.1),
   sf("u05s", 68.8, 0.09), sf("u03s", 70.36, 0.1), sf("u05s", 70.9, 0.08), sf("u04", FOL + 0.3, 0.13),
+
 ];
 
 export const GensenReel: React.FC = () => {
   const t = useCurrentFrame() / 30;
-  const capO = 1 - lin01(t, FOL - 0.15, FOL + 0.05);
+  const capO = (1 - lin01(t, FOL - 0.15, FOL + 0.05)) * lin01(t, TR, TR + 0.25);
   return <AbsoluteFill style={{ backgroundColor: "#FBF3C8", fontFamily: FONT, overflow: "hidden" }}>
     <Audio src={staticFile("gensen-narration.wav")} />
     <SfxTrack cues={CUES} />
+    {t >= TR - 0.2 ? <div style={{ position: "absolute", inset: 0, transform: `translateY(${1920 * (1 - whip(t))}px)` }}>
     <PaperTint t={t} dots={false} steps={[[0, "yellow"]]} />
     <div style={{ position: "absolute", inset: -60, backgroundImage: "radial-gradient(rgba(176,146,60,0.2) 3px, transparent 3.6px)", backgroundSize: "40px 40px", backgroundPosition: `${t * 18}px ${t * 18}px` }} />
-    <SC t={t} a={-1} b={5.45}><Hook t={t} /></SC>
-    <SC t={t} a={5.5} b={9.55}><Shimau t={t} /></SC>
-    <SC t={t} a={9.64} b={15.05}><Kawatta t={t} /></SC>
-    <SC t={t} a={15.12} b={20.15}><Mittsu t={t} /></SC>
     {t >= 20.1 && t < 32.6 ? <Kiso t={t} /> : null}
     {t >= 32.2 && t < 45.7 ? <Fuyo t={t} /> : null}
     {t >= 45.3 && t < 62.4 ? <Seiho t={t} /> : null}
     <SC t={t} a={62.12} b={68.75}><Okashii t={t} /></SC>
     <Closing t={t} />
+    </div> : null}
+    <GensenIntro t={t} />
+    <Speed t={t} />
     {NOTES.map(([a, b, x], i) => <Note key={i} t={t} a={a} b={b}>{x}</Note>)}
     <div style={{ position: "absolute", left: 150, top: 1340, width: 690, height: 146, background: CREAM, border: `4px solid ${INK}`, borderRadius: 26, boxShadow: "0 8px 0 rgba(46,44,38,0.18)", opacity: capO }} />
-    <div style={{ position: "absolute", left: 60, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.8)", opacity: capO }}><TypeCap subs={SUBS} end={END} from={0} top={1356} /></div>
+    <div style={{ position: "absolute", left: 60, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.8)", opacity: capO }}><TypeCap subs={SUBS} end={END} from={TR} top={1356} /></div>
   </AbsoluteFill>;
 };
