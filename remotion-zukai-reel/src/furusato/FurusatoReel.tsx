@@ -1073,6 +1073,50 @@ const Br4: React.FC<{ t: number }> = ({ t }) => {
     </div> : null}
   </>;
 };
+// ── 図解：やり方はネットの買い物とほぼ同じ → やることは3つ（43.1〜47.2）──
+const YL = "#F2B61F";
+const SBox: React.FC<{ t: number; at: number; x: number; y: number; c?: string; bg?: string; fg?: string; dim?: boolean; fs?: number; w?: number; children: React.ReactNode }> = ({ t, at, x, y, c = INK, bg = "#fff", fg = INK, dim = false, fs = 40, w = 240, children }) =>
+  <Soft t={t} at={at} x={x} y={y}><div style={{ width: w, boxSizing: "border-box", background: bg, border: `6px solid ${dim ? "#BDB6A6" : c}`, borderRadius: 16, padding: "10px 12px", ...K, fontSize: fs, color: dim ? "#A8A294" : fg, textAlign: "center", lineHeight: 1.25, whiteSpace: "nowrap", boxShadow: dim ? "none" : `0 6px 0 ${c === YL ? "#A47A0E" : c === GRN ? "#1F6E40" : INK}` }}>{children}</div></Soft>;
+const Chev: React.FC<{ t: number; at: number; x: number; y: number; c?: string; rot?: number }> = ({ t, at, x, y, c = INK, rot = 0 }) =>
+  <Soft t={t} at={at} x={x} y={y}><svg width={36} height={44} viewBox="0 0 36 44" style={{ display: "block", transform: `rotate(${rot}deg)` }}><polygon points="4,2 34,22 4,42" fill={c} /></svg></Soft>;
+const Iri5: React.FC<{ t: number }> = ({ t }) => <>
+  <Soft t={t} at={43.2} x={230} y={430}><div style={{ ...K, fontSize: 38, color: "#6E6A5E", whiteSpace: "nowrap" }}>ネットで買い物</div></Soft>
+  <SBox t={t} at={43.78} x={240} y={540}>選ぶ</SBox><Chev t={t} at={44.0} x={385} y={540} />
+  <SBox t={t} at={44.05} x={540} y={540}>払う</SBox><Chev t={t} at={44.25} x={685} y={540} />
+  <SBox t={t} at={44.3} x={840} y={540}>届く</SBox>
+  <Soft t={t} at={44.7} x={215} y={665}><div style={{ ...K, fontSize: 38, color: GRN, whiteSpace: "nowrap" }}>ふるさと納税</div></Soft>
+  <SBox t={t} at={44.85} x={240} y={790} c={GRN}><span style={{ color: GRN }}>①</span> 上限を<br />調べる</SBox><Chev t={t} at={45.05} x={385} y={790} c={GRN} />
+  <SBox t={t} at={45.1} x={540} y={790} c={GRN}><span style={{ color: GRN }}>②</span> 選んで<br />寄附</SBox><Chev t={t} at={45.3} x={685} y={790} c={GRN} />
+  <SBox t={t} at={45.38} x={840} y={790} dim>届く</SBox>
+  <Soft t={t} at={45.45} x={540} y={665}><div style={{ ...K, fontSize: 44, color: RED, whiteSpace: "nowrap" }}>ほぼ同じ！</div></Soft>
+  <Soft t={t} at={45.8} x={540} y={340}><div style={{ ...K, fontSize: 48, color: INK, whiteSpace: "nowrap" }}>やることは <span style={{ fontSize: 80, color: RED }}>{t >= 46.48 ? "3つ" : "　　"}</span> だけ</div></Soft>
+  {t >= 46.3 ? <PenPath t={t} at={46.3} dur={0.4} pts={[[840, 880], [840, 960]]} w={14} c={YL} under={INK} uw={22} /> : null}
+  <ArrowHead t={t} at={46.7} pts="840,990 816,958 864,958" c={YL} />
+  <SBox t={t} at={46.55} x={820} y={1065} c={YL} w={300}><span style={{ color: "#D89A0E" }}>③</span> 申請する</SBox>
+  <Soft t={t} at={46.8} x={400} y={1065}><div style={{ ...K, fontSize: 38, color: INK, textAlign: "center", lineHeight: 1.3, whiteSpace: "nowrap" }}>ちがうのは<br /><span style={{ fontSize: 50, color: "#D89A0E" }}>最後の申請だけ</span> →</div></Soft>
+</>;
+// ── 図解：確定申告をする？ → 会社員はワンストップ特例／個人事業主は確定申告（64.1〜72.2）──
+const Br5: React.FC<{ t: number }> = ({ t }) => <>
+  <SBox t={t} at={64.1} x={540} y={380} w={560} fs={46}>確定申告をする？</SBox>
+  {t >= 64.5 ? <PenPath t={t} at={64.5} dur={0.6} pts={elbow([[540, 460], [540, 520], [270, 520], [270, 590]], 20)} w={14} c={GRN} under={INK} uw={22} /> : null}
+  <ArrowHead t={t} at={65.1} pts="270,622 246,590 294,590" c={GRN} />
+  <Soft t={t} at={64.7} x={380} y={520}><Tag bg={GRN} fs={34}>しない</Tag></Soft>
+  <Soft t={t} at={65.0} x={270} y={680}><div style={{ ...K, fontSize: 36, color: "#555", textAlign: "center", lineHeight: 1.3, whiteSpace: "nowrap" }}>会社員<br />（年末調整で終わる）</div></Soft>
+  {t >= 65.7 ? <PenPath t={t} at={65.7} dur={0.3} pts={[[270, 745], [270, 790]]} w={14} c={GRN} under={INK} uw={22} /> : null}
+  <ArrowHead t={t} at={66.0} pts="270,820 246,788 294,788" c={GRN} />
+  <div style={{ position: "absolute", left: 0, top: 0 }}><SBox t={t} at={65.96} x={270} y={905} c={GRN} bg={GRN} fg="#fff" fs={46} w={330}>ワンストップ<br />特例</SBox></div>
+  <Soft t={t} at={67.44} x={270} y={1110}><FrPic n="fr_onestop_form" h={190} fb={<FormPaper s={0.8} />} /></Soft>
+  <Soft t={t} at={67.96} x={270} y={1240}><div style={{ ...K, fontSize: 32, color: INK, whiteSpace: "nowrap" }}>申請書を出す<span style={{ color: GRN }}>だけ</span></div></Soft>
+  {t >= 68.46 ? <PenPath t={t} at={68.46} dur={0.6} pts={elbow([[540, 520], [810, 520], [810, 590]], 20)} w={14} c={YL} under={INK} uw={22} /> : null}
+  <ArrowHead t={t} at={69.06} pts="810,622 786,590 834,590" c={YL} />
+  <Soft t={t} at={68.6} x={700} y={520}><Tag bg={YL} c={INK} fs={34}>する</Tag></Soft>
+  <Soft t={t} at={68.9} x={810} y={680}><div style={{ ...K, fontSize: 36, color: "#555", textAlign: "center", lineHeight: 1.3, whiteSpace: "nowrap" }}>個人事業主 など</div></Soft>
+  {t >= 69.36 ? <PenPath t={t} at={69.36} dur={0.3} pts={[[810, 745], [810, 790]]} w={14} c={YL} under={INK} uw={22} /> : null}
+  <ArrowHead t={t} at={69.66} pts="810,820 786,788 834,788" c={YL} />
+  <SBox t={t} at={69.66} x={810} y={905} c={YL} bg={YL} fs={46} w={330}>確定申告で<br />一緒に</SBox>
+  <Soft t={t} at={70.3} x={810} y={1110}><FrPic n="fr_freelance_pc" h={190} fb={<Laptop s={0.9} />} /></Soft>
+  <Soft t={t} at={71.0} x={790} y={1240}><div style={{ ...K, fontSize: 30, color: INK, whiteSpace: "nowrap" }}>寄附の分も申告すれば<span style={{ color: "#D89A0E" }}>OK</span></div></Soft>
+</>;
 const PAPER4: [number, "yellow" | "green"][] = [[27.9, "yellow"], [30.52, "green"], [32.2, "yellow"], [34.1, "green"], [38.74, "yellow"], [40.5, "green"], [43.12, "yellow"], [45.8, "green"], [47.24, "yellow"], [49.16, "green"], [52.2, "yellow"], [53.16, "green"], [55.8, "yellow"], [58.24, "green"], [60.02, "yellow"], [62.02, "green"], [64.1, "yellow"], [65.96, "green"], [68.46, "yellow"], [69.66, "green"]];
 const Diagram4: React.FC<{ t: number }> = ({ t }) => {
   if (t < 27.9 || t > 72.5) return null;
@@ -1081,11 +1125,11 @@ const Diagram4: React.FC<{ t: number }> = ({ t }) => {
     <div style={{ position: "absolute", inset: -60, backgroundImage: "radial-gradient(rgba(176,146,60,0.2) 3px, transparent 3.6px)", backgroundSize: "40px 40px", backgroundPosition: `${t * 18}px ${t * 18}px` }} />
     <SC t={t} a={27.9} b={40.45}><Rei4 t={t} /></SC>
     <SC t={t} a={40.45} b={43.1}><Uku4 t={t} /></SC>
-    <SC t={t} a={43.1} b={47.2}><Iri4 t={t} /></SC>
+    <SC t={t} a={43.1} b={47.2}><Iri5 t={t} /></SC>
     <SC t={t} a={47.2} b={53.12}><St1 t={t} /></SC>
     <SC t={t} a={53.12} b={58.2}><St2 t={t} /></SC>
     <SC t={t} a={58.2} b={64.06}><St3 t={t} /></SC>
-    <SC t={t} a={64.06} b={72.4}><Br4 t={t} /></SC>
+    <SC t={t} a={64.06} b={72.4}><Br5 t={t} /></SC>
   </AbsoluteFill>;
 };
 
