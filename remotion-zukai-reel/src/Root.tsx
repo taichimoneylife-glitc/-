@@ -109,6 +109,7 @@ import { GinkoUsual, GINKO_U_FRAMES } from "./ginko/GinkoUsual";
 import { GinkoHybrid, GINKO_H_FRAMES } from "./ginko/GinkoHybrid";
 import { GinkoR4, GINKO_R4_FRAMES } from "./ginko/GinkoR4";
 import { FurusatoReel, FURUSATO_FRAMES } from "./furusato/FurusatoReel";
+import { TaichiFxDemo, TFX_FRAMES } from "./kit/taichiFx";
 import { ShogakuToy, SHOGAKU_TOY_FRAMES } from "./shogaku/ShogakuToy";
 import { ToyStudy3D, TOY_STUDY_FRAMES } from "./canvas/ToyStudy3D";
 import { ShogakuTree, SHOGAKU_TREE_FRAMES } from "./shogaku/ShogakuTree";
@@ -482,6 +483,7 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
       />
+      <Composition id="TaichiFxDemo" component={TaichiFxDemo} durationInFrames={TFX_FRAMES} fps={FPS} width={1080} height={1920} />
     </>
   );
 };
