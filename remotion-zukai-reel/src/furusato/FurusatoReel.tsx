@@ -797,8 +797,8 @@ const Tag: React.FC<{ bg: string; c?: string; fs?: number; children: React.React
   <div style={{ ...K, fontSize: fs, color: c, background: bg, border: `6px solid ${INK}`, borderRadius: 16, padding: "2px 20px", whiteSpace: "nowrap", boxShadow: `0 6px 0 ${INK}`, ...TAB }}>{children}</div>;
 // ══ しくみ（19.0〜27.95）：送ってもらった2枚目の図の形。3者＋番号つきの箱①②③＋矢印。正しさ最優先 ══
 const StepBox: React.FC<{ t: number; at: number; x: number; y: number; n: number; c: string; children: React.ReactNode }> = ({ t, at, x, y, n, c, children }) =>
-  <Soft t={t} at={at} x={x} y={y}><div style={{ position: "relative", background: "#fff", border: `6px solid ${c}`, borderRadius: 14, padding: "26px 26px 10px", ...K, fontSize: 40, color: INK, textAlign: "center", lineHeight: 1.25, whiteSpace: "nowrap", boxShadow: `0 6px 0 ${c === GRN ? "#1F6E40" : INK}` }}>
-    <div style={{ position: "absolute", left: "50%", top: -30, marginLeft: -28, width: 56, height: 56, borderRadius: "50%", background: c, color: "#fff", fontSize: 36, lineHeight: "56px", textAlign: "center", border: "4px solid #fff", boxSizing: "content-box", transform: "translateX(-4px)" }}>{n}</div>{children}</div></Soft>;
+  <Soft t={t} at={at} x={x} y={y}><div style={{ position: "relative", background: "#fff", border: `6px solid ${c}`, borderRadius: 14, padding: "26px 26px 10px", ...K, fontSize: 40, color: INK, textAlign: "center", lineHeight: 1.25, whiteSpace: "nowrap", boxShadow: `0 6px 0 ${c === GRN ? "#1F6E40" : c === "#F2B61F" ? "#A47A0E" : INK}` }}>
+    <div style={{ position: "absolute", left: "50%", top: -30, marginLeft: -28, width: 56, height: 56, borderRadius: "50%", background: c, color: c === "#F2B61F" ? INK : "#fff", fontSize: 36, lineHeight: "56px", textAlign: "center", border: "4px solid #fff", boxSizing: "content-box", transform: "translateX(-4px)" }}>{n}</div>{children}</div></Soft>;
 const Blob: React.FC<{ t: number; at: number; x: number; y: number; r?: number }> = ({ t, at, x, y, r = 170 }) => t < at ? null :
   <div style={{ position: "absolute", left: x, top: y, width: r * 2, height: r * 1.8, marginLeft: -r, marginTop: -r * 0.9, borderRadius: "46% 54% 50% 50% / 55% 45% 55% 45%", background: "rgba(85,185,124,0.16)", transform: `scale(${Easing.out(Easing.cubic)(lin01(t, at, at + 0.35))})` }} />;
 const Shikumi3: React.FC<{ t: number }> = ({ t }) => {
@@ -838,9 +838,9 @@ const Shikumi3: React.FC<{ t: number }> = ({ t }) => {
     <Soft t={t} at={24.6} x={855} y={995}><div style={{ transform: "scale(0.8)" }}><Houses /></div></Soft>
     <Soft t={t} at={24.7} x={855} y={1150}><div style={{ ...K, fontSize: 38, color: INK, textAlign: "center", lineHeight: 1.2 }}>住んでいる<br />自治体</div></Soft>
     {/* ③ 税金の控除・還付 */}
-    {t >= 26.1 ? <PenPath t={t} at={26.1} dur={0.8} pts={elbow(A3, 24)} w={14} c={INK} /> : null}
-    <ArrowHead t={t} at={26.9} pts="110,898 86,930 134,930" c={INK} />
-    <StepBox t={t} at={26.15} x={470} y={1070} n={3} c={INK}>税金の<br />控除・還付</StepBox>
+    {t >= 26.1 ? <PenPath t={t} at={26.1} dur={0.8} pts={elbow(A3, 24)} w={16} c="#F2B61F" under={INK} uw={24} /> : null}
+    <ArrowHead t={t} at={26.9} pts="110,894 82,930 138,930" c="#F2B61F" />
+    <StepBox t={t} at={26.15} x={470} y={1070} n={3} c="#F2B61F">税金の<br />控除・還付</StepBox>
     <Soft t={t} at={26.6} x={470} y={1185}><div style={{ ...K, fontSize: 32, color: INK, whiteSpace: "nowrap", textAlign: "center", ...TAB }}>翌年の住民税や所得税から <span style={{ fontSize: 50, color: RED }}>58,000</span><span style={{ color: RED }}>円</span> 減額</div></Soft>
   </>;
 };
