@@ -1137,8 +1137,8 @@ const Closing: React.FC<{ t: number }> = ({ t }) => {
     {/* Instagramの「フォロー」ボタン（名前の右・画面下）を指さす。位置は目安 */}
     {t >= 76.9 ? (() => { const q = Easing.out(Easing.cubic)(lin01(t, 76.9, 77.3)), bob = Math.sin((t - 76.9) * Math.PI * 2 * 1.2) * 16;
       return <>
-        <div style={{ position: "absolute", left: 370, top: 1245 - (1 - q) * 30, transform: "translate(-50%,-50%)", opacity: q, ...K, fontSize: 54, color: "#fff", background: GRN, border: `6px solid ${INK}`, borderRadius: 20, padding: "4px 26px", whiteSpace: "nowrap", boxShadow: `0 8px 0 ${INK}` }}>ここからフォロー ↓</div>
-        <div style={{ position: "absolute", left: 480, top: 1655 + bob * 0.6 - (1 - q) * 60, opacity: q, transform: "rotate(180deg) scale(1.15)", transformOrigin: "0 0" }}>
+        <div style={{ position: "absolute", left: 360, top: 1400 - (1 - q) * 30, transform: "translate(-50%,-50%)", opacity: q, ...K, fontSize: 54, color: "#fff", background: GRN, border: `6px solid ${INK}`, borderRadius: 20, padding: "4px 26px", whiteSpace: "nowrap", boxShadow: `0 8px 0 ${INK}` }}>ここからフォロー</div>
+        <div style={{ position: "absolute", left: 660, top: 1500 + bob * 0.6 - (1 - q) * 60, opacity: q, transform: "rotate(180deg) scale(1.15)", transformOrigin: "0 0" }}>
           <svg width={90} height={120} viewBox="0 0 90 120" style={{ position: "absolute", left: -18, top: -6, overflow: "visible" }}><path d="M 18 8 Q 18 0 26 0 Q 34 0 34 8 L 34 50 L 62 54 Q 76 58 74 72 L 68 108 L 22 108 L 6 70 Q 2 60 12 58 L 18 62 Z" fill="#FCE3C8" stroke={INK} strokeWidth={6} strokeLinejoin="round" /></svg></div>
       </>; })() : null}
   </AbsoluteFill>;
@@ -1204,8 +1204,8 @@ export const FurusatoReel: React.FC = () => {
     <Closing t={t} />
     {NOTES.map(([a, b, x], i) => <Note key={i} t={t} a={a} b={b}>{x}</Note>)}
     {t >= TR ? <>
-      <div style={{ position: "absolute", left: 160, top: 1340, width: 760, height: 146, background: CREAM, border: `4px solid ${INK}`, borderRadius: 26, boxShadow: "0 8px 0 rgba(46,44,38,0.18)", opacity: interpolate(t, [TR, TR + 0.25], [0, 1], clamp) }} />
-      <div style={{ position: "absolute", left: 60, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.89)" }}><TypeCap subs={SUBS} end={END} from={TR} top={1356} /></div>
+      <div style={{ position: "absolute", left: 160, top: 1340, width: 760, height: 146, background: CREAM, border: `4px solid ${INK}`, borderRadius: 26, boxShadow: "0 8px 0 rgba(46,44,38,0.18)", opacity: interpolate(t, [TR, TR + 0.25], [0, 1], clamp) * (1 - lin01(t, 76.75, 76.95)) }} />
+      <div style={{ position: "absolute", left: 60, top: 0, width: 1050, height: 1920, transformOrigin: "100px 1356px", transform: "scale(0.89)", opacity: 1 - lin01(t, 76.75, 76.95) }}><TypeCap subs={SUBS} end={END} from={TR} top={1356} /></div>
     </> : null}
   </AbsoluteFill>;
 };
