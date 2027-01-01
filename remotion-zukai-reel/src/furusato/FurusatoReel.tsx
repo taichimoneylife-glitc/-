@@ -786,49 +786,45 @@ const Soft: React.FC<{ t: number; at: number; x: number; y: number; children: Re
 };
 const ArrowHead: React.FC<{ t: number; at: number; pts: string; c: string }> = ({ t, at, pts, c }) => t < at ? null :
   <svg width={10} height={10} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", opacity: lin01(t, at, at + 0.1) }}><polygon points={pts} fill={c} stroke={INK} strokeWidth={6} strokeLinejoin="round" /></svg>;
-// ══ しくみ v6（19.0〜27.95）：送ってもらった図の形。読める速さで、動くのはしゃべっている1か所だけ ══
+// まっすぐな矢印（0.7秒で引く）＋先の三角
+const Arr: React.FC<{ t: number; at: number; a: P; b: P; c: string }> = ({ t, at, a, b, c }) => {
+  if (t < at) return null; const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+  const tip: P = [b[0] + ux * 30, b[1] + uy * 30], l: P = [b[0] - uy * 26, b[1] + ux * 26], r: P = [b[0] + uy * 26, b[1] - ux * 26];
+  return <><PenPath t={t} at={at} dur={0.7} pts={[a, b]} w={16} c={c} under={INK} uw={28} />
+    <ArrowHead t={t} at={at + 0.7} pts={`${tip[0]},${tip[1]} ${l[0]},${l[1]} ${r[0]},${r[1]}`} c={c} /></>;
+};
+const Tag: React.FC<{ bg: string; c?: string; fs?: number; children: React.ReactNode }> = ({ bg, c = "#fff", fs = 46, children }) =>
+  <div style={{ ...K, fontSize: fs, color: c, background: bg, border: `6px solid ${INK}`, borderRadius: 16, padding: "2px 20px", whiteSpace: "nowrap", boxShadow: `0 6px 0 ${INK}`, ...TAB }}>{children}</div>;
+// ══ しくみ v7（19.0〜27.95）：3者＋矢印3本だけ。矢印1本にラベル1つ。品物・コイン・数字の箱は置かない ══
 const Shikumi3: React.FC<{ t: number }> = ({ t }) => {
   const H = 19.04, fly = Easing.inOut(Easing.cubic)(lin01(t, 19.95, 20.35)), hs = hanko(t, H);
   const hy = interpolate(fly, [0, 1], [640, 330]), hsc = interpolate(fly, [0, 1], [1, 0.55]);
-  const YX = 200, YB = 1010;
-  const don: P[] = [[340, 700], [520, 700], [520, 560], [650, 560]];
-  const ret: P[] = [[800, 450], [800, 425], [200, 425], [200, 520]];
-  const tax: P[] = [[640, 960], [520, 960], [520, 840], [345, 840]];
-  const gv = t < 24.6 ? 0 : t < 25.58 ? c935(t, 24.6, 60000, 0.86) : 60000 - 2000 * Easing.inOut(Easing.quad)(lin01(t, 25.58, 26.08)), g = t >= 25.58;
-  const cm = Easing.inOut(Easing.cubic)(lin01(t, 22.7, 23.05));
+  const six = t >= 24.6;
   return <>
     {t >= H ? <div style={{ position: "absolute", left: 540, top: hy, transform: `translate(-50%,-50%) rotate(${hs.r * (1 - fly)}deg) scale(${hs.s * hs.sx * hsc}, ${hs.s * hs.sy * hsc})` }}>
       <div style={{ background: GRN, border: `8px solid ${INK}`, borderRadius: 26, padding: "4px 36px", boxShadow: `0 10px 0 ${INK}`, ...K, fontSize: 104, color: "#fff", whiteSpace: "nowrap" }}>ふるさと納税{fly >= 1 ? <span style={{ color: YEL, opacity: lin01(t, 20.35, 20.6) }}>のしくみ</span> : null}</div></div> : null}
     <PenBurst t={t} at={H + 2 / 30} x={540} y={640} r={330} />
-    {/* あなた */}
-    <Tai t={t} a={20.1} x={YX} y={YB - 80} h={400} ps={[[20.1, "talk"], [22.18, "present"], [22.9, "talk"], [24.0, "open_arms"], [24.6, "talk"], [27.42, "circle_ok"]]} />
-    <Soft t={t} at={20.2} x={YX} y={YB - 30}><Card pad="2px 26px" bg={RED}><span style={{ fontSize: 44, color: "#fff" }}>あなた</span></Card></Soft>
-    {/* ① 応援したい自治体へ寄附（上限額まで） */}
-    <Soft t={t} at={20.45} x={800} y={560}><FrPic n="fr_town_hall" h={210} fb={<TownHall s={1.1} />} /></Soft>
-    <Soft t={t} at={20.55} x={800} y={690}><Card pad="2px 18px" bg={GRN}><span style={{ fontSize: 38, color: "#fff" }}>応援したい自治体</span></Card></Soft>
-    {t >= 20.7 ? <PenPath t={t} at={20.7} dur={0.7} pts={elbow(don, 22)} w={12} c={GOLD} under={INK} uw={22} /> : null}
-    <ArrowHead t={t} at={21.4} pts="676,560 640,536 640,584" c={GOLD} />
-    <Soft t={t} at={20.9} x={420} y={620}><div style={{ ...K, fontSize: 36, color: "#fff", background: RED, border: `5px solid ${INK}`, borderRadius: 12, padding: "2px 16px", whiteSpace: "nowrap" }}>上限額まで寄附</div></Soft>
-    <Flow t={t} at={21.3} d={don} c={GOLD} />
-    {/* ② 自己負担 2,000円 */}
-    {t >= 22.18 ? <div style={{ position: "absolute", left: interpolate(cm, [0, 1], [540, 360]), top: interpolate(cm, [0, 1], [770, 930]), transform: `translate(-50%,-50%) scale(${over(t, 22.18, 0.35) * interpolate(cm, [0, 1], [1, 0.5])})` }}><BigCoin s={240} txt="2,000円" /></div> : null}
-    <Soft t={t} at={22.95} x={360} y={1040}><div style={{ ...K, fontSize: 30, color: "#8A5E0B", background: "#fff", border: `4px solid #8A5E0B`, borderRadius: 10, padding: "1px 10px", whiteSpace: "nowrap" }}>自己負担 2,000円だけ</div></Soft>
-    {/* ③ 返礼品が届く */}
-    {t >= 23.1 ? <PenPath t={t} at={23.1} dur={0.7} pts={elbow(ret, 22)} w={12} c={GRN} under={INK} uw={22} /> : null}
-    <ArrowHead t={t} at={23.8} pts="200,548 176,512 224,512" c={GRN} />
-    <Soft t={t} at={23.32} x={560} y={400}><div style={{ ...K, fontSize: 36, color: GRN, background: "#fff", border: `5px solid ${GRN}`, borderRadius: 12, padding: "1px 14px" }}>返礼品</div></Soft>
-    <Flow t={t} at={23.6} d={ret} c={GRN} k="gift" n={1} dur={0.7} />
-    {(["tp", "salmon", "tan", "hotate"] as const).map((k, i) => <Soft key={k} t={t} at={23.9 + i * 0.14} x={340 + i * 105} y={485}><div style={{ transform: "scale(0.62)" }}><ItemIcon k={k} s={1} /></div></Soft>)}
-    {/* ④ 住んでいる地域 と 寄附の金額 */}
-    <Soft t={t} at={24.5} x={800} y={975}><Houses /></Soft>
-    <Soft t={t} at={24.6} x={800} y={1095}><Card pad="2px 18px"><span style={{ fontSize: 38 }}>住んでいる地域</span></Card></Soft>
-    <Soft t={t} at={24.6} x={520} y={785}><div style={{ ...K, whiteSpace: "nowrap", background: "#fff", border: `6px solid ${INK}`, borderRadius: 18, padding: "2px 18px", boxShadow: `0 7px 0 ${INK}`, ...TAB }}>
-      <span style={{ fontSize: 34, color: INK }}>寄附 </span><span style={{ fontSize: 56, color: g ? GRN : INK }}>{yen(gv)}</span><span style={{ fontSize: 34 }}>円</span>{g ? <span style={{ fontSize: 30, color: SUB, marginLeft: 8, opacity: lin01(t, 25.58, 25.9) }}>（−2,000円）</span> : null}</div></Soft>
-    {/* ⑤ 住んでいる地域の税金から控除 */}
-    {t >= 26.1 ? <PenPath t={t} at={26.1} dur={0.7} pts={elbow(tax, 22)} w={12} c={GRN} under={INK} uw={22} /> : null}
-    <ArrowHead t={t} at={26.8} pts="320,840 356,816 356,864" c={GRN} />
-    <Flow t={t} at={26.7} d={tax} c="#55B97C" />
-    <HankoAt t={t} at={27.42} x={620} y={910} rot={-4}><div style={{ position: "relative", overflow: "hidden", borderRadius: 14 }}><div style={{ ...K, fontSize: 40, color: "#fff", background: GRN, border: `6px solid ${INK}`, borderRadius: 14, padding: "4px 18px", whiteSpace: "nowrap" }}>税金から <span style={{ color: YEL }}>控除</span></div><Sweep t={t} at={27.6} x={0} y={0} w={300} h={80} r={0} /></div></HankoAt>
+    {/* 左：あなた */}
+    <Tai t={t} a={20.1} x={250} y={1000} h={400} ps={[[20.1, "talk"], [22.18, "present"], [22.9, "talk"], [23.9, "open_arms"], [24.6, "talk"], [27.42, "circle_ok"]]} />
+    <Soft t={t} at={20.2} x={270} y={1040}><Tag bg={RED} fs={44}>あなた</Tag></Soft>
+    {/* 右上：応援したい自治体 */}
+    <Soft t={t} at={20.45} x={800} y={560}><FrPic n="fr_town_hall" h={190} fb={<TownHall s={1.0} />} /></Soft>
+    <Soft t={t} at={20.55} x={800} y={685}><Tag bg={GRN} fs={38}>応援したい自治体</Tag></Soft>
+    {/* ① 寄附 → */}
+    <Arr t={t} at={20.7} a={[420, 640]} b={[620, 570]} c={GOLD} />
+    <Soft t={t} at={20.95} x={500} y={545}><Tag bg="#fff" c={INK} fs={40}>寄附{six ? <span style={{ color: RED }}> 60,000円</span> : null}</Tag></Soft>
+    {/* ② 自己負担 2,000円だけ */}
+    <Soft t={t} at={22.18} x={280} y={1120}><div style={{ ...K, fontSize: 34, color: "#8A5E0B", background: "#FFF3C4", border: `5px solid #8A5E0B`, borderRadius: 12, padding: "2px 14px", whiteSpace: "nowrap" }}>負担は <span style={{ fontSize: 44 }}>2,000円</span>だけ</div></Soft>
+    {/* ③ ← 返礼品 */}
+    <Arr t={t} at={23.1} a={[620, 650]} b={[420, 720]} c={GRN} />
+    <Soft t={t} at={23.35} x={540} y={775}><Tag bg={GRN} fs={40}>返礼品</Tag></Soft>
+    {/* 右下：住んでいる地域 */}
+    <Soft t={t} at={24.6} x={800} y={990}><Houses /></Soft>
+    <Soft t={t} at={24.7} x={800} y={1115}><Tag bg="#fff" c={INK} fs={38}>住んでいる地域</Tag></Soft>
+    {/* ④ ← 税金から控除 */}
+    <Arr t={t} at={26.1} a={[620, 990]} b={[420, 910]} c={GRN} />
+    <Soft t={t} at={26.6} x={520} y={1010}><Tag bg="#fff" c={INK} fs={36}>税金 <span style={{ color: GRN }}>58,000円</span></Tag></Soft>
+    <HankoAt t={t} at={27.42} x={480} y={1090} rot={-4}><div style={{ position: "relative", overflow: "hidden", borderRadius: 16 }}><Tag bg={GRN} fs={46}><span style={{ color: YEL }}>控除</span></Tag><Sweep t={t} at={27.6} x={0} y={0} w={200} h={80} r={0} /></div></HankoAt>
   </>;
 };
 
