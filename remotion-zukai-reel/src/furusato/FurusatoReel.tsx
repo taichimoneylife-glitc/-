@@ -575,7 +575,7 @@ const Step3: React.FC<{ t: number }> = ({ t }) => {
     <Batsu t={t} at={61.32} x={540} y={Y7 + 560} s={170} />
     <Pop t={t} at={61.8} x={540} y={Y7 + 720}><Out fs={76} c="#FF5A44">控除されない</Out></Pop>
     <div style={{ position: "absolute", inset: 0, transform: `translateX(${sh}px)` }}>
-      <Obj t={t} at={58.65} x={300} y={Y7 + 1000} fl={2}><FrPic n={t >= 62.1 ? "fr_man_forget" : "fr_onestop_form"} h={t >= 62.1 ? 400 : 340} fb={<div style={{ position: "relative", transform: `rotate(${t >= 62.1 ? -8 : 0}deg)` }}><FormPaper s={1.05} />{t >= 62.1 ? <svg width={60} height={80} viewBox="0 0 60 80" style={{ position: "absolute", right: -40, top: -30 }}><path d="M 30 4 Q 56 44 52 56 A 22 22 0 0 1 8 56 Q 4 44 30 4 Z" fill="#9CCBE0" stroke={INK} strokeWidth={6} /></svg> : null}</div>} /></Obj>
+      <Obj t={t} at={58.65} x={300} y={Y7 + 1050} fl={2}><FrPic n={t >= 62.1 ? "fr_man_forget" : "fr_onestop_form"} h={t >= 62.1 ? 400 : 340} fb={<div style={{ position: "relative", transform: `rotate(${t >= 62.1 ? -8 : 0}deg)` }}><FormPaper s={1.05} />{t >= 62.1 ? <svg width={60} height={80} viewBox="0 0 60 80" style={{ position: "absolute", right: -40, top: -30 }}><path d="M 30 4 Q 56 44 52 56 A 22 22 0 0 1 8 56 Q 4 44 30 4 Z" fill="#9CCBE0" stroke={INK} strokeWidth={6} /></svg> : null}</div>} /></Obj>
       <Pop t={t} at={58.9} x={745} y={Y7 + 930}><div style={{ ...K, fontSize: 46, color: INK, background: "#fff", border: `5px solid ${INK}`, borderRadius: 16, padding: "6px 22px", boxShadow: `0 6px 0 ${INK}` }}>寄附のあとに申請</div></Pop>
       <Slam t={t} at={62.86} x={745} y={Y7 + 1080} rot={-8}><Stamp fs={84}>忘れやすい</Stamp></Slam>
     </div>
