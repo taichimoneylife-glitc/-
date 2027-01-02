@@ -121,15 +121,56 @@ const poyonD8 = (f: number, a: number): React.CSSProperties => {
 const Wipe17: React.FC<{ f: number; a: number; fs: number; children: string }> = ({ f, a, fs, children }) => {
   const k = f - (F(a) + 1);
   if (k < 0) return null;
-  const p = k < 3 ? 0 : Math.min(1, 1 - Math.pow(1 - (k - 3) / 10, 2)); // 左から晴れる割合
+  const p = k < 3 ? 0 : 1 - Math.pow(1 - Math.min(1, (k - 3) / 10), 2); // 左から晴れる割合
   const glow: React.CSSProperties = { filter: `brightness(1.66) blur(${k < 3 ? 7 : 5}px)`, textShadow: "0 0 30px rgba(255,255,255,0.9)" };
-  return <div style={{ position: "absolute", left: 0, width: 1080, top: Y - fs * 0.6, textAlign: "center", fontFamily: MINCHO, fontWeight: 900, fontSize: fs, lineHeight: 1.2, color: "#fff", whiteSpace: "nowrap" }}>
+  return <><Sparks k={k} fs={fs} /><div style={{ position: "absolute", left: 0, width: 1080, top: Y - fs * 0.6, textAlign: "center", fontFamily: MINCHO, fontWeight: 900, fontSize: fs, lineHeight: 1.2, color: "#fff", whiteSpace: "nowrap", transform: `scale(${punch(k)})`, transformOrigin: "540px 60%" }}>
     <div style={{ position: "relative", textShadow: SH, clipPath: `inset(-20% ${(1 - p) * 100}% -20% -5%)` }}>{children}</div>
     <div style={{ position: "absolute", inset: 0, ...glow, clipPath: `inset(-20% -5% -20% ${p * 100}%)`, opacity: p >= 1 ? 0 : 1 }}>{children}</div>
-  </div>;
+  </div></>;
 };
 const PEN = "TkPen";
 const penCss = `@font-face{font-family:${PEN};src:url(${staticFile("fonts/deco/KleeOne-SemiBold.ttf")});}`;
+
+// ── v6（1/2 たいちさん）──
+//  ・ってことで＝ふつうの白（少し大きめ・ぼけ → 等倍・くっきり、約4コマ）
+//  ・今回は＝もっと大きく＋右から勢いよく入って少し行き過ぎて戻る（横ブレつき）
+//  ・解説します＝光ワイプのまま＋遊び心：「ドドン」の2打に合わせて2回ドンと跳ねる、2打目で光の線が飛ぶ
+const stdIn = (f: number, a: number): React.CSSProperties => {
+  const k = f - F(a);
+  if (k < 0) return { opacity: 0 };
+  const p = Math.min(1, k / 4);
+  return { opacity: 0.25 + 0.75 * p, transform: `scale(${1.08 - 0.08 * p})`, filter: p < 1 ? `blur(${(1 - p) * 6}px)` : undefined };
+};
+const R_X = [420, 180, 60, -22, -8, 0];
+const R_BLUR = [70, 35, 14, 4, 0, 0];
+const R_OP = [0.5, 0.8, 0.95, 1, 1, 1];
+const slideR = (f: number, a: number): { style: React.CSSProperties; hblur: number } => {
+  const k = f - (F(a) + 1);
+  if (k < 0) return { style: { opacity: 0 }, hblur: 0 };
+  const i = Math.min(k, 5);
+  return { style: { opacity: R_OP[i], transform: `translateX(${R_X[i]}px)` }, hblur: R_BLUR[i] };
+};
+export const DODON = [14, 19]; // 解説します の出始めから何コマ目に「ドン」「ドン」か（効果音もここに合わせる）
+const PUNCH = [1, 1.16, 1.1, 1.03, 1];
+const punch = (k: number) => {
+  let sc = 1;
+  DODON.forEach((d, j) => { const i = k - d; if (i >= 0 && i < PUNCH.length) sc = 1 + (PUNCH[i] - 1) * (j === 1 ? 1.35 : 1); });
+  return sc;
+};
+const Sparks: React.FC<{ k: number; fs: number }> = ({ k, fs }) => {
+  const i = k - DODON[1];
+  if (i < 0 || i > 9) return null;
+  const p = i / 9;
+  const rays = [-160, -120, -60, -20, 20, 60, 120, 160, 200, 250, 290, 340];
+  return <svg style={{ position: "absolute", left: 0, top: Y - 300, width: 1080, height: 600, overflow: "visible" }}>
+    {rays.map((deg, j) => {
+      const r = (deg * Math.PI) / 180, w = fs * 2.9, h = fs * 0.95;
+      const r0 = 1 + p * 0.35, r1 = r0 + 0.25 * (1 - p);
+      const x0 = 540 + Math.cos(r) * w * r0 * 0.5, y0 = 300 + Math.sin(r) * h * r0, x1 = 540 + Math.cos(r) * w * r1 * 0.5, y1 = 300 + Math.sin(r) * h * r1;
+      return <line key={j} x1={x0} y1={y0} x2={x1} y2={y1} stroke={j % 3 === 0 ? "#FFE14A" : "#fff"} strokeWidth={10 * (1 - p) + 2} strokeLinecap="round" opacity={1 - p} style={{ filter: "drop-shadow(0 0 6px rgba(0,0,0,0.6))" }} />;
+    })}
+  </svg>;
+};
 const GAP = 2; // D1 の前の空白：F(a)-2, F(a)-1, F(a) の3コマ
 
 // C. 白い箱：下から90pxスッと上がる（のり先生「当時歴代最高点」の箱と同じ動き）
@@ -160,9 +201,9 @@ export const ShogakuKaisetsu: React.FC<{ telopOnly?: boolean; kimiAnim?: Anim; k
   const f = useCurrentFrame();
   const t = f / 30;
   let body: React.ReactNode = null;
-  if (f < F(T.kimi) - GAP) body = <Row y={Y} fs={128} style={{ fontFamily: PEN, fontWeight: 600, letterSpacing: "0.08em", WebkitTextStroke: "9px rgba(20,20,20,0.75)", paintOrder: "stroke fill", ...poyonD8(f, 0) }}>ってことで</Row>; // v5 つなぎ＝手書きペン＋D8
+  if (f < F(T.kimi) - GAP) body = <Row y={Y} fs={137} style={stdIn(f, 0)}>ってことで</Row>; // v6 ふつうの白
   else if (f < F(T.kimi)) body = null; // A の前の空白
-  else if (t < T.shogaku) { const m = animStyle(kimiAnim, f, T.kimi); body = <><HBlur id="hb1" sd={m.hblur} /><Row y={Y} fs={118} style={{ ...m.style, ...(m.hblur ? { filter: "url(#hb1)" } : {}) }}>今回は</Row></>; }
+  else if (t < T.shogaku) { const m = slideR(f, T.kimi); body = <><HBlur id="hb1" sd={m.hblur} /><Row y={Y} fs={165} style={{ ...m.style, ...(m.hblur ? { filter: "url(#hb1)" } : {}) }}>今回は</Row></>; }
   else if (t < T.zentai) {
     const two = t >= T.kihon;
     body = <>
