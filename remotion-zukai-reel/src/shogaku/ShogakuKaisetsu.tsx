@@ -6,6 +6,7 @@ import { MINCHO, minchoCss } from "../components/mincho";
 //  奨学金：実写トーク「ってことで今回は奨学金の基本的な全体像について解説します」（4.63秒）
 //  v1：キャップカットの参考（白の明朝・パッと切り替え）
 //  v2：トークリールの型から（ふわっと・積み上げ・金・白い箱）
+//  v4（1/2）：今回は・解説します＝上から降ってくる、全体像の白い箱＝下から上がる（位置で測り直した値）
 //  v3（1/2）：のり先生の出方（references/talk-reel-telop.md「テロップの出方」60fpsで測った値）に合わせる
 //   ・前のテロップはパッと消える（消える動きなし）
 //   ・ってことで＝B パッと／今回は・解説します＝A ぼかしフェード（約4コマ空白→約3コマでくっきり）
@@ -22,18 +23,26 @@ const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const T = { kimi: 0.66, shogaku: 1.27, kihon: 2.03, zentai: 2.64, kaisetsu: 3.78 };
 const F = (t: number) => Math.round(t * 30);
 
-// A. ぼかしフェード：a の3コマ前に前のテロップが消え、a+1コマから3コマでくっきり（空白は約4コマ）
+// 位置で測り直した出方（1/2）：のり先生は -21→-9→-3→0（上から）／+42→+24→+12→+3→0（下から）と約5コマで減速して止まる
+// dir=-1 上から降ってくる、dir=+1 下からスッと上がる。dist は字の高さに合わせた距離(px)
+// 出た1コマ目は距離いっぱい・半分見えている → 2次の減速で止まる。上から＝3コマ（-40→-18→-4→0、のり先生 -38→-16→-5→0）、下から＝4コマ（+90→+51→+22→+5→0、のり先生 +77→+44→+22→+5→0）
+const easeOut = (x: number) => 1 - Math.pow(1 - x, 2);
+const moveIn = (f: number, a: number, dir: -1 | 1, dist: number, delay = 1, dur = 4): React.CSSProperties => {
+  const s0 = F(a) + delay;
+  if (f < s0) return { opacity: 0 };
+  const x = interpolate(f, [s0, s0 + dur], [0, 1], cl);
+  const p = interpolate(f, [s0, s0 + 2], [0.5, 1], cl);
+  return { opacity: p, filter: `blur(${(1 - p) * 10}px)`, transform: `translateY(${dir * dist * (1 - easeOut(x))}px)` };
+};
+// 動かないフェード（「について」用）
 const fadeA = (f: number, a: number): React.CSSProperties => {
   const p = interpolate(f, [F(a) + 1, F(a) + 4], [0, 1], cl);
   return { opacity: p, filter: `blur(${(1 - p) * 10}px)` };
 };
 const GAP = 3; // A の前の空白（コマ）
 
-// C. 白い箱：箱ごとぼけて出て3コマでくっきり
-const boxC = (f: number, a: number): React.CSSProperties => {
-  const p = interpolate(f, [F(a), F(a) + 3], [0, 1], cl);
-  return { opacity: 0.35 + 0.65 * p, filter: `blur(${(1 - p) * 8}px)` };
-};
+// C. 白い箱：下から90pxスッと上がる（のり先生「当時歴代最高点」の箱と同じ動き）
+const boxC = (f: number, a: number): React.CSSProperties => moveIn(f, a, 1, 90, 0);
 
 // E. 下の行：2倍・ぼけから縮んで3コマで定位置
 const zoomE = (f: number, a: number): React.CSSProperties => {
@@ -62,7 +71,7 @@ export const ShogakuKaisetsu: React.FC = () => {
   let body: React.ReactNode = null;
   if (f < F(T.kimi) - GAP) body = <Row y={Y} fs={137}>ってことで</Row>; // B パッと
   else if (f < F(T.kimi)) body = null; // A の前の空白
-  else if (t < T.shogaku) body = <Row y={Y} fs={137} style={fadeA(f, T.kimi)}>今回は</Row>;
+  else if (t < T.shogaku) body = <Row y={Y} fs={137} style={moveIn(f, T.kimi, -1, 40, 1, 3)}>今回は</Row>;
   else if (t < T.zentai) {
     const two = t >= T.kihon;
     body = <>
@@ -75,7 +84,7 @@ export const ShogakuKaisetsu: React.FC = () => {
       <span style={{ display: "inline-block", textShadow: SH, ...fadeA(f, T.zentai + 2 / 30) }}>について</span>
     </Row>;
   } else if (f < F(T.kaisetsu)) body = null;
-  else body = <Row y={Y} fs={137} style={fadeA(f, T.kaisetsu)}>解説します</Row>;
+  else body = <Row y={Y} fs={137} style={moveIn(f, T.kaisetsu, -1, 40, 1, 3)}>解説します</Row>;
   return <AbsoluteFill style={{ backgroundColor: "#000" }}>
     <style>{minchoCss}</style>
     <OffthreadVideo src={staticFile("private/shogaku-kaisetsu.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />
