@@ -59,7 +59,8 @@ export const ShogakuHook: React.FC = () => (
         <Telop />
       </AbsoluteFill>
     </AbsoluteFill>
-    {/* 最初の1秒は効果音なし。どういう・？だけ */}
-    <SfxTrack cues={[sf("u02s", W.dou, 0.1), sf("u02s", W.q, 0.1)]} />
+    {/* 0秒：いつもの警告音1（トゥトゥトゥ）。この実写の声は大きい（平均−13.6dB）ので、声より約10dB小さい0.3にする */}
+    {/* 「どういうものですか」：どういう で u05s、？ で u03s（どちらも声より約10dB小さく） */}
+    <SfxTrack cues={[{ file: "user/u11", at: 0, volume: 0.3 }, sf("u05s", W.dou, 0.35), sf("u03s", W.q, 0.35)]} />
   </AbsoluteFill>
 );
