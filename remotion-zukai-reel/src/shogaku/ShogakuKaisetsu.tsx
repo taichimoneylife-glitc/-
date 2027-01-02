@@ -17,9 +17,16 @@ import { MINCHO, minchoCss } from "../components/mincho";
 //  実写 public/private/shogaku-kaisetsu.mp4 は個人素材なので GitHub に入れない
 // ════════════════════════════════════════════════════════════════════
 const END = 4.63;
-const Y = 1245; // 1行のときの字の中心
+// v7（1/2 たいちさん「プロ感がない・字が大きい・解説しますは枠を超える」→ 女性のインスタ（ref3）の見た目に寄せる）
+//  ・字＝白の極太ゴシック（M PLUS 1p Black）・字間を少し詰める・影は黒のやわらかいにじみ（くっきりした落ち影にしない）
+//  ・大きさ＝1文字100〜130px（前は137〜170）。1行の幅は画面の約6〜7割まで（参考は約400〜700px）
+//  ・場所＝胸の上（参考は画面の真ん中あたり y≈920〜1030。顔・口元にかからない高さ）
+const Y = 1010; // 1行のときの字の中心（マイクより上・あごより下）
+const XS = -50; // マイク（右）を避けて少し左へ
+const GOTH = "TkGoth";
+const gothCss = `@font-face{font-family:${GOTH};src:url(${staticFile("fonts/deco/MPLUS1p-Black.ttf")});}`;
 // 1/2：白いセーターの上で字が溶けないよう、字のすぐ周りに濃い黒のにじみを足した（のり先生まとめ①）
-const SH = "0 0 3px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6), 4px 5px 10px rgba(0,0,0,0.85), 0 0 20px rgba(0,0,0,0.5)";
+const SH = "0 0 6px rgba(0,0,0,0.7), 0 0 18px rgba(0,0,0,0.6), 0 0 42px rgba(0,0,0,0.5)";
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 export const T = { kimi: 0.66, shogaku: 1.27, kihon: 2.03, zentai: 2.64, kaisetsu: 3.78 };
 const F = (t: number) => Math.round(t * 30);
@@ -80,7 +87,7 @@ const glowD6 = (f: number, a: number) => {
   const i = Math.min(k, 5);
   return { hide: false, blur: D6_BLUR[i], glow: D6_GLOW[i], sh: D6_SHADOW[i] };
 };
-const shadowA = (sa: number) => `0 0 3px rgba(0,0,0,${0.9 * sa}), 0 0 8px rgba(0,0,0,${0.6 * sa}), 4px 5px 10px rgba(0,0,0,${0.85 * sa}), 0 0 20px rgba(0,0,0,${0.5 * sa})`;
+const shadowA = (sa: number) => `0 0 6px rgba(0,0,0,${0.7 * sa}), 0 0 18px rgba(0,0,0,${0.6 * sa}), 0 0 42px rgba(0,0,0,${0.5 * sa})`;
 const glowShadow = (g: number) => g > 0 ? `0 0 12px rgba(255,248,170,${g}), 0 0 30px rgba(255,236,110,${g}), 0 0 60px rgba(255,220,80,${0.8 * g})` : "";
 const joinSh = (...xs: string[]) => xs.filter(Boolean).join(", ") || "none";
 // ★辞典 D7「下の行が大きい字から縮んで入る」（試作 1/2：のり先生「知ってもらう しかない」を実測）
@@ -192,7 +199,7 @@ const Glow: React.FC<{ f: number; a: number; children: string }> = ({ f, a, chil
 };
 
 const Row: React.FC<{ y: number; fs: number; style?: React.CSSProperties; children: React.ReactNode }> = ({ y, fs, style, children }) => (
-  <div style={{ position: "absolute", left: 0, width: 1080, top: y - fs * 0.6, textAlign: "center", fontFamily: MINCHO, fontWeight: 900, fontSize: fs, lineHeight: 1.2, color: "#fff", whiteSpace: "nowrap", textShadow: SH, ...style }}>{children}</div>
+  <div style={{ position: "absolute", left: XS, width: 1080, top: y - fs * 0.6, textAlign: "center", fontFamily: GOTH, fontWeight: 900, fontSize: fs, lineHeight: 1.2, letterSpacing: "-0.02em", color: "#fff", whiteSpace: "nowrap", textShadow: SH, ...style }}>{children}</div>
 );
 
 export const SHOGAKU_KAISETSU_FRAMES = Math.round(END * 30);
@@ -201,24 +208,24 @@ export const ShogakuKaisetsu: React.FC<{ telopOnly?: boolean; kimiAnim?: Anim; k
   const f = useCurrentFrame();
   const t = f / 30;
   let body: React.ReactNode = null;
-  if (f < F(T.kimi) - GAP) body = <Row y={Y} fs={137} style={stdIn(f, 0)}>ってことで</Row>; // v6 ふつうの白
+  if (f < F(T.kimi) - GAP) body = <Row y={Y} fs={100} style={stdIn(f, 0)}>ってことで</Row>; // v6 ふつうの白
   else if (f < F(T.kimi)) body = null; // A の前の空白
-  else if (t < T.shogaku) { const m = slideR(f, T.kimi); body = <><HBlur id="hb1" sd={m.hblur} /><Row y={Y} fs={165} style={{ ...m.style, ...(m.hblur ? { filter: "url(#hb1)" } : {}) }}>今回は</Row></>; }
+  else if (t < T.shogaku) { const m = slideR(f, T.kimi); body = <><HBlur id="hb1" sd={m.hblur} /><Row y={Y} fs={130} style={{ ...m.style, ...(m.hblur ? { filter: "url(#hb1)" } : {}) }}>今回は</Row></>; }
   else if (t < T.zentai) {
     const two = t >= T.kihon;
     body = <>
-      <Row y={two ? Y - 80 : Y} fs={150} style={(() => { const d = glowD6(f, T.shogaku); return { filter: d.blur ? `blur(${d.blur}px)` : undefined, textShadow: "none" }; })()}><Glow f={f} a={T.shogaku}>奨学金</Glow><span style={{ fontSize: 137, opacity: glowD6(f, T.shogaku).hide ? 0 : 1, textShadow: joinSh(glowShadow(glowD6(f, T.shogaku).glow), glowD6(f, T.shogaku).sh > 0 ? shadowA(glowD6(f, T.shogaku).sh) : "") }}>の</span></Row>
-      {two ? <Row y={Y + 90} fs={122} style={shrinkD7(f, T.kihon)}>基本的な</Row> : null}
+      <Row y={two ? Y - 70 : Y} fs={135} style={(() => { const d = glowD6(f, T.shogaku); return { filter: d.blur ? `blur(${d.blur}px)` : undefined, textShadow: "none" }; })()}><Glow f={f} a={T.shogaku}>奨学金</Glow><span style={{ fontSize: 108, opacity: glowD6(f, T.shogaku).hide ? 0 : 1, textShadow: joinSh(glowShadow(glowD6(f, T.shogaku).glow), glowD6(f, T.shogaku).sh > 0 ? shadowA(glowD6(f, T.shogaku).sh) : "") }}>の</span></Row>
+      {two ? <Row y={Y + 80} fs={100} style={shrinkD7(f, T.kihon)}>基本的な</Row> : null}
     </>;
   } else if (f < F(T.kaisetsu) - GAP) {
-    body = <Row y={Y} fs={118} style={{ textShadow: "none" }}>
+    body = <Row y={Y} fs={98} style={{ textShadow: "none" }}>
       <span style={{ display: "inline-block", background: "#fff", color: "#111", padding: "0 14px", marginRight: 10, lineHeight: 1.15, boxShadow: "4px 6px 12px rgba(0,0,0,0.5)", ...boxC(f, T.zentai) }}>全体像</span>
       <span style={{ display: "inline-block", textShadow: SH, ...fadeA(f, T.zentai + 2 / 30) }}>について</span>
     </Row>;
   } else if (f < F(T.kaisetsu)) body = null;
-  else body = <Wipe17 f={f} a={T.kaisetsu} fs={170}>解説します</Wipe17>; // v5 決めぜりふ＝大きく＋D17 光ワイプ
+  else body = <Row y={Y} fs={120} style={dropD1(f, T.kaisetsu)}>解説します</Row>; // v7 最初の版の出方（D1 上から降ってくる）。光の線はやめた
   return <AbsoluteFill style={{ backgroundColor: telopOnly ? "transparent" : "#000" }}>
-    <style>{minchoCss + penCss}</style>
+    <style>{minchoCss + penCss + gothCss}</style>
     {telopOnly ? null : <OffthreadVideo src={staticFile("private/shogaku-kaisetsu.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />}
     {body}
   </AbsoluteFill>;
