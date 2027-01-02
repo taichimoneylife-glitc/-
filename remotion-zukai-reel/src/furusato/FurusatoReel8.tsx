@@ -498,17 +498,17 @@ const Point1: React.FC<{ t: number }> = ({ t }) => {
     {/* 年収600万円の会社員 → 上限は6〜7万円 */}
     <Who t={t} at={28.0} x={250} bottom={FLOOR} h={420} seq={[["fs_worker_600", 0]]} />
     <Pop t={t} at={28.94} x={250} y={660}><Pill bg={GOLDD} fs={40}>年収600万円</Pill></Pop>
-    <Pop t={t} at={30.9} x={250} y={570}><Tag fs={32}>家族構成でも変わる</Tag></Pop>
-    {t >= 31.94 ? (() => {
-      const k = popK(t, 31.94, 11, 150), top = 560, bot = FLOOR - 20, H = bot - top, yv = (v: number) => bot - (v / 10) * H;
-      const fill = ez(t, 32.2, 33.9, 0, 6.5, IO);
+    <Pop t={t} at={30.9} x={285} y={570}><Tag fs={32}>家族構成でも変わる</Tag></Pop>
+    {t >= 30.6 ? (() => {
+      const k = popK(t, 30.6, 11, 150), top = 560, bot = FLOOR - 20, H = bot - top, yv = (v: number) => bot - (v / 10) * H;
+      const fill = ez(t, 31.0, 33.9, 0, 6.5, IO);
       return <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 1920, opacity: Math.min(1, k * 2), transform: `scale(${0.6 + 0.4 * k})`, transformOrigin: `700px ${bot}px` }}>
         <div style={{ position: "absolute", left: 640, top: top, width: 120, height: H, background: "#fff", border: `7px solid ${INK}`, borderRadius: 60, overflow: "hidden", boxShadow: `0 10px 0 ${INK}` }}>
           <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: (fill / 10) * H, background: GRN }} />
         </div>
         {t >= 32.7 ? <div style={{ position: "absolute", left: 610, top: yv(7), width: 180, height: yv(6) - yv(7), background: "rgba(255,212,59,0.55)", border: `6px solid ${RED}`, borderRadius: 10, transform: `scaleX(${ez(t, 32.7, 32.95, 0, 1)})` }} /> : null}
         {([[6, 32.7], [7, 33.42]] as const).map(([v, at]) => <Pop key={v} t={t} at={at} x={880} y={yv(v)}><div style={{ ...K, fontSize: 48, color: RED, WebkitTextStroke: "8px #fff", paintOrder: "stroke fill" }}>{v}万円</div></Pop>)}
-        <Pop t={t} at={31.94} x={700} y={bot + 50}><div style={{ ...K, fontSize: 34, color: INK }}>上限</div></Pop>
+        <Pop t={t} at={30.7} x={700} y={bot + 50}><div style={{ ...K, fontSize: 34, color: INK }}>上限</div></Pop>
       </div>;
     })() : null}
     <Slam t={t} at={33.42} x={660} y={522} rot={-4}><BigTxt c={RED} fs={72}>上限6〜7万円</BigTxt></Slam>
@@ -599,8 +599,9 @@ const Point4: React.FC<{ t: number }> = ({ t }) => {
       <Slam t={t} at={62.7} x={540} y={560} rot={-4}><BigTxt c={RED} fs={90}>一番忘れやすい</BigTxt></Slam>
     </div>
     {t >= 63.8 ? <div style={{ position: "absolute", left: 537, top: 520, height: 600 * ez(t, 63.8, 64.2, 0, 1), borderLeft: `8px dashed #D6CFC0` }} /> : null}
-    <Pop t={t} at={65.34} x={310} y={540}><Pill bg={GRN} fs={44}>会社員</Pill></Pop>
-    <Who t={t} at={65.5} x={310} bottom={FLOOR} h={360} seq={[["fs_onestop_mail", 0]]} />
+    <Pop t={t} at={64.0} x={310} y={540}><Pill bg={GRN} fs={44}>会社員</Pill></Pop>
+    <Pop t={t} at={64.6} x={310} y={1190}><Tag fs={32}>確定申告なし</Tag></Pop>
+    <Who t={t} at={64.3} x={310} bottom={FLOOR} h={360} seq={[["fs_onestop_mail", 0]]} />
     <Slam t={t} at={66.82} x={310} y={660} rot={-4}><div style={{ background: "#fff", border: `7px solid ${GRN}`, borderRadius: 16, padding: "2px 16px", ...K, fontSize: 44, color: GRN, boxShadow: `0 6px 0 ${INK}` }}>ワンストップ特例</div></Slam>
     <Pop t={t} at={68.3} x={780} y={540}><Pill bg={GOLDD} fs={44}>個人事業主</Pill></Pop>
     <Who t={t} at={68.5} x={780} bottom={FLOOR} h={320} seq={[["fs_freelancer_laptop", 0]]} />
@@ -700,7 +701,7 @@ const CUES = () => [
     sf("u05s", WH0 - 0.3, 0.12), sf("u03", WH0 + WHD, 0.11),
     sf("u03s", 20.22, 0.12), sf("u02s", 21.7, 0.1), sf("u03s", 22.48, 0.13), sf("u05s", 23.06, 0.1), sf("u08", 23.56, 0.11),
     sf("u03s", 24.78, 0.13), sf("u02s", 25.28, 0.1), sf("u02s", 26.0, 0.1), sf("u03s", 26.88, 0.12), sf("u05s", 26.9, 0.08), sf("u03", 27.24, 0.14),
-    sf("u02s", 28.0, 0.1), sf("u02s", 28.94, 0.1), sf("u02s", 30.9, 0.09), sf("u02s", 31.94, 0.1), sf("u02s", 32.7, 0.1), sf("u02s", 33.42, 0.1), sf("u03s", 33.42, 0.13),
+    sf("u02s", 28.0, 0.1), sf("u02s", 28.94, 0.1), sf("u02s", 30.9, 0.09), sf("u02s", 30.6, 0.1), sf("u02s", 32.7, 0.1), sf("u02s", 33.42, 0.1), sf("u03s", 33.42, 0.13),
     sf("u05s", T("l15") - 0.35, 0.12), sf("u02s", 34.3, 0.1), sf("u03s", 34.8, 0.11), sf("u03s", 36.42, 0.11), sf("u03s", 37.4, 0.11), sf("u03s", 38.3, 0.11), sf("u03", 39.08, 0.15),
     sf("u02s", 40.5, 0.1), ...Array.from({ length: 8 }, (_, k) => sf("u06", 41.3 + k * 0.1, 0.05)), sf("u02s", 41.2, 0.09), sf("u02s", 41.74, 0.09), sf("u08", 42.52, 0.12),
     sf("u02s", 43.2, 0.1), sf("u03s", 45.0, 0.12),
@@ -708,7 +709,7 @@ const CUES = () => [
     sf("u02s", 47.88, 0.1), sf("u02s", 49.2, 0.1), sf("u05s", 50.56, 0.09), sf("u05s", 51.22, 0.09), sf("u08", 52.54, 0.11),
     sf("u02s", 53.3, 0.1), sf("u02s", 53.72, 0.1), sf("u02s", 56.04, 0.1), sf("u03s", 57.36, 0.12),
     sf("u05s", T("l24") - 0.35, 0.12), sf("u03s", 60.2, 0.13), sf("u02s", 60.4, 0.1), sf("u03", 61.32, 0.16), sf("u03s", 61.48, 0.12),
-    sf("u02s", 62.05, 0.1), sf("u03s", 62.7, 0.13), sf("u05s", 63.8, 0.09), sf("u02s", 65.34, 0.1), sf("u02s", 65.5, 0.1), sf("u03s", 66.82, 0.12),
+    sf("u02s", 62.05, 0.1), sf("u03s", 62.7, 0.13), sf("u05s", 63.8, 0.09), sf("u02s", 64.0, 0.1), sf("u02s", 64.3, 0.1), sf("u03s", 66.82, 0.12),
     sf("u02s", 68.3, 0.1), sf("u02s", 68.5, 0.1), sf("u03s", 69.9, 0.12), sf("u08", 71.62, 0.12),
     sf("u05s", CL, 0.1), sf("u02s", 72.5, 0.08), sf("u02s", 73.72, 0.08), sf("u05s", FOL, 0.1), sf("u04", 77.52, 0.14),
   ].filter((x) => x.at >= 1),
