@@ -607,7 +607,7 @@ const World: React.FC = () => {
   const c = camAt(t);
   const sh = shakeAt(t);
   const drift = Math.sin(t * 0.7) * 4;
-  const w = IO(Math.max(0, Math.min(1, (t - SW) / 0.3)));
+  const w = IO(Math.max(0, Math.min(1, (t - SW) / 0.2)));
   return <div style={{ position: "absolute", inset: 0, transform: `translateY(${1920 * (1 - w)}px)` }}>
     <Paper bg="#FBF6D8" />
     <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 1920, transformOrigin: "0 0", transform: `translate(${c.fx}px, ${c.fy}px) scale(${c.z * (1 + 0.006 * Math.sin(t * 0.5))}) translate(${-c.fx + sh}px, ${-c.fy - c.y + drift + sh * 0.4}px)` }}>
@@ -622,16 +622,16 @@ const World: React.FC = () => {
   </div>;
 };
 
-const Note: React.FC<{ t: number; at: number; out: number; children: React.ReactNode }> = ({ t, at, out, children }) => {
+const Note: React.FC<{ t: number; at: number; out: number; top?: number; children: React.ReactNode }> = ({ t, at, out, top = 258, children }) => {
   const o = interpolate(t, [at, at + 0.3, out - 0.3, out], [0, 1, 1, 0], clamp);
   if (o <= 0) return null;
-  return <div style={{ position: "absolute", left: 80, width: 920, top: 258, display: "flex", justifyContent: "center", opacity: o }}>
+  return <div style={{ position: "absolute", left: 80, width: 920, top, display: "flex", justifyContent: "center", opacity: o }}>
     <div style={{ background: "rgba(255,255,255,0.95)", border: `3px solid ${INK}`, borderRadius: 14, padding: "4px 18px", fontFamily: FONT, fontWeight: 800, fontSize: 31, color: INK, lineHeight: 1.3, textAlign: "center" }}>{children}</div>
   </div>;
 };
 const NOTES8: [number, number, string][] = [
-  [21.6, 24.4, "※上限額を超えた分は自己負担がふえます"],
-  [24.5, 27.9, "※控除は所得税と住民税から（6万円は例）"],
+  [21.6, 24.45, "※上限額を超えた分は自己負担がふえます"],
+  [24.5, 27.85, "※控除は所得税と住民税から（6万円は例）"],
   [30.52, 34.2, "※総務省の目安（給与収入600万円・ほかの控除なし）"],
   [34.5, 40.3, "※返礼品と必要な寄附額は自治体・品によって違います（例）"],
   [49.16, 53.1, "※上限額は医療費・住宅ローン等の控除でも変わります"],
@@ -639,7 +639,7 @@ const NOTES8: [number, number, string][] = [
   [65.96, 68.4, "※ワンストップ特例：寄附先5自治体まで・翌年1月10日必着"],
   [68.46, 72.1, "※医療費控除などで確定申告する人は確定申告で手続き"],
 ];
-const Notes: React.FC = () => { const t = useT(); return <>{NOTES8.map(([a, b, s], i) => <Note key={i} t={t} at={a} out={b}>{s}</Note>)}</>; };
+const Notes: React.FC = () => { const t = useT(); return <>{NOTES8.map(([a, b, s], i) => <Note key={i} t={t} at={a} out={b} top={b <= SW ? 1296 : 258}>{s}</Note>)}</>; };
 const Flash: React.FC = () => {
   const t = useT();
   const o = FLASHES.reduce((a, at) => { const q = t - at; return q < 0 || q > 0.3 ? a : Math.max(a, interpolate(q, [0, 0.05, 0.3], [0, 0.55, 0], clamp)); }, 0);
@@ -691,6 +691,7 @@ export const FurusatoReel8: React.FC = () => {
     </div> : null}
     <Taichi t={t} amp={amp} />
     {t >= WH0 && t < SW + 0.2 ? <ShikumiWorld t={t} /> : null}
+    {t >= SW - 0.1 && t < SW + 0.35 ? <Paper bg="#FBF6D8" /> : null}
     <World />
     <Closing t={t} />
     <Speed t={t} />
