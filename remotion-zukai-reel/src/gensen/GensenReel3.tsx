@@ -602,7 +602,7 @@ const Point3: React.FC<{ t: number }> = ({ t }) => {
   if (t < a - 0.5 || t > T("g24") + 0.8) return null;
   const cs = 1.3, cy = 560;
   const sb = cellBox(SEIHO, cs, 540 - ((SEIHO[2] - SEIHO[0] + 40) * cs + 12) / 2, cy - ((SEIHO[3] - SEIHO[1] + 40) * cs + 12) / 2, SEIHO);
-  const famO = 1 - ez(t, 55.0, 55.3, 0, 1);
+  const famO = 1 - ez(t, 55.2, 55.42, 0, 1);
   const blkO = 1 - ez(t, 57.4, 57.7, 0, 1);
   const U = 45, AX = 380, BX = 720, CWB = 230;
   const card = arc(t, 57.9, 0.55, 1150, 500, 300, 900, 200);
