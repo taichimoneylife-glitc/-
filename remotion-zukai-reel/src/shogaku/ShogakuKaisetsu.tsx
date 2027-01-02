@@ -21,7 +21,10 @@ const END = 4.63;
 //  ・字＝白の極太ゴシック（M PLUS 1p Black）・字間を少し詰める・影は黒のやわらかいにじみ（くっきりした落ち影にしない）
 //  ・大きさ＝1文字100〜130px（前は137〜170）。1行の幅は画面の約6〜7割まで（参考は約400〜700px）
 //  ・場所＝胸の上（参考は画面の真ん中あたり y≈920〜1030。顔・口元にかからない高さ）
-const Y = 1010; // 1行のときの字の中心（マイクより上・あごより下）
+// 1/2 たいちさん「顔と被ってる」→ 参考（女性）を測った：あご→字の上 約68px（1080幅）＝眉〜あごの長さの約3割。
+// たいちさんはあご≈1055・眉〜あご≈245 → 字の上を約1130にする。1行目の位置は動かさず、2行目は下に足す
+const TOP = 1130;
+const Y = TOP + 62; // 1行のときの字の中心（字の大きさ約120px）
 const XS = -50; // マイク（右）を避けて少し左へ
 const GOTH = "TkGoth";
 const gothCss = `@font-face{font-family:${GOTH};src:url(${staticFile("fonts/deco/MPLUS1p-Black.ttf")});}`;
@@ -214,8 +217,8 @@ export const ShogakuKaisetsu: React.FC<{ telopOnly?: boolean; kimiAnim?: Anim; k
   else if (t < T.zentai) {
     const two = t >= T.kihon;
     body = <>
-      <Row y={two ? Y - 70 : Y} fs={135} style={(() => { const d = glowD6(f, T.shogaku); return { filter: d.blur ? `blur(${d.blur}px)` : undefined, textShadow: "none" }; })()}><Glow f={f} a={T.shogaku}>奨学金</Glow><span style={{ fontSize: 108, opacity: glowD6(f, T.shogaku).hide ? 0 : 1, textShadow: joinSh(glowShadow(glowD6(f, T.shogaku).glow), glowD6(f, T.shogaku).sh > 0 ? shadowA(glowD6(f, T.shogaku).sh) : "") }}>の</span></Row>
-      {two ? <Row y={Y + 80} fs={100} style={shrinkD7(f, T.kihon)}>基本的な</Row> : null}
+      <Row y={Y} fs={135} style={(() => { const d = glowD6(f, T.shogaku); return { filter: d.blur ? `blur(${d.blur}px)` : undefined, textShadow: "none" }; })()}><Glow f={f} a={T.shogaku}>奨学金</Glow><span style={{ fontSize: 108, opacity: glowD6(f, T.shogaku).hide ? 0 : 1, textShadow: joinSh(glowShadow(glowD6(f, T.shogaku).glow), glowD6(f, T.shogaku).sh > 0 ? shadowA(glowD6(f, T.shogaku).sh) : "") }}>の</span></Row>
+      {two ? <Row y={Y + 125} fs={100} style={shrinkD7(f, T.kihon)}>基本的な</Row> : null}
     </>;
   } else if (f < F(T.kaisetsu) - GAP) {
     body = <Row y={Y} fs={98} style={{ textShadow: "none" }}>
