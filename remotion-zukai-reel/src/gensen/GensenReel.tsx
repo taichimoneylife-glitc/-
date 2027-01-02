@@ -95,15 +95,15 @@ export const HAIG: R = [5, 502, 235, 721];             // 控除対象配偶者�
 export const FUYO: R = [502, 502, 1217, 721];          // 控除対象扶養親族の数
 export const U16: R = [1217, 502, 1316, 721];          // 16歳未満扶養親族の数
 export const SEIHO: R = [709, 724, 1029, 859];         // 生命保険料の控除額
-type Cam = [number, number, number, number];    // [時刻, 中心x, 中心y, 倍率]
-type HL = { at: number; out?: number; r: R; c: string; n?: number };
+export type Cam = [number, number, number, number];    // [時刻, 中心x, 中心y, 倍率]
+export type HL = { at: number; out?: number; r: R; c: string; n?: number };
 const camAt = (t: number, cams: Cam[]) => {
   let i = 0; cams.forEach((c, k) => { if (t >= c[0]) i = k; });
   const a = cams[i], b = cams[i + 1]; if (!b) return a;
   const q = IO(lin01(t, b[0] - 0.7, b[0])); if (q <= 0) return a;
   return [t, a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * q, a[3] * Math.pow(b[3] / a[3], q)] as Cam;
 };
-const Form: React.FC<{ t: number; cams: Cam[]; hls?: HL[]; sy?: number; sx?: number; rot?: number; dimOut?: R; dimAt?: number }> = ({ t, cams, hls = [], sy = 800, sx = 540, rot = 0, dimOut, dimAt = 0 }) => {
+export const Form: React.FC<{ t: number; cams: Cam[]; hls?: HL[]; sy?: number; sx?: number; rot?: number; dimOut?: R; dimAt?: number }> = ({ t, cams, hls = [], sy = 800, sx = 540, rot = 0, dimOut, dimAt = 0 }) => {
   const [, cx, cy, s] = camAt(t, cams);
   const dk = dimOut ? eo(lin01(t, dimAt, dimAt + 0.4)) * 0.45 : 0;
   return <div style={{ position: "absolute", left: sx - cx * s, top: sy - cy * s, width: FW, height: FH, transformOrigin: "0 0", transform: `scale(${s}) rotate(${rot}deg)` }}>

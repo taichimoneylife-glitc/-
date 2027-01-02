@@ -805,3 +805,4 @@ export const BondReel2: React.FC = () => (
     <Captions subs={SUBS} end={END} maxW={740} size={0.78} kcol={{ g: BND, r: RED }} top={1352} swap />
   </AbsoluteFill>
 );
+export { Head as BHead, Tag as BTag, Pill as BPill, Stamp as BStamp, Big as BBig, Burst as BBurst, Corners as BCorners, CountBadge as BCountBadge, Alarm as BAlarm, DarkSlam as BDarkSlam, Gap as BGap, Num as BNum, Crack as BCrack, Flip as BFlip, swoop as bswoop };
