@@ -8,13 +8,15 @@ const css = `
 @font-face{font-family:DecoBoku;src:url(${staticFile("fonts/deco/YujiBoku-Regular.ttf")});}
 @font-face{font-family:DecoSyuku;src:url(${staticFile("fonts/deco/YujiSyuku-Regular.ttf")});}
 @font-face{font-family:DecoAntique;src:url(${staticFile("fonts/deco/ZenAntique-Regular.ttf")});}
+@font-face{font-family:DecoKouzan;src:url(${staticFile("fonts/deco/KouzanMouhituFontOTF.otf")});}
+@font-face{font-family:DecoShipAnt;src:url(${staticFile("fonts/deco/ShipporiAntiqueB1-Regular.ttf")});}
 @font-face{font-family:DecoDela;src:url(${staticFile("fonts/deco/DelaGothicOne-Regular.ttf")});}
 `;
 
 // 共通の影：字のまわりに黒くやわらかいにじみ（参考で測定：字から約36px・背景の約25%暗く）
 export const SOFT_SHADOW = "drop-shadow(0 0 8px rgba(0,0,0,0.6)) drop-shadow(0 0 22px rgba(0,0,0,0.55)) drop-shadow(0 0 44px rgba(0,0,0,0.45))";
 // かすれ：字のふちを少しガタガタにする（筆っぽい極太ゴシック）
-export const ROUGH = <svg width="0" height="0" style={{ position: "absolute" }}><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="5" /></filter><filter id="brush"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.12" numOctaves="3" seed="7" /><feDisplacementMap in="SourceGraphic" scale="9" /></filter></svg>;
+export const ROUGH = <svg width="0" height="0" style={{ position: "absolute" }}><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="5" /></filter><filter id="dry"><feTurbulence type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="11" /><feDisplacementMap in="SourceGraphic" scale="4" /></filter><filter id="brush"><feTurbulence type="fractalNoise" baseFrequency="0.035 0.12" numOctaves="3" seed="7" /><feDisplacementMap in="SourceGraphic" scale="9" /></filter></svg>;
 
 // ---- ひび割れ：字を直線で割って、かけらを少しずらし、割れ目に暗い線を入れる ----
 type P = [number, number];
@@ -96,17 +98,15 @@ export const DecoTest: React.FC = () => {
         <Center y={1000}><div style={plain("DecoReggae", 206, { letterSpacing: -6, WebkitTextStroke: "3px #fff" })}>即ブロック</div></Center>
         <Center y={1222}><div style={plain("DecoMplusBlack", 92, {letterSpacing:-2})}>みたいな人がいる</div></Center>
       </>}
-      {f === 4 && <>
-        {/* S-D 筆のバンバン：Dela Gothic One をななめにして、横に流れるかすれで筆らしくする */}
-        <div style={{ position: "absolute", left: 300, top: 1040, ...plain("DecoDela", 165, { transform: "skewX(-12deg) scaleX(0.92)", letterSpacing: -10 }) }}><span style={{ filter: "url(#brush)" }}>バンバン</span></div>
+      {f >= 4 && f <= 6 && (() => { const C = [["DecoSyuku",10,-8],["DecoSyuku",12,-6],["DecoShipAnt",10,0]][f - 4] as [string, number, number]; return <>
+        <div style={{ position: "absolute", left: 300, top: 1040, ...plain(C[0], 170, { WebkitTextStroke: `${C[1]}px #fff`, paintOrder: "stroke", transform: `skewX(${C[2]}deg)`, letterSpacing: -4, filter: "drop-shadow(0 0 6px rgba(0,0,0,.85)) drop-shadow(0 0 20px rgba(0,0,0,.75)) drop-shadow(0 0 40px rgba(0,0,0,.5))" }) }}><span style={{ filter: "url(#dry)" }}>バンバン</span></div>
         <div style={{ position: "absolute", left: 470, top: 1225, ...plain("DecoMplusBlack", 66) }}>上がります</div>
-      </>}
-      {f === 5 && <>
-        {/* S-E 筆っぽい極太ゴシック：Zen Antique（太い毛筆風の明朝寄り）を少しだけ太らせ、ふちをかすれさせる */}
-        <Center y={880}><div style={plain("DecoAntique", 96, { WebkitTextStroke: "4px #fff", paintOrder: "stroke" })}><span style={{ filter: "url(#rough)" }}>あったりまえに</span></div></Center>
-        <Center y={1010}><div style={plain("DecoAntique", 180, { WebkitTextStroke: "7px #fff", paintOrder: "stroke", letterSpacing: -6 })}><span style={{ filter: "url(#brush)" }}>信頼なんて</span></div></Center>
-        <Center y={1215}><div style={plain("DecoAntique", 180, { WebkitTextStroke: "7px #fff", paintOrder: "stroke", letterSpacing: -6 })}><span style={{ filter: "url(#brush)" }}>されない</span></div></Center>
-      </>}
+      </>; })()}
+      {f >= 7 && f <= 9 && (() => { const C = [["DecoShipAnt",8,-3],["DecoShipAnt",11,-3],["DecoSyuku",16,-6]][f - 7] as [string, number, number]; return <>
+        <Center y={880}><div style={plain(C[0], 96, { WebkitTextStroke: `${C[1] * 0.55}px #fff`, paintOrder: "stroke" })}>あったりまえに</div></Center>
+        <Center y={1010}><div style={plain(C[0], 176, { WebkitTextStroke: `${C[1]}px #fff`, paintOrder: "stroke", transform: `skewX(${C[2]}deg)`, letterSpacing: -4 })}><span style={{ filter: "url(#dry)" }}>信頼なんて</span></div></Center>
+        <Center y={1195}><div style={plain(C[0], 176, { WebkitTextStroke: `${C[1]}px #fff`, paintOrder: "stroke", transform: `skewX(${C[2]}deg)`, letterSpacing: -4 })}><span style={{ filter: "url(#dry)" }}>されない</span></div></Center>
+      </>; })()}
     </AbsoluteFill>
   );
 };

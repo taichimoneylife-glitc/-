@@ -501,7 +501,7 @@ export const RemotionRoot: React.FC = () => {
       />
       <Composition id="TaichiFxDemo" component={TaichiFxDemo} durationInFrames={TFX_FRAMES} fps={FPS} width={1080} height={1920} />
       <Composition id="TaichiMotionBookStill" component={TaichiMotionBookStill} durationInFrames={MOTIONBOOK_PAGES} fps={FPS} width={1080} height={1920} />
-      <Composition id="DecoTest" component={DecoTest} durationInFrames={6} fps={30} width={1080} height={1920} />
+      <Composition id="DecoTest" component={DecoTest} durationInFrames={10} fps={30} width={1080} height={1920} />
       <Composition id="TaichiMotionBook" component={TaichiMotionBook} durationInFrames={MOTIONBOOK_FRAMES} fps={FPS} width={1080} height={1920} />
     </>
   );
