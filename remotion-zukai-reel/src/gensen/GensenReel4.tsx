@@ -35,6 +35,7 @@ const FLOOR = 1140;
 
 // ── 小道具 ──
 const IO = Easing.inOut(Easing.cubic);
+const lin01 = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 const eo = (x: number) => Easing.out(Easing.cubic)(Math.max(0, Math.min(1, x)));
 const ez = (t: number, a: number, b: number, from: number, to: number, e = EXPO) => interpolate(t, [a, b], [from, to], { ...clamp, easing: e });
 const popK = (t: number, at: number, d = 11, s = 150) => (t < at ? 0 : spr(F(t), at, d, s));
@@ -666,7 +667,7 @@ const PANELS4: Panel[] = [
 ];
 const STOPS4: Stop[] = [
   { id: "p1", trans: 0 }, { id: "p2", trans: 26.6, kind: "fast" }, { id: "p3", trans: 31.95, kind: "kick" }, { id: "p4", trans: 40.2, kind: "fast" },
-  { id: "p5", trans: 45.05, kind: "kick" }, { id: "p6", trans: 57.3, kind: "fast" }, { id: "p7", trans: 61.75, kind: "kick" },
+  { id: "p5", trans: 45.05, kind: "kick" }, { id: "p6", trans: 57.3, kind: "fast" }, { id: "p7", trans: 61.75, kind: "kick" }, { id: "__map", trans: 68.6, scale: 0.27 },
 ];
 const LINKS4: [string, string][] = PANELS4.slice(1).map((p, i) => [PANELS4[i].id, p.id]);
 const BODY4: Record<string, React.FC> = { p1: P1, p2: P2, p3: P3, p4: P4, p5: P5, p6: P6, p7: P7 };
@@ -691,19 +692,68 @@ const SAFE4 = 0.9, SAFE_X4 = 540 - 540 * 0.9, SAFE_Y4 = 300 - 280 * 0.9;
 const STEP_S4 = 0.6;
 const World: React.FC = () => {
   const t = useT();
-  if (t < WH0 || t > 69.2) return null;
+  if (t < WH0) return null;
   const w = whip(t);
-  const leave = ez(t, 68.55, 68.85, 0, 1, IO);
+  const leave = 0;
   return <div style={{ position: "absolute", inset: 0, transform: `translateY(${1920 * (1 - w) - 1920 * leave}px)` }}>
     <MapBoard streaks panels={PANELS4} stops={STOPS4} links={LINKS4} paper={{ background: A2.bg, backgroundImage: "repeating-linear-gradient(transparent 0 62px, rgba(176,146,60,0.22) 62px 64px)" }}>
       {(id) => { const C = BODY4[id]; const body = <div style={{ position: "absolute", inset: 0, transform: `translate(${SAFE_X4}px, ${SAFE_Y4}px) scale(${SAFE4})`, transformOrigin: "0 0" }}><C /></div>; return PUNCH4[id] ? <Camera keys={PUNCH4[id]}>{body}</Camera> : <AbsoluteFill>{body}</AbsoluteFill>; }}
     </MapBoard>
-    <div style={{ position: "absolute", left: 0, top: 0, transform: `scale(${STEP_S4})`, transformOrigin: "0 0" }}><Stepper labels={["基礎控除", "扶養", "生命保険", "確認"]} steps={[20.22, 32.3, 45.42, 62.12]} x={560 / STEP_S4} y={140 / STEP_S4} color={RED} /></div>
+    <div style={{ position: "absolute", left: 0, top: 0, transform: `scale(${STEP_S4})`, transformOrigin: "0 0", opacity: 1 - ez(t, 68.5, 68.8, 0, 1) }}><Stepper labels={["基礎控除", "扶養", "生命保険", "確認"]} steps={[20.22, 32.3, 45.42, 62.12]} x={560 / STEP_S4} y={140 / STEP_S4} color={RED} /></div>
     <Chara4 />
   </div>;
 };
 
-const End: React.FC = () => { const t = useT(); if (t < 68.5) return null; return <><Paper bg="#FBF6D8" /><Closing t={t} /></>; };
+// ── 最後：地図を全部見せて保存 → プロフィール → フォローのボタンを押す ──
+const Bookmark: React.FC<{ t: number; at: number }> = ({ t, at }) => {
+  if (t < at) return null;
+  const y = dropY(t, at, 700), sq = squash(t, at + 0.3, 0.2);
+  return <div style={{ position: "absolute", left: 790, top: 290 + y, width: 200, transform: `scale(${1 + sq}, ${1 - sq})`, transformOrigin: "50% 100%" }}>
+    <svg width={200} height={254} viewBox="0 0 220 280"><path d="M 30 20 Q 30 6 44 6 L 176 6 Q 190 6 190 20 L 190 266 L 110 204 L 30 266 Z" fill={GOLD} stroke={INK} strokeWidth={12} strokeLinejoin="round" /></svg>
+  </div>;
+};
+const FollowBtn: React.FC<{ t: number }> = ({ t }) => {
+  const at = FOL - 0.2; if (t < at) return null;
+  const k = popK(t, at, 10, 170), done = t >= FOL + 0.75;
+  const press = t >= FOL + 0.6 && t < FOL + 0.75 ? 0.9 : 1;
+  return <div style={{ position: "absolute", left: 400, top: 800, width: 560, height: 130, transform: `scale(${k * press})`, borderRadius: 30, background: done ? "#fff" : "#3B82F6", border: `7px solid ${INK}`, boxShadow: `0 10px 0 ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 64, color: done ? INK : "#fff" }}>{done ? "フォロー中 ✓" : "フォローする"}</div>;
+};
+const TaichiEnd: React.FC<{ t: number; amp: number }> = ({ t, amp }) => {
+  if (t < 70.7) return null;
+  const en = eo((t - 70.7) / 0.35);
+  const cheer = t >= FOL + 0.75;
+  const pose = cheer ? "full_thumbs_up" : amp > 0.45 ? "full_talk_open" : amp > 0.18 ? "full_talk_mid" : "full_talk_closed";
+  const p = spr(F(t), cheer ? FOL + 0.75 : 70.7, 7, 260);
+  return <div style={{ position: "absolute", left: 210, top: 1345 + (1 - en) * 700 - amp * 14, transform: `translate(-50%,-100%) scaleY(${0.85 + 0.15 * p}) scaleX(${1.1 - 0.1 * p})`, transformOrigin: "50% 100%" }}>
+    <div style={{ position: "absolute", left: "50%", bottom: -12, width: 200, height: 30, marginLeft: -100, borderRadius: "50%", background: "rgba(0,0,0,0.18)" }} />
+    <Pic n={`taichi_${pose}`} h={440} style={{ position: "relative" }} />
+  </div>;
+};
+const End: React.FC<{ amp: number }> = ({ amp }) => {
+  const t = useT(); if (t < 68.6) return null;
+  const dim = ez(t, 70.8, 71.1, 0, 0.82);
+  const prof = eo(lin01(t, 70.9, 71.3));
+  const tap = FOL + 0.6;
+  return <>
+    <div style={{ position: "absolute", inset: 0, background: "#FBF6D8", opacity: dim }} />
+    {t < 70.9 ? <>
+      <Bookmark t={t} at={68.95} />
+      <Pop t={t} at={69.5} x={430} y={360}><div style={{ background: "#fff", border: `7px solid ${INK}`, borderRadius: 22, padding: "8px 34px", ...K, fontSize: 56, color: INK, boxShadow: `7px 9px 0 ${INK}`, whiteSpace: "nowrap" }}>3つの確認ポイント</div></Pop>
+      <Pop t={t} at={70.36} x={540} y={1180}><div style={{ background: GRN, border: `7px solid ${INK}`, borderRadius: 22, padding: "6px 34px", ...K, fontSize: 64, color: "#fff", boxShadow: `7px 9px 0 ${INK}`, whiteSpace: "nowrap", transform: "rotate(-3deg)" }}>保存して 見返してね</div></Pop>
+    </> : null}
+    {prof > 0 ? <div style={{ position: "absolute", left: 90, top: 380, width: 900, transform: `translateY(${(1 - prof) * 120}px) rotate(-1deg)`, opacity: prof }}>
+      <div style={{ width: 900, height: 330, borderRadius: 16, overflow: "hidden", background: "#fff", border: `6px solid ${INK}`, boxShadow: `8px 10px 0 ${INK}` }}><img src={staticFile("cta_common/igprofile.jpg")} style={{ width: 888, display: "block" }} /></div>
+    </div> : null}
+    <FollowBtn t={t} />
+    {t >= FOL ? (() => { const q = eo(lin01(t, FOL, FOL + 0.35)); const d = t < tap ? (1 - q) * 120 + Math.sin((t - FOL) * 14) * 6 : Math.max(0, 1 - (t - tap) / 0.15) * 0;
+      const gone = t > tap + 0.5 ? eo((t - tap - 0.5) / 0.3) : 0;
+      return <div style={{ position: "absolute", left: 780, top: 900 + d + gone * 400, opacity: q * (1 - gone) }}>
+        <svg width={120} height={160} viewBox="0 0 90 120" style={{ overflow: "visible" }}><path d="M 18 8 Q 18 0 26 0 Q 34 0 34 8 L 34 50 L 62 54 Q 76 58 74 72 L 68 108 L 22 108 L 6 70 Q 2 60 12 58 L 18 62 Z" fill="#FCE3C8" stroke={INK} strokeWidth={6} strokeLinejoin="round" /></svg></div>; })() : null}
+    <Sparks t={t} at={FOL + 0.75} x={680} y={865} c={GOLD} n={14} r={330} />
+    {t >= FOL + 1.0 ? <Pop t={t} at={FOL + 1.0} x={680} y={1160}><div style={{ ...K, fontSize: 50, color: "#fff", background: GRN, border: `6px solid ${INK}`, borderRadius: 20, padding: "4px 26px", whiteSpace: "nowrap", boxShadow: `0 8px 0 ${INK}` }}>下のボタンから フォロー</div></Pop> : null}
+    <TaichiEnd t={t} amp={amp} />
+  </>;
+};
 
 const capO = (t: number) => interpolate(t, [TR, TR + 0.25], [0, 1], clamp) * interpolate(t, [FOL - 0.15, FOL + 0.05], [1, 0], clamp);
 const CapBox: React.FC = () => { const t = useT(); const o = capO(t); return o > 0 ? <div style={{ position: "absolute", left: 80, width: 770, top: 1360, height: 140, borderRadius: 40, background: CREAM, boxShadow: "0 8px 24px rgba(90,70,20,0.12)", opacity: o }} /> : null; };
@@ -746,7 +796,7 @@ export const GensenReel4: React.FC = () => {
     </div> : null}
     <Taichi t={t} amp={amp} />
     <World />
-    <End />
+    <End amp={amp} />
     <Speed t={t} />
     <CapBox />
     <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "80px 1372px", transform: "scale(0.82)", opacity: capO(t) }}><TypeCap subs={SUBS} end={GS4_END} from={TR} top={1372} /></div>
