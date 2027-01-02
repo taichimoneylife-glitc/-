@@ -150,7 +150,7 @@ const slideR = (f: number, a: number): { style: React.CSSProperties; hblur: numb
   const i = Math.min(k, 5);
   return { style: { opacity: R_OP[i], transform: `translateX(${R_X[i]}px)` }, hblur: R_BLUR[i] };
 };
-export const DODON = [14, 19]; // 解説します の出始めから何コマ目に「ドン」「ドン」か（効果音もここに合わせる）
+export const DODON = [14, 18]; // u22 の2打は0.115秒差（約3.5コマ） // 解説します の出始めから何コマ目に「ドン」「ドン」か（効果音もここに合わせる）
 const PUNCH = [1, 1.16, 1.1, 1.03, 1];
 const punch = (k: number) => {
   let sc = 1;
