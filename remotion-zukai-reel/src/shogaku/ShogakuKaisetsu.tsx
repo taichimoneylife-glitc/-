@@ -5,57 +5,77 @@ import { MINCHO, minchoCss } from "../components/mincho";
 // ════════════════════════════════════════════════════════════════════
 //  奨学金：実写トーク「ってことで今回は奨学金の基本的な全体像について解説します」（4.63秒）
 //  v1：キャップカットの参考（白の明朝・パッと切り替え）
-//  v2（1/2）：トークリールの型（references/talk-reel-telop.md）から中身に合うものだけ
-//   ・ふつうの白は1コマ空けて約4コマでふわっと出る（少し大きめ・ぼけ→くっきり）
-//   ・「ってことで」は合いの手なのでパッと
-//   ・「奨学金」は黄（金）、「奨学金の／基本的な」は行を積み上げる
-//   ・「全体像」は白い箱に黒字
+//  v2：トークリールの型から（ふわっと・積み上げ・金・白い箱）
+//  v3（1/2）：のり先生の出方（references/talk-reel-telop.md「テロップの出方」60fpsで測った値）に合わせる
+//   ・前のテロップはパッと消える（消える動きなし）
+//   ・ってことで＝B パッと／今回は・解説します＝A ぼかしフェード（約4コマ空白→約3コマでくっきり）
+//   ・奨学金の＝F 光って出る（黄の字に強い光→約5コマで光が引く）
+//   ・基本的な＝E 下の行が2倍くらいの大きさ・ぼけから縮んで約3コマで定位置（上の行は動かない）
+//   ・全体像＝C 白い箱ごとぼけて出て約3コマでくっきり、「について」はAで続く
+//  効果音は入れない（1/2 たいちさん）
 //  実写 public/private/shogaku-kaisetsu.mp4 は個人素材なので GitHub に入れない
 // ════════════════════════════════════════════════════════════════════
 const END = 4.63;
 const Y = 1245; // 1行のときの字の中心
 const SH = "4px 5px 10px rgba(0,0,0,0.85), 0 0 20px rgba(0,0,0,0.5)";
-// 金の字：後ろに影つきのこげ茶の字、上にグラデの字を重ねる（透明な字に影をつけると中が濁るため）
-const Gold: React.FC<{ children: string }> = ({ children }) => (
-  <span style={{ position: "relative", display: "inline-block" }}>
-    <span style={{ color: "#6B4300", WebkitTextStroke: "6px #6B4300", textShadow: SH }}>{children}</span>
-    <span style={{ position: "absolute", left: 0, top: 0, textShadow: "none", background: "linear-gradient(180deg, #FFF8C2 10%, #FFE14A 50%, #F0B320 90%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{children}</span>
-  </span>
-);
+const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
+const T = { kimi: 0.66, shogaku: 1.27, kihon: 2.03, zentai: 2.64, kaisetsu: 3.78 };
+const F = (t: number) => Math.round(t * 30);
 
-// ふわっと出る：at の1コマあとから4コマ
-const fadeIn = (t: number, at: number) => {
-  const p = interpolate(t, [at + 1 / 30, at + 5 / 30], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  return { opacity: p, transform: `scale(${1.06 - 0.06 * p})`, filter: `blur(${(1 - p) * 6}px)` };
+// A. ぼかしフェード：a の3コマ前に前のテロップが消え、a+1コマから3コマでくっきり（空白は約4コマ）
+const fadeA = (f: number, a: number): React.CSSProperties => {
+  const p = interpolate(f, [F(a) + 1, F(a) + 4], [0, 1], cl);
+  return { opacity: p, filter: `blur(${(1 - p) * 10}px)` };
+};
+const GAP = 3; // A の前の空白（コマ）
+
+// C. 白い箱：箱ごとぼけて出て3コマでくっきり
+const boxC = (f: number, a: number): React.CSSProperties => {
+  const p = interpolate(f, [F(a), F(a) + 3], [0, 1], cl);
+  return { opacity: 0.35 + 0.65 * p, filter: `blur(${(1 - p) * 8}px)` };
+};
+
+// E. 下の行：2倍・ぼけから縮んで3コマで定位置
+const zoomE = (f: number, a: number): React.CSSProperties => {
+  const p = interpolate(f, [F(a), F(a) + 3], [0, 1], cl);
+  return { opacity: 0.4 + 0.6 * p, transform: `scale(${2 - p})`, filter: `blur(${(1 - p) * 9}px)` };
+};
+
+// F. 光って出る：字は1コマで出て、まわりの光が5コマで引く
+const Glow: React.FC<{ f: number; a: number; children: string }> = ({ f, a, children }) => {
+  const p = interpolate(f, [F(a), F(a) + 1], [0, 1], cl);
+  const g = interpolate(f, [F(a), F(a) + 5], [1, 0.12], cl);
+  return <span style={{ position: "relative", display: "inline-block", opacity: p }}>
+    <span style={{ color: "#6B4300", WebkitTextStroke: "6px #6B4300", textShadow: `0 0 ${10 + 30 * g}px rgba(255,245,170,${g}), 0 0 ${30 + 60 * g}px rgba(255,225,80,${g}), 0 0 ${60 + 80 * g}px rgba(255,210,60,${0.8 * g}), ${SH}` }}>{children}</span>
+    <span style={{ position: "absolute", left: 0, top: 0, textShadow: "none", background: "linear-gradient(180deg, #FFF8C2 10%, #FFE14A 50%, #F0B320 90%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{children}</span>
+  </span>;
 };
 
 const Row: React.FC<{ y: number; fs: number; style?: React.CSSProperties; children: React.ReactNode }> = ({ y, fs, style, children }) => (
   <div style={{ position: "absolute", left: 0, width: 1080, top: y - fs * 0.6, textAlign: "center", fontFamily: MINCHO, fontWeight: 900, fontSize: fs, lineHeight: 1.2, color: "#fff", whiteSpace: "nowrap", textShadow: SH, ...style }}>{children}</div>
 );
 
-const T = { kimi: 0.66, shogaku: 1.27, kihon: 2.03, zentai: 2.64, kaisetsu: 3.78 };
-
 export const SHOGAKU_KAISETSU_FRAMES = Math.round(END * 30);
 export const ShogakuKaisetsu: React.FC = () => {
-  const t = useCurrentFrame() / 30;
+  const f = useCurrentFrame();
+  const t = f / 30;
   let body: React.ReactNode = null;
-  if (t < T.kimi) body = <Row y={Y} fs={137}>ってことで</Row>;
-  else if (t < T.shogaku) body = <Row y={Y} fs={137} style={fadeIn(t, T.kimi)}>今回は</Row>;
+  if (f < F(T.kimi) - GAP) body = <Row y={Y} fs={137}>ってことで</Row>; // B パッと
+  else if (f < F(T.kimi)) body = null; // A の前の空白
+  else if (t < T.shogaku) body = <Row y={Y} fs={137} style={fadeA(f, T.kimi)}>今回は</Row>;
   else if (t < T.zentai) {
     const two = t >= T.kihon;
-    const y1 = two ? Y - 80 : Y;
     body = <>
-      <Row y={y1} fs={150} style={t < T.kihon ? fadeIn(t, T.shogaku) : undefined}><Gold>奨学金</Gold><span style={{ fontSize: 137 }}>の</span></Row>
-      {two ? <Row y={Y + 90} fs={122} style={fadeIn(t, T.kihon)}>基本的な</Row> : null}
+      <Row y={two ? Y - 80 : Y} fs={150}><Glow f={f} a={T.shogaku}>奨学金</Glow><span style={{ fontSize: 137 }}>の</span></Row>
+      {two ? <Row y={Y + 90} fs={122} style={zoomE(f, T.kihon)}>基本的な</Row> : null}
     </>;
-  } else if (t < T.kaisetsu) {
-    // 全体像：白い箱に黒字はパッと、「について」はふわっと
-    const p = fadeIn(t, T.zentai);
+  } else if (f < F(T.kaisetsu) - GAP) {
     body = <Row y={Y} fs={118} style={{ textShadow: "none" }}>
-      <span style={{ display: "inline-block", background: "#fff", color: "#111", padding: "0 14px", marginRight: 10, lineHeight: 1.15, boxShadow: "4px 6px 12px rgba(0,0,0,0.5)" }}>全体像</span>
-      <span style={{ display: "inline-block", textShadow: SH, ...p }}>について</span>
+      <span style={{ display: "inline-block", background: "#fff", color: "#111", padding: "0 14px", marginRight: 10, lineHeight: 1.15, boxShadow: "4px 6px 12px rgba(0,0,0,0.5)", ...boxC(f, T.zentai) }}>全体像</span>
+      <span style={{ display: "inline-block", textShadow: SH, ...fadeA(f, T.zentai + 2 / 30) }}>について</span>
     </Row>;
-  } else body = <Row y={Y} fs={137} style={fadeIn(t, T.kaisetsu)}>解説します</Row>;
+  } else if (f < F(T.kaisetsu)) body = null;
+  else body = <Row y={Y} fs={137} style={fadeA(f, T.kaisetsu)}>解説します</Row>;
   return <AbsoluteFill style={{ backgroundColor: "#000" }}>
     <style>{minchoCss}</style>
     <OffthreadVideo src={staticFile("private/shogaku-kaisetsu.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />
