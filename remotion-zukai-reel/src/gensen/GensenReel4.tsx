@@ -562,7 +562,7 @@ const P3: React.FC = () => {
           <div style={{ ...K, fontSize: 38, color: BINK, whiteSpace: "nowrap" }}>{lab}</div>
         </div></BFlip> : null;
       })}
-      <At at={36.2} until={37.4} x={560} y={1200} mode="slam"><BStamp size={46}>人数 合ってる？</BStamp></At>
+      <At at={36.2} until={37.4} x={500} y={1200} mode="slam"><BStamp size={44}>人数 合ってる？</BStamp></At>
       <At at={37.9} x={840} y={1150} mode="spring"><Img4 n="gs_kid_small" s={190} /></At>
       <At at={38.3} x={120} y={1200} mode="slam"><BBig bg="#fff" fg={RED} size={44}>16歳未満も 忘れずに</BBig></At>
     </>
@@ -573,14 +573,14 @@ const P3: React.FC = () => {
 const P4: React.FC = () => (
   <>
     <BHead at={40.56} tag="注意" title={<>夫婦<span style={{ color: RED }}>どちらにも</span>ない</>} />
-    {([[70, 40.8, "gs_husband_form", "夫の票", 41.7, "#CDEBD3"], [560, 41.1, "gs_wife_form", "妻の票", 42.3, "#F9CDC3"]] as const).map(([x, at, n, lab, xat, bg], i) => (
+    {([[70, 40.8, "gs_husband_form", "夫の票", 41.7, "#CDEBD3"], [540, 41.1, "gs_wife_form", "妻の票", 42.3, "#F9CDC3"]] as const).map(([x, at, n, lab, xat, bg], i) => (
       <React.Fragment key={n}>
-        <At at={at} x={x} y={440} mode="spring"><div style={{ width: 450, height: 620, background: "#fff", border: `6px solid ${BINK}`, borderRadius: 26, boxShadow: `8px 10px 0 ${BINK}`, overflow: "hidden", transform: `rotate(${i ? 1.5 : -1.5}deg)` }}>
+        <At at={at} x={x} y={440} mode="spring"><div style={{ width: 430, height: 620, background: "#fff", border: `6px solid ${BINK}`, borderRadius: 26, boxShadow: `8px 10px 0 ${BINK}`, overflow: "hidden", transform: `rotate(${i ? 1.5 : -1.5}deg)` }}>
           <div style={{ height: 80, background: bg, borderBottom: `5px solid ${BINK}`, ...K, fontSize: 42, color: BINK, display: "flex", alignItems: "center", justifyContent: "center" }}>{lab}</div>
           <div style={{ display: "flex", justifyContent: "center", paddingTop: 10 }}><Img4 n={n} s={360} /></div>
           <div style={{ margin: "0 30px", height: 70, border: `5px dashed ${RED}`, borderRadius: 14, ...K, fontSize: 32, color: RED, display: "flex", alignItems: "center", justifyContent: "center" }}>扶養の欄：空っぽ</div>
         </div></At>
-        <At at={xat} x={x + 250} y={560} mode="slam"><div style={{ ...K, fontSize: 200, color: RED, WebkitTextStroke: "14px #fff", paintOrder: "stroke fill", lineHeight: 1 }}>✕</div></At>
+        <At at={xat} x={x + 210} y={560} mode="slam"><div style={{ ...K, fontSize: 200, color: RED, WebkitTextStroke: "14px #fff", paintOrder: "stroke fill", lineHeight: 1 }}>✕</div></At>
       </React.Fragment>
     ))}
     <BAlarm at={43.54} until={45.1} x={880} y={330} />
@@ -616,7 +616,7 @@ const P5: React.FC = () => (
     <At at={47.75} until={55.2} x={70} y={770} mode="slam"><BStamp c={BG4} bg="#EEF8F0" size={50}>2026年〜</BStamp></At>
     <At at={48.4} until={55.2} x={60} y={870} mode="spring"><Img4 n="gs_parent_teen" s={340} /></At>
     <At at={49.2} until={55.2} x={440} y={900} mode="pop"><div style={{ background: "#fff", border: `5px solid ${BINK}`, borderRadius: 20, padding: "14px 26px", ...K, fontSize: 42, color: BINK, textAlign: "center", lineHeight: 1.35, boxShadow: `6px 8px 0 ${BINK}`, whiteSpace: "nowrap" }}><span style={{ color: RED }}>23歳未満</span>の子どもなどを<br />扶養している人</div></At>
-    <At at={51.94} until={55.2} x={430} y={1120} mode="drop"><BTag c={GOLDD} size={34}>死亡保障など 一般生命保険料控除の上限</BTag></At>
+    <At at={51.94} until={55.2} x={400} y={1120} mode="drop"><BTag c={GOLDD} size={30}>死亡保障など 一般生命保険料控除の上限</BTag></At>
     <At at={55.3} x={150} y={790} mode="drop"><BTag c={GOLDD} size={38}>一般生命保険料控除の上限</BTag></At>
     <Gauge at={55.42} up={56.2} y={820} />
     <At at={56.9} x={120} y={1200} mode="slam"><BBig bg="#fff" fg={BG4} size={64}>上限 6万円に アップ</BBig></At>
@@ -646,7 +646,7 @@ const P7: React.FC = () => (
   <>
     <BHead at={62.12} tag="もしも" title={<>おかしいなと<span style={{ color: RED }}>思ったら</span></>} />
     <At at={62.3} x={60} y={420} mode="spring"><Img4 n="gs_worker_ask" s={330} /></At>
-    <At at={63.6} x={420} y={520} mode="slam"><BBig bg="#fff" fg={BINK} size={56}>① まずは 会社に確認</BBig></At>
+    <At at={63.6} x={400} y={520} mode="slam"><BBig bg="#fff" fg={BINK} size={50}>① まずは 会社に確認</BBig></At>
     <Arrow at={65.04} x1={540} y1={760} x2={540} y2={860} color={BINK} />
     <At at={65.1} x={600} y={780} mode="drop"><BTag c={RED} size={34}>払い過ぎていたら</BTag></At>
     <At at={65.4} x={60} y={880} mode="spring"><Img4 n="gs_worker_laptop" s={320} /></At>
