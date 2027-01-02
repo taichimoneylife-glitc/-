@@ -65,7 +65,8 @@ const Row: React.FC<{ y: number; fs: number; style?: React.CSSProperties; childr
 );
 
 export const SHOGAKU_KAISETSU_FRAMES = Math.round(END * 30);
-export const ShogakuKaisetsu: React.FC = () => {
+// telopOnly：テロップだけ（背景透明）。キャップカットで実写に重ねる用（ProRes 4444 の .mov で書き出す）
+export const ShogakuKaisetsu: React.FC<{ telopOnly?: boolean }> = ({ telopOnly = false }) => {
   const f = useCurrentFrame();
   const t = f / 30;
   let body: React.ReactNode = null;
@@ -85,9 +86,9 @@ export const ShogakuKaisetsu: React.FC = () => {
     </Row>;
   } else if (f < F(T.kaisetsu)) body = null;
   else body = <Row y={Y} fs={137} style={moveIn(f, T.kaisetsu, -1, 40, 1, 3)}>解説します</Row>;
-  return <AbsoluteFill style={{ backgroundColor: "#000" }}>
+  return <AbsoluteFill style={{ backgroundColor: telopOnly ? "transparent" : "#000" }}>
     <style>{minchoCss}</style>
-    <OffthreadVideo src={staticFile("private/shogaku-kaisetsu.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />
+    {telopOnly ? null : <OffthreadVideo src={staticFile("private/shogaku-kaisetsu.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />}
     {body}
   </AbsoluteFill>;
 };

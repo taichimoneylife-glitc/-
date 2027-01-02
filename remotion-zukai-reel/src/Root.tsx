@@ -200,6 +200,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="ShogakuReel" component={ShogakuReel} durationInFrames={SHOGAKU_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ShogakuHook" component={ShogakuHook} durationInFrames={SHOGAKU_HOOK_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ShogakuKaisetsu" component={ShogakuKaisetsu} durationInFrames={SHOGAKU_KAISETSU_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="ShogakuKaisetsuTelop" component={ShogakuKaisetsu} defaultProps={{ telopOnly: true }} durationInFrames={SHOGAKU_KAISETSU_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Kyoiku3Pop8" component={Kyoiku3Pop8} durationInFrames={K3POP8_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Kyoiku3Pop6" component={Kyoiku3Pop6} durationInFrames={K3POP6_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="Kyoiku3Pop5" component={Kyoiku3Pop5} durationInFrames={K3POP5_FRAMES} fps={30} width={1080} height={1920} />
