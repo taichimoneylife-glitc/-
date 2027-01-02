@@ -25,11 +25,13 @@ const END = 4.63;
 // たいちさんはあご≈1055・眉〜あご≈245 → 字の上を約1130にする。1行目の位置は動かさず、2行目は下に足す
 const TOP = 1130;
 const Y = TOP + 62; // 1行のときの字の中心（字の大きさ約120px）
-const XS = -50; // マイク（右）を避けて少し左へ
+const XS = -90; // マイク（右）を避けて少し左へ
 const GOTH = "TkGoth";
 const gothCss = `@font-face{font-family:${GOTH};src:url(${staticFile("fonts/deco/MPLUS1p-Black.ttf")});}`;
 // 1/2：白いセーターの上で字が溶けないよう、字のすぐ周りに濃い黒のにじみを足した（のり先生まとめ①）
-const SH = "0 0 6px rgba(0,0,0,0.7), 0 0 18px rgba(0,0,0,0.6), 0 0 42px rgba(0,0,0,0.5)";
+// v8（1/2 たいちさん）：キャップカットの設定に合わせる＝字「セリフ太字」＋シャドウ 不透明度90%・ぼかし20
+//  セリフ太字＝Noto Serif JP 900 とほぼ同じ形（たいちさんの動画「10%を超えて」と照合 0.85〜0.94）
+const SH = "3px 4px 14px rgba(0,0,0,0.9)";
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 export const T = { kimi: 0.66, shogaku: 1.27, kihon: 2.03, zentai: 2.64, kaisetsu: 3.78 };
 const F = (t: number) => Math.round(t * 30);
@@ -90,7 +92,7 @@ const glowD6 = (f: number, a: number) => {
   const i = Math.min(k, 5);
   return { hide: false, blur: D6_BLUR[i], glow: D6_GLOW[i], sh: D6_SHADOW[i] };
 };
-const shadowA = (sa: number) => `0 0 6px rgba(0,0,0,${0.7 * sa}), 0 0 18px rgba(0,0,0,${0.6 * sa}), 0 0 42px rgba(0,0,0,${0.5 * sa})`;
+const shadowA = (sa: number) => `3px 4px 14px rgba(0,0,0,${0.9 * sa})`;
 const glowShadow = (g: number) => g > 0 ? `0 0 12px rgba(255,248,170,${g}), 0 0 30px rgba(255,236,110,${g}), 0 0 60px rgba(255,220,80,${0.8 * g})` : "";
 const joinSh = (...xs: string[]) => xs.filter(Boolean).join(", ") || "none";
 // ★辞典 D7「下の行が大きい字から縮んで入る」（試作 1/2：のり先生「知ってもらう しかない」を実測）
@@ -202,7 +204,7 @@ const Glow: React.FC<{ f: number; a: number; children: string }> = ({ f, a, chil
 };
 
 const Row: React.FC<{ y: number; fs: number; style?: React.CSSProperties; children: React.ReactNode }> = ({ y, fs, style, children }) => (
-  <div style={{ position: "absolute", left: XS, width: 1080, top: y - fs * 0.6, textAlign: "center", fontFamily: GOTH, fontWeight: 900, fontSize: fs, lineHeight: 1.2, letterSpacing: "-0.02em", color: "#fff", whiteSpace: "nowrap", textShadow: SH, ...style }}>{children}</div>
+  <div style={{ position: "absolute", left: XS, width: 1080, top: y - fs * 0.6, textAlign: "center", fontFamily: MINCHO, fontWeight: 900, fontSize: fs, lineHeight: 1.2, letterSpacing: "0", color: "#fff", whiteSpace: "nowrap", textShadow: SH, ...style }}>{children}</div>
 );
 
 export const SHOGAKU_KAISETSU_FRAMES = Math.round(END * 30);
