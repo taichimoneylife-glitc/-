@@ -1,0 +1,9 @@
+@font-face{font-family:R;src:url(/home/user/-/remotion-zukai-reel/public/fonts/m-plus-rounded-1c-japanese-800-normal.woff2)}
+@font-face{font-family:R;src:url(/home/user/-/remotion-zukai-reel/public/fonts/m-plus-rounded-1c-latin-800-normal.woff2)}
+body{margin:0;width:1080px;height:1920px;position:relative;overflow:hidden;font-family:R;color:#2E2C26;
+background:#FBF4D6 radial-gradient(rgba(176,146,60,.2) 3px,transparent 3.6px);background-size:40px 40px}
+.a{position:absolute}.c{transform:translate(-50%,-50%)}
+.title{left:540px;top:330px;background:#2E9E5B;border:8px solid #2E2C26;border-radius:26px;padding:2px 34px;box-shadow:0 10px 0 #2E2C26;font-size:60px;color:#fff;white-space:nowrap}
+.tag{border:6px solid #2E2C26;border-radius:16px;padding:2px 20px;white-space:nowrap;box-shadow:0 6px 0 #2E2C26;font-size:44px;background:#fff}
+.cap{left:540px;top:1420px;width:880px;background:#fff;border:5px solid #2E2C26;border-radius:22px;text-align:center;font-size:44px;padding:16px 0;line-height:1.35}
+.g{color:#2E9E5B}.r{color:#E5483A}
