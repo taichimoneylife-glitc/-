@@ -295,7 +295,7 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
       {word("源泉徴収票", 1.2, 800, 150, "#fff", 2)}
       <Burst at={0.1} x={540} y={600} c={YEL} n={16} r={420} />
       <Burst at={1.25} x={540} y={820} c={YEL} n={14} r={420} seed={3} />
-      <div style={{ position: "absolute", left: 860 - 130, top: 1130 - 260, width: 260, height: 260, display: "flex", alignItems: "flex-end", justifyContent: "center", transform: `scale(${popK(t, 1.5, 9, 180)}) rotate(${Math.sin(t * 3) * 3}deg)`, transformOrigin: "50% 100%" }}><Pic n="gs_worker_receive" h={240} /></div>
+      <div style={{ position: "absolute", left: 230 - 160, top: 1345 - 300, width: 320, height: 300, display: "flex", alignItems: "flex-end", justifyContent: "center", transform: `scale(${popK(t, 1.5, 9, 180)}) rotate(${Math.sin(t * 3) * 3}deg)`, transformOrigin: "50% 100%" }}><Pic n="gs_worker_receive" h={280} /></div>
     </div>);
   }
   // S1 税金を払い過ぎているかも → 「払い過ぎ」画面いっぱい → ここだけは確認（書式に3つの輪）
@@ -328,14 +328,13 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
   o = win(t, 5.5, 8.18);
   if (o > 0) {
     const s = popK(t, 5.52, 11, 150);
-    const fly = arc(t, 7.3, 0.45, 330, 700, 760, 820, 220);
+    const fly = arc(t, 7.3, 0.45, 210, 720, 560, 920, 240);
     const open = ez(t, 6.9, 7.2, 0, 1) * (1 - ez(t, 7.78, 7.9, 0, 1, Easing.in(Easing.quad)));
     el.push(<div key="s2" style={{ opacity: o }}>
-      <div style={{ position: "absolute", left: 320 - 240, top: 1090 - 480, width: 480, height: 480, display: "flex", alignItems: "flex-end", justifyContent: "center", transform: `scale(${0.5 + 0.5 * s})`, transformOrigin: "50% 100%" }}><Pic n="gs_worker_drawer" h={460} /></div>
-      <div style={{ position: "absolute", left: 760 - 180, top: 1080 - 300, transform: `scale(${popK(t, 5.8)})`, transformOrigin: "50% 100%" }}><Drawer open={open} sq={squash(t, 7.9, 0.12)} /></div>
-      <Dust t={t} at={7.9} x={760} y={1080} w={360} />
-      {t < 7.82 ? <div style={{ position: "absolute", left: t < 7.3 ? 330 : fly.x, top: t < 7.3 ? 700 : fly.y, transform: `translate(-50%,-50%) rotate(${-10 + fly.k * 380}deg) scale(${(t < 7.3 ? popK(t, 6.0) : 1) * (1 - 0.5 * fly.k)})` }}><FormPic w={130} /></div> : null}
-      <Slam t={t} at={7.3} x={700} y={560} rot={-8}><div style={{ background: "#fff", border: `9px solid ${RED}`, borderRadius: 20, padding: "0 26px" }}><BigTxt fs={96}>見ないで</BigTxt></div></Slam>
+      <div style={{ position: "absolute", left: 540 - 260, top: 1080 - 480, width: 520, height: 480, display: "flex", alignItems: "flex-end", justifyContent: "center", transform: `scale(${(0.5 + 0.5 * s) * (1 + squash(t, 7.8, 0.06) + 0 * open)}, ${(0.5 + 0.5 * s) * (1 - squash(t, 7.8, 0.06))})`, transformOrigin: "50% 100%" }}><Pic n="gs_worker_drawer" h={480} /></div>
+      <Dust t={t} at={7.8} x={600} y={1080} w={340} />
+      {t < 7.76 ? <div style={{ position: "absolute", left: t < 7.3 ? 210 : fly.x, top: t < 7.3 ? 720 : fly.y, transform: `translate(-50%,-50%) rotate(${-10 + fly.k * 380}deg) scale(${(t < 7.3 ? popK(t, 6.0) : 1) * (1 - 0.5 * fly.k)})` }}><FormPic w={130} /></div> : null}
+      <Slam t={t} at={7.3} x={770} y={540} rot={-8}><div style={{ background: "#fff", border: `9px solid ${RED}`, borderRadius: 20, padding: "0 26px" }}><BigTxt fs={96}>見ないで</BigTxt></div></Slam>
     </div>);
   }
   // S3 そんな人も多い：首をかしげる人が3人
@@ -371,9 +370,9 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
       {([[300, 12.3, PG, "基礎控除"], [780, 12.72, PK, "生命保険料控除"]] as const).map(([x, at, p, lab], i) => t >= at ? <React.Fragment key={i}>
         <Block3D x={x} bottom={blkB} w={i ? 380 : 300} h={150} p={p} label={lab} fs={44} tf={`translateY(${dropY(t, at, 380)}px) scale(${1 + squash(t, at + 0.3)}, ${1 - squash(t, at + 0.3)})`} seed={i} />
         <Dust t={t} at={at + 0.3} x={x} y={blkB} w={i ? 380 : 300} />
-        {t > at + 0.35 ? <div style={{ position: "absolute", left: x + 10, top: blkB - 225 - (t - at - 0.35) * 20, transform: `translate(-50%,-50%) scale(${spr(F(t), at + 0.35, 8, 220)})`, ...K, fontSize: 90, color: RED, WebkitTextStroke: "10px #fff", paintOrder: "stroke fill" }}>↑</div> : null}
+        {t > at + 0.35 ? <div style={{ position: "absolute", left: x + 10, top: blkB - 195 - (t - at - 0.35) * 20, transform: `translate(-50%,-50%) scale(${spr(F(t), at + 0.35, 8, 220)})`, ...K, fontSize: 90, color: RED, WebkitTextStroke: "10px #fff", paintOrder: "stroke fill" }}>↑</div> : null}
       </React.Fragment> : null)}
-      <Slam t={t} at={12.86} x={540} y={735} rot={-4}><BigTxt fs={100}>大きく変わった</BigTxt></Slam>
+      <Slam t={t} at={13.06} x={540} y={735} rot={-4}><BigTxt fs={92}>大きく変わった</BigTxt></Slam>
     </div>);
   }
   // S5 気づかないまま → 小銭がこぼれる会社員 → 「損」画面いっぱい
@@ -381,12 +380,12 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
   if (o > 0) {
     const hit = 14.28;
     const walk = ez(t, 13.52, 14.2, 0, 1, Easing.out(Easing.quad));
-    const x = 220 + 320 * walk;
+    const x = 180 + 700 * walk;
     const blown = ez(t, hit, hit + 0.25, 0, 1);
     el.push(<div key="s5" style={{ opacity: o }}>
       <div style={{ position: "absolute", inset: 0, filter: blown > 0 ? `grayscale(${0.7 * blown}) brightness(${1 - 0.2 * blown})` : undefined }}>
-        <div style={{ position: "absolute", left: x - 220, top: 1080 - 440, width: 440, height: 440, display: "flex", alignItems: "flex-end", justifyContent: "center", transform: `translateY(${Math.abs(Math.sin(t * 9)) * -14 * (1 - walk)}px)`, transformOrigin: "50% 100%" }}><Pic n="gs_worker_unaware" h={420} /></div>
-        {Array.from({ length: 9 }, (_, i) => { const at = 13.6 + i * 0.09; const q = t - at; if (q < 0) return null; const x0 = 220 + 320 * ez(at, 13.52, 14.2, 0, 1, Easing.out(Easing.quad)) - 60;
+        <div style={{ position: "absolute", left: x - 220, top: 1080 - 440, width: 440, height: 440, display: "flex", alignItems: "flex-end", justifyContent: "center", transform: `translateY(${Math.abs(Math.sin(t * 9)) * -14 * (1 - walk)}px)`, transformOrigin: "50% 100%" }}><Pic n="gs_worker_unaware" h={380} /></div>
+        {Array.from({ length: 9 }, (_, i) => { const at = 13.6 + i * 0.09; const q = t - at; if (q < 0) return null; const x0 = 180 + 700 * ez(at, 13.52, 14.2, 0, 1, Easing.out(Easing.quad)) - 60;
           const y = Math.min(1070, 900 + 1400 * q * q); return <div key={i} style={{ position: "absolute", left: x0 - 80 * q - 26, top: y - 26 }}><Coin s={48} spin={q * 18 + i} /></div>; })}
       </div>
       {t >= hit ? (() => { const q = t - hit, k = interpolate(q, [0, 0.1, 0.18, 0.28], [4, 0.88, 1.08, 1], clamp);
@@ -531,7 +530,7 @@ const Point1: React.FC<{ t: number }> = ({ t }) => {
     <CropAt t={t} at={20.9} r={KISO} s={cs} x={540} y={cy} />
     <Mark t={t} at={21.3} b={kb} c={RED} out={26.9} />
     <div style={{ opacity: blocksO }}>
-      <Who t={t} at={22.24} x={200} bottom={FLOOR} h={270} seq={[["gs_worker_600", 0]]} />
+      <Who t={t} at={22.24} x={200} bottom={FLOOR} h={320} seq={[["gs_worker_600", 0]]} />
       <Pop t={t} at={22.7} x={200} y={800}><Pill bg={GOLDD} fs={38}>年収600万円</Pill></Pop>
       {t >= 23.92 ? <>
         <Block3D x={AX} bottom={FLOOR} w={CWB} h={68 * U} p={PGY} label="68万円" fs={46} tf={`translateY(${dropY(t, 23.92, 420)}px) scale(${1 + squash(t, 24.22)}, ${1 - squash(t, 24.22)})`} />
@@ -635,7 +634,7 @@ const Point3: React.FC<{ t: number }> = ({ t }) => {
       <Slam t={t} at={56.9} x={BX} y={FLOOR - 6 * U - 100} rot={-4}><BigTxt c={GRN} fs={100}>6万円</BigTxt></Slam>
     </div>
     {/* 控除のはがき＋早見表を見比べる */}
-    {t >= 57.9 ? <div style={{ position: "absolute", left: card.x, top: card.y, transform: `translate(-50%,-50%) rotate(${(1 - card.k) * 50 - 6}deg) scale(${1 + squash(t, 58.45, 0.1)})` }}><Pic n="gs_postcard" h={300} /></div> : null}
+    <Who t={t} at={57.9} x={300} bottom={FLOOR} h={340} seq={[["gs_worker_postcard", 0]]} />
     <Pop t={t} at={58.6} x={300} y={720}><Pill bg={GOLDD} fs={40}>控除のはがき</Pill></Pop>
     <HayaTable t={t} at={60.1} x={770} y={740} w={360} rows={[["", ""], ["", ""], ["", ""]]} blank />
     <Draw t={t} at={60.6} d="M 470 900 L 570 900" c={RED} w={10} head={[580, 900, 0]} />
@@ -756,7 +755,7 @@ const CUES = () => [
     sf("u05s", T("g13") - 0.35, 0.12), sf("u02s", 32.9, 0.1), sf("u02s", 34.3, 0.1), sf("u02s", 35.0, 0.1), sf("u03s", 36.2, 0.12), sf("u02s", 37.6, 0.1), sf("u02s", 38.1, 0.1),
     sf("u02s", 40.8, 0.1), sf("u02s", 41.1, 0.1), sf("u03s", 41.7, 0.13), sf("u03s", 42.3, 0.13), sf("u03", 43.54, 0.15),
     sf("u05s", T("g18") - 0.35, 0.12), sf("u02s", 46.0, 0.1), sf("u03s", 47.75, 0.12), sf("u02s", 48.4, 0.1), sf("u02s", 49.2, 0.1), sf("u02s", 52.4, 0.1),
-    sf("u03s", 55.72, 0.13), sf("u03s", 56.3, 0.13), sf("u03s", 56.8, 0.14), sf("u04", 56.9, 0.18),
+    sf("u03s", 55.72, 0.13), sf("u03s", 56.3, 0.13), sf("u03s", 56.8, 0.14), sf("u03s", 56.9, 0.16),
     sf("u05s", 57.9, 0.1), sf("u03s", 58.45, 0.12), sf("u02s", 60.1, 0.1), sf("u08", 61.2, 0.11),
     sf("u05s", T("g24") - 0.35, 0.12), sf("u02s", 62.5, 0.1), sf("u03s", 63.6, 0.12), sf("u02s", 65.1, 0.1), sf("u02s", 65.9, 0.1), ...Array.from({ length: 6 }, (_, k) => sf("u06", 66.6 + k * 0.08, 0.05)), sf("u08", 67.3, 0.12),
     sf("u05s", 68.8, 0.1), sf("u02s", 70.36, 0.1), sf("u02s", 70.9, 0.1), sf("u04", FOL + 0.3, 0.16),
