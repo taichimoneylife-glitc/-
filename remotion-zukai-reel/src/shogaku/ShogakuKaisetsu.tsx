@@ -34,12 +34,24 @@ const moveIn = (f: number, a: number, dir: -1 | 1, dist: number, delay = 1, dur 
   const p = interpolate(f, [s0, s0 + 2], [0.5, 1], cl);
   return { opacity: p, filter: `blur(${(1 - p) * 10}px)`, transform: `translateY(${dir * dist * (1 - easeOut(x))}px)` };
 };
+// ★辞典 D1「上から降ってくる」（1/2 のり先生を2か所で実測・2か所とも同じ値＝キャップカットの同じプリセット）
+//  ・前のテロップが消えてから空白3コマ → 出た1コマ目から、上104pxから7コマの3次の減速（(1-t)^3）で定位置へ
+//    実測（1080幅）：-104 → -67 → -38 → -18 → -7 → -2 → 0
+//  ・うすさ：0.35 → 0.65 → 0.87 → 0.97 → 1（ぼけなし・大きさ変化なし）
+const D1_OP = [0.35, 0.65, 0.87, 0.97, 1];
+const dropD1 = (f: number, a: number): React.CSSProperties => {
+  const s0 = F(a) + 1;
+  const k = f - s0;
+  if (k < 0) return { opacity: 0 };
+  const t = Math.min(1, k / 7);
+  return { opacity: D1_OP[Math.min(k, 4)], transform: `translateY(${-104 * Math.pow(1 - t, 3)}px)` };
+};
 // 動かないフェード（「について」用）
 const fadeA = (f: number, a: number): React.CSSProperties => {
   const p = interpolate(f, [F(a) + 1, F(a) + 4], [0, 1], cl);
   return { opacity: p, filter: `blur(${(1 - p) * 10}px)` };
 };
-const GAP = 3; // A の前の空白（コマ）
+const GAP = 2; // D1 の前の空白：F(a)-2, F(a)-1, F(a) の3コマ
 
 // C. 白い箱：下から90pxスッと上がる（のり先生「当時歴代最高点」の箱と同じ動き）
 const boxC = (f: number, a: number): React.CSSProperties => moveIn(f, a, 1, 90, 0);
@@ -72,7 +84,7 @@ export const ShogakuKaisetsu: React.FC<{ telopOnly?: boolean }> = ({ telopOnly =
   let body: React.ReactNode = null;
   if (f < F(T.kimi) - GAP) body = <Row y={Y} fs={137}>ってことで</Row>; // B パッと
   else if (f < F(T.kimi)) body = null; // A の前の空白
-  else if (t < T.shogaku) body = <Row y={Y} fs={137} style={moveIn(f, T.kimi, -1, 40, 1, 3)}>今回は</Row>;
+  else if (t < T.shogaku) body = <Row y={Y} fs={137} style={dropD1(f, T.kimi)}>今回は</Row>;
   else if (t < T.zentai) {
     const two = t >= T.kihon;
     body = <>
@@ -85,7 +97,7 @@ export const ShogakuKaisetsu: React.FC<{ telopOnly?: boolean }> = ({ telopOnly =
       <span style={{ display: "inline-block", textShadow: SH, ...fadeA(f, T.zentai + 2 / 30) }}>について</span>
     </Row>;
   } else if (f < F(T.kaisetsu)) body = null;
-  else body = <Row y={Y} fs={137} style={moveIn(f, T.kaisetsu, -1, 40, 1, 3)}>解説します</Row>;
+  else body = <Row y={Y} fs={137} style={dropD1(f, T.kaisetsu)}>解説します</Row>;
   return <AbsoluteFill style={{ backgroundColor: telopOnly ? "transparent" : "#000" }}>
     <style>{minchoCss}</style>
     {telopOnly ? null : <OffthreadVideo src={staticFile("private/shogaku-kaisetsu.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />}
