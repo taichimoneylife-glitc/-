@@ -5,7 +5,7 @@ import { FONT } from "../components/font";
 import { GEN_AVAILABLE } from "../genManifest";
 import { SfxTrack } from "../components/sfx";
 import { F, K, clamp, INK, RED, SUB, GRN, GOLD, GOLDD, CREAM, EXPO, spr, rnd, Coin, Burst, TypeCap, Paper, buildTiming } from "../moshi/reelKit";
-import { LINES, VOICE, Closing, CL, FOL, ShikumiWorld } from "./FurusatoReel";
+import { LINES, VOICE, Closing, CL, FOL, ShikumiWorld, TreeBranch } from "./FurusatoReel";
 
 // ════════════════════════════════════════════════════════════════════
 //  ふるさと納税 v8（1/2）＝育休v4・源泉徴収票v3と同じ部品で作り直し
@@ -416,12 +416,12 @@ const Speed: React.FC<{ t: number }> = ({ t }) => {
   return <>{el}</>;
 };
 
-const SecCard: React.FC<{ t: number; at: number; tag: string; title: string; band: string; tagBg?: string }> = ({ t, at, tag, title, band, tagBg = RED }) => {
+const SecCard: React.FC<{ t: number; at: number; tag: string; title: string; band: string; tagBg?: string; floorOut?: number }> = ({ t, at, tag, title, band, tagBg = RED, floorOut = 999 }) => {
   const k = ez(t, at, at + 0.45, 0, 1);
   if (k <= 0) return null;
   const tk = interpolate(t - at - 0.2, [0, 0.1, 0.18], [1.8, 0.94, 1], clamp);
   const n = Math.max(0, Math.floor((t - at - 0.35) * 15));
-  const fl = ez(t, at + 0.3, at + 0.8, 0, 1);
+  const fl = ez(t, at + 0.3, at + 0.8, 0, 1) * (1 - ez(t, floorOut, floorOut + 0.3, 0, 1));
   return <>
     <div style={{ position: "absolute", left: 92, top: 340, width: 896, height: 990, borderRadius: 40, background: "#fff", border: `5px solid ${INK}`, boxShadow: "0 16px 0 rgba(46,44,38,0.12), 0 26px 40px rgba(90,70,20,0.14)", transform: `translateY(${(1 - k) * 120}px)`, opacity: k, overflow: "hidden" }}>
       <div style={{ position: "absolute", left: 0, top: 0, right: 0, height: 128, background: band, borderBottom: `5px solid ${INK}` }} />
@@ -549,7 +549,7 @@ const Point4: React.FC<{ t: number }> = ({ t }) => {
   const o1 = 1 - ez(t, 61.85, 62.05, 0, 1);
   const o2 = t < 62.0 ? 0 : 1 - ez(t, 63.6, 63.8, 0, 1);
   return <>
-    <SecCard t={t} at={a - 0.2} tag="③" title="申請する" band="#F9CDC3" tagBg={RED} />
+    <SecCard t={t} at={a - 0.2} tag="③" title="申請する" band="#F9CDC3" tagBg={RED} floorOut={63.6} />
     <div style={{ opacity: o1 }}>
       {t >= 59.9 ? <>
         <Block3D x={540} bottom={FLOOR} w={300} h={240} p={PG} label="寄附" fs={60} tf={`translateY(${dropY(t, 59.9, 420)}px) scale(${1 + squash(t, 60.2)}, ${1 - squash(t, 60.2)})`} />
@@ -563,16 +563,8 @@ const Point4: React.FC<{ t: number }> = ({ t }) => {
       <Who t={t} at={62.05} x={540} bottom={FLOOR} h={460} seq={[["fs_man_forget", 0]]} />
       <Slam t={t} at={62.7} x={540} y={560} rot={-4}><BigTxt c={RED} fs={90}>一番忘れやすい</BigTxt></Slam>
     </div>
-    {t >= 63.8 ? <div style={{ position: "absolute", left: 537, top: 520, height: 600 * ez(t, 63.8, 64.2, 0, 1), borderLeft: `8px dashed #D6CFC0` }} /> : null}
-    <Pop t={t} at={64.0} x={310} y={540}><Pill bg={GRN} fs={44}>会社員</Pill></Pop>
-    <Pop t={t} at={64.6} x={310} y={1190}><Tag fs={32}>確定申告なし</Tag></Pop>
-    <Who t={t} at={64.3} x={310} bottom={FLOOR} h={360} seq={[["fs_onestop_mail", 0]]} />
-    <Slam t={t} at={66.82} x={310} y={660} rot={-4}><div style={{ background: "#fff", border: `7px solid ${GRN}`, borderRadius: 16, padding: "2px 16px", ...K, fontSize: 44, color: GRN, boxShadow: `0 6px 0 ${INK}` }}>ワンストップ特例</div></Slam>
-    <Pop t={t} at={68.3} x={780} y={540}><Pill bg={GOLDD} fs={44}>個人事業主</Pill></Pop>
-    <Who t={t} at={68.5} x={780} bottom={FLOOR} h={320} seq={[["fs_freelancer_laptop", 0]]} />
-    <Slam t={t} at={69.9} x={780} y={660} rot={4}><div style={{ background: "#fff", border: `7px solid ${GOLDD}`, borderRadius: 16, padding: "2px 16px", ...K, fontSize: 48, color: GOLDD, boxShadow: `0 6px 0 ${INK}` }}>確定申告</div></Slam>
-    <Slam t={t} at={71.62} x={540} y={930} rot={8}><div style={{ width: 150, height: 150, borderRadius: "50%", background: GRN, border: `8px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 60, color: "#fff" }}>OK</div></Slam>
-    <Sparks t={t} at={71.66} x={540} y={930} c={YEL} n={12} r={200} />
+    {/* 確定申告とワンストップ特例は前回のツリー */}
+    {t >= 63.9 ? <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 1920, transform: "translateY(100px) scale(0.86)", transformOrigin: "540px 800px", opacity: ez(t, 63.9, 64.15, 0, 1) }}><TreeBranch t={t} /></div> : null}
   </>;
 };
 
@@ -597,7 +589,7 @@ const camAt = (t: number) => {
   }
   return p;
 };
-const SHAKES: [number, number][] = [[33.42, 10], [34.8, 6], [36.42, 6], [37.4, 6], [38.3, 6], [39.08, 12], [42.52, 10], [45.0, 7], [52.54, 7], [57.36, 7], [60.2, 7], [61.32, 12], [62.7, 9], [66.82, 7], [69.9, 7], [71.62, 9]];
+const SHAKES: [number, number][] = [[33.42, 10], [34.8, 6], [36.42, 6], [37.4, 6], [38.3, 6], [39.08, 12], [42.52, 10], [45.0, 7], [52.54, 7], [57.36, 7], [60.2, 7], [61.32, 12], [62.7, 9], [67.96, 6], [70.48, 6]];
 const shakeAt = (t: number) => SHAKES.reduce((a, [at, amp]) => { const q = t - at; return q < 0 || q > 0.45 ? a : a + amp * Math.exp(-q * 9) * Math.sin(q * 70); }, 0);
 const FLASHES = [39.08, 61.32];
 
@@ -672,8 +664,8 @@ const CUES = () => [
     sf("u02s", 47.88, 0.1), sf("u02s", 49.2, 0.1), sf("u05s", 50.56, 0.09), sf("u05s", 51.22, 0.09), sf("u08", 52.54, 0.11),
     sf("u02s", 53.3, 0.1), sf("u02s", 53.72, 0.1), sf("u02s", 56.04, 0.1), sf("u03s", 57.36, 0.12),
     sf("u05s", T("l24") - 0.35, 0.12), sf("u03s", 60.2, 0.13), sf("u02s", 60.4, 0.1), sf("u03", 61.32, 0.16), sf("u03s", 61.48, 0.12),
-    sf("u02s", 62.05, 0.1), sf("u03s", 62.7, 0.13), sf("u05s", 63.8, 0.09), sf("u02s", 64.0, 0.1), sf("u02s", 64.3, 0.1), sf("u03s", 66.82, 0.12),
-    sf("u02s", 68.3, 0.1), sf("u02s", 68.5, 0.1), sf("u03s", 69.9, 0.12), sf("u08", 71.62, 0.12),
+    sf("u02s", 62.05, 0.1), sf("u03s", 62.7, 0.13), sf("u05s", 64.06, 0.1), sf("u02s", 64.12, 0.09), sf("u02s", 66.0, 0.09), sf("u03s", 67.62, 0.1), sf("u03s", 67.96, 0.1),
+    sf("u02s", 68.52, 0.09), sf("u02s", 69.7, 0.09), sf("u03s", 70.48, 0.1),
     sf("u05s", CL, 0.1), sf("u02s", 72.5, 0.08), sf("u02s", 73.72, 0.08), sf("u05s", FOL, 0.1), sf("u04", 77.52, 0.14),
   ].filter((x) => x.at >= 1),
 ];

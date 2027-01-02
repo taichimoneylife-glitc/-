@@ -1254,3 +1254,4 @@ export const FurusatoReel: React.FC = () => {
   </AbsoluteFill>;
 };
 export { World as ShikumiWorld };
+export { Br5 as TreeBranch };
