@@ -5,7 +5,7 @@ import { FONT } from "../components/font";
 import { GEN_AVAILABLE } from "../genManifest";
 import { SfxTrack } from "../components/sfx";
 import { F, K, clamp, INK, RED, SUB, GRN, GOLD, GOLDD, CREAM, EXPO, spr, rnd, Coin, Burst, TypeCap, Paper, buildTiming } from "../moshi/reelKit";
-import { LINES, VOICE, Closing, CL, FOL } from "./FurusatoReel";
+import { LINES, VOICE, Closing, CL, FOL, ShikumiWorld } from "./FurusatoReel";
 
 // ════════════════════════════════════════════════════════════════════
 //  ふるさと納税 v8（1/2）＝育休v4・源泉徴収票v3と同じ部品で作り直し
@@ -399,6 +399,7 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
 
 // ── 冒頭 → 図解：ピッピッ ──
 const WH0 = TR - 0.12, WHD = 0.3;
+const SW = 27.9; // しくみ（前回の図解）→ 新しいカード
 const whip = (t: number) => IO(Math.max(0, Math.min(1, (t - WH0) / WHD)));
 const Speed: React.FC<{ t: number }> = ({ t }) => {
   const el: React.ReactNode[] = [];
@@ -457,44 +458,8 @@ const Drop: React.FC<{ t: number; at: number; x: number; bottom: number; h: numb
 // ── しくみ：2000円で返礼品（19.0〜34.2）──
 const Point1: React.FC<{ t: number }> = ({ t }) => {
   if (t > T("l15") + 0.8) return null;
-  const aO = 1 - ez(t, 24.2, 24.45, 0, 1);
-  const bO = t < 24.4 ? 0 : 1 - ez(t, 27.75, 27.98, 0, 1);
-  const U = 5.6, BX = 300, TXX = 780, BW = 250;
-  const split = ez(t, 25.28, 25.5, 0, 1);
-  const cut = ez(t, 27.24, 27.5, 0, 1);
-  const taxH = 380 - 290 * cut;
   return <>
-    <SecCard t={t} at={TR + 0.05} tag="しくみ" title="2000円で返礼品" band="#CDEBD3" />
-    {/* 上限額以内なら 自己負担2000円で返礼品 */}
-    <div style={{ opacity: aO }}>
-      <Slam t={t} at={20.22} out={23.45} x={540} y={540} rot={-3}><Pill bg={GOLDD} fs={50}>上限額以内なら</Pill></Slam>
-      {t >= 22.18 ? <>
-        <Block3D x={BX} bottom={FLOOR} w={230} h={120} p={PR} label="2000円" fs={50} tf={`translateY(${dropY(t, 22.18, 420)}px) scale(${1 + squash(t, 22.48)}, ${1 - squash(t, 22.48)})`} />
-        <Dust t={t} at={22.48} x={BX} y={FLOOR} w={230} />
-      </> : null}
-      <Pop t={t} at={22.3} x={BX} y={FLOOR - 170}><Pill bg={RED} fs={40}>自己負担</Pill></Pop>
-      <Who t={t} at={21.7} x={770} bottom={FLOOR} h={300} seq={[["fs_city_hall", 0]]} />
-      <Pop t={t} at={22.0} x={770} y={FLOOR + 44}><div style={{ ...K, fontSize: 34, color: INK }}>寄附先の自治体</div></Pop>
-      {t >= 23.06 ? (() => { const g = arc(t, 23.06, 0.5, 770, 760, BX, 700, 240); const land = t >= 23.56;
-        return <div style={{ position: "absolute", left: (land ? BX : g.x) - 90, top: (land ? 700 : g.y) - 90 + (land ? Math.sin((t - 23.56) * 4) * 6 : 0), transform: `rotate(${land ? 0 : g.k * 360}deg) scale(${1 + squash(t, 23.56, 0.1)})` }}><Pic n="fs_gift_box" h={180} /></div>; })() : null}
-      <Sparks t={t} at={23.56} x={BX} y={700} c={YEL} n={12} r={180} />
-      <Slam t={t} at={23.5} x={560} y={560} rot={4}><BigTxt c={GRN} fs={86}>返礼品</BigTxt></Slam>
-    </div>
-    {/* 寄附6万円 → 2000円と控除に割れる → 税金が減る */}
-    <div style={{ opacity: bO }}>
-      {t >= 24.48 ? <>
-        <Block3D x={BX} bottom={FLOOR} w={BW} h={split > 0 ? 290 : 360} p={t >= 26.0 ? PK : PG} label={t >= 26.0 ? "控除" : "寄附"} amt={t >= 26.0 ? "5.8万円" : "6万円"} fs={46} tf={`translateY(${dropY(t, 24.48, 460)}px) scale(${1 + squash(t, 24.78) + squash(t, 26.0, 0.08)}, ${1 - squash(t, 24.78) - squash(t, 26.0, 0.08)})`} />
-        <Dust t={t} at={24.78} x={BX} y={FLOOR} w={BW} />
-      </> : null}
-      {split > 0 ? <Block3D x={BX} bottom={FLOOR - 290 - 30 * split} w={BW} h={70} p={PR} label="2000円" fs={44} shadow={false} tf={`rotate(${-4 * split}deg)`} /> : null}
-      <Pop t={t} at={25.4} x={BX + 250} y={FLOOR - 340}><Pill bg={RED} fs={34}>自己負担</Pill></Pop>
-      {t >= 26.58 ? <>
-        <Block3D x={TXX} bottom={FLOOR} w={BW} h={taxH} p={PGY} label="税金" fs={50} tf={`translateY(${dropY(t, 26.58, 420)}px)`} seed={1} />
-        <Shatter t={t} at={27.24} x={TXX} bottom={FLOOR - 90} w={BW} h={290} p={PGY} />
-      </> : null}
-      <Draw t={t} at={26.9} d={`M ${BX + 140} ${FLOOR - 150} Q 540 ${FLOOR - 330} ${TXX - 150} ${FLOOR - 250}`} c={GRN} w={10} head={[TXX - 140, FLOOR - 245, 20]} />
-      <Slam t={t} at={27.42} x={TXX} y={FLOOR - 200} rot={-6}><div style={{ background: "#fff", border: `8px solid ${GRN}`, borderRadius: 20, padding: "0 20px" }}><BigTxt c={GRN} fs={70}>控除</BigTxt></div></Slam>
-    </div>
+    <SecCard t={t} at={SW} tag="例えば" title="年収600万円の会社員" band="#CDEBD3" />
     {/* 年収600万円の会社員 → 上限は6〜7万円 */}
     <Who t={t} at={28.0} x={250} bottom={FLOOR} h={420} seq={[["fs_worker_600", 0]]} />
     <Pop t={t} at={28.94} x={250} y={660}><Pill bg={GOLDD} fs={40}>年収600万円</Pill></Pop>
@@ -615,8 +580,6 @@ const Point4: React.FC<{ t: number }> = ({ t }) => {
 type CK = { at: number; y: number; z: number; fx: number; fy: number; d: number };
 const CAM: CK[] = [
   { at: 0, y: S1, z: 1, fx: 540, fy: 900, d: 0.01 },
-  { at: 27.3, y: S1, z: 1.06, fx: 700, fy: 900, d: 0.4 },
-  { at: 27.9, y: S1, z: 1, fx: 540, fy: 900, d: 0.5 },
   { at: T("l15") - 0.35, y: S2, z: 1, fx: 540, fy: 900, d: 0.5 },
   { at: 38.95, y: S2, z: 1.06, fx: 540, fy: 700, d: 0.4 },
   { at: 40.2, y: S2, z: 1, fx: 540, fy: 900, d: 0.5 },
@@ -634,17 +597,17 @@ const camAt = (t: number) => {
   }
   return p;
 };
-const SHAKES: [number, number][] = [[22.48, 7], [24.78, 9], [26.0, 7], [27.24, 9], [27.42, 10], [33.42, 10], [34.8, 6], [36.42, 6], [37.4, 6], [38.3, 6], [39.08, 12], [42.52, 10], [45.0, 7], [52.54, 7], [57.36, 7], [60.2, 7], [61.32, 12], [62.7, 9], [66.82, 7], [69.9, 7], [71.62, 9]];
+const SHAKES: [number, number][] = [[33.42, 10], [34.8, 6], [36.42, 6], [37.4, 6], [38.3, 6], [39.08, 12], [42.52, 10], [45.0, 7], [52.54, 7], [57.36, 7], [60.2, 7], [61.32, 12], [62.7, 9], [66.82, 7], [69.9, 7], [71.62, 9]];
 const shakeAt = (t: number) => SHAKES.reduce((a, [at, amp]) => { const q = t - at; return q < 0 || q > 0.45 ? a : a + amp * Math.exp(-q * 9) * Math.sin(q * 70); }, 0);
-const FLASHES = [27.42, 39.08, 61.32];
+const FLASHES = [39.08, 61.32];
 
 const World: React.FC = () => {
   const t = useT();
-  if (t < WH0 || t > CL + 0.4) return null;
+  if (t < SW || t > CL + 0.4) return null;
   const c = camAt(t);
   const sh = shakeAt(t);
   const drift = Math.sin(t * 0.7) * 4;
-  const w = whip(t);
+  const w = IO(Math.max(0, Math.min(1, (t - SW) / 0.3)));
   return <div style={{ position: "absolute", inset: 0, transform: `translateY(${1920 * (1 - w)}px)` }}>
     <Paper bg="#FBF6D8" />
     <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 1920, transformOrigin: "0 0", transform: `translate(${c.fx}px, ${c.fy}px) scale(${c.z * (1 + 0.006 * Math.sin(t * 0.5))}) translate(${-c.fx + sh}px, ${-c.fy - c.y + drift + sh * 0.4}px)` }}>
@@ -699,8 +662,8 @@ const CUES = () => [
     sf("u05s", 15.12, 0.1), sf("u08", 15.84, 0.12), sf("u03s", 16.22, 0.12),
     sf("u02s", 17.68, 0.1), sf("u02s", 18.08, 0.1),
     sf("u05s", WH0 - 0.3, 0.12), sf("u03", WH0 + WHD, 0.11),
-    sf("u03s", 20.22, 0.12), sf("u02s", 21.7, 0.1), sf("u03s", 22.48, 0.13), sf("u05s", 23.06, 0.1), sf("u08", 23.56, 0.11),
-    sf("u03s", 24.78, 0.13), sf("u02s", 25.28, 0.1), sf("u02s", 26.0, 0.1), sf("u03s", 26.88, 0.12), sf("u05s", 26.9, 0.08), sf("u03", 27.24, 0.14),
+    sf("u03s", 19.04, 0.12), sf("u05s", 19.95, 0.07), sf("u02s", 20.7, 0.06), sf("u03s", 22.18, 0.1), sf("u02s", 23.1, 0.06), sf("u02s", 23.9, 0.06),
+    sf("u02s", 24.6, 0.06), sf("u02s", 25.58, 0.06), sf("u02s", 26.1, 0.06), sf("u03s", 27.42, 0.12), sf("u05s", SW - 0.1, 0.1),
     sf("u02s", 28.0, 0.1), sf("u02s", 28.94, 0.1), sf("u02s", 30.9, 0.09), sf("u02s", 30.6, 0.1), sf("u02s", 32.7, 0.1), sf("u02s", 33.42, 0.1), sf("u03s", 33.42, 0.13),
     sf("u05s", T("l15") - 0.35, 0.12), sf("u02s", 34.3, 0.1), sf("u03s", 34.8, 0.11), sf("u03s", 36.42, 0.11), sf("u03s", 37.4, 0.11), sf("u03s", 38.3, 0.11), sf("u03", 39.08, 0.15),
     sf("u02s", 40.5, 0.1), ...Array.from({ length: 8 }, (_, k) => sf("u06", 41.3 + k * 0.1, 0.05)), sf("u02s", 41.2, 0.09), sf("u02s", 41.74, 0.09), sf("u08", 42.52, 0.12),
@@ -727,6 +690,7 @@ export const FurusatoReel8: React.FC = () => {
       <Cap t={t} />
     </div> : null}
     <Taichi t={t} amp={amp} />
+    {t >= WH0 && t < SW + 0.2 ? <ShikumiWorld t={t} /> : null}
     <World />
     <Closing t={t} />
     <Speed t={t} />

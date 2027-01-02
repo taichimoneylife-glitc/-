@@ -1253,3 +1253,4 @@ export const FurusatoReel: React.FC = () => {
     </> : null}
   </AbsoluteFill>;
 };
+export { World as ShikumiWorld };
