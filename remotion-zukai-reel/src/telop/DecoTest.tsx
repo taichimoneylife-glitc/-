@@ -1,6 +1,7 @@
 // 装飾テロップ辞典（S番号）の試作。参考3本の「光る太ゴ」「ひび割れ」「切り絵風」「筆のバンバン」を再現する
 import React from "react";
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
+import { GlyphText, Glyphs, layoutGlyphs, useGlyphs, TAMANEGI, ZERO_GOTHIC } from "./GlyphText";
 
 const css = `
 @font-face{font-family:DecoMplusBlack;src:url(${staticFile("fonts/deco/MPLUS1p-Black.ttf")});}
@@ -31,7 +32,7 @@ const split = (poly: P[], a: P, b: P): P[][] => {
   }
   return [L, R].filter((x) => x.length >= 3);
 };
-export const Cracked: React.FC<{ text: string; w: number; h: number; font: string; size: number; seed?: number; lines?: number; shift?: number; spacing?: number }> = ({ text, w, h, font, size, seed = 1, lines = 14, shift = 4, spacing = 0 }) => {
+export const Cracked: React.FC<{ text: string; w: number; h: number; font: string; size: number; seed?: number; lines?: number; shift?: number; spacing?: number; glyphs?: Glyphs | null }> = ({ text, w, h, font, size, seed = 1, lines = 14, shift = 4, spacing = 0, glyphs }) => {
   // 字ごとのマス（幅＝全体÷文字数）を、それぞれ短い割れ線で2〜3回割る（割れ線は1字の中で終わる）
   const n = text.length, cw = w / n; let polys: P[][] = []; const cuts: [P, P][] = [];
   for (let c = 0; c < n; c++) {
@@ -49,7 +50,10 @@ export const Cracked: React.FC<{ text: string; w: number; h: number; font: strin
     polys = polys.concat(cell);
   }
   const id = `c${seed}`;
-  const txt = (fill: string) => <text x={w / 2} y={h * 0.82} textAnchor="middle" fontFamily={font} fontSize={size} letterSpacing={spacing} fill={fill}>{text}</text>;
+  const GL = glyphs ? layoutGlyphs(glyphs, text, size, spacing) : null;
+  const txt = (fill: string) => GL
+    ? <g fill={fill} transform={`translate(${(w - GL.w) / 2},${(h - GL.h) / 2})`}>{GL.node}</g>
+    : <text x={w / 2} y={h * 0.82} textAnchor="middle" fontFamily={font} fontSize={size} letterSpacing={spacing} fill={fill}>{text}</text>;
   return (
     <svg width={w} height={h} style={{ overflow: "visible", filter: SOFT_SHADOW }}>
       <defs>
@@ -72,6 +76,7 @@ const plain = (font: string, size: number, extra: React.CSSProperties = {}): Rea
 
 export const DecoTest: React.FC = () => {
   const f = useCurrentFrame();
+  const zero = useGlyphs(ZERO_GOTHIC);
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <style>{css}</style>{ROUGH}
@@ -84,13 +89,13 @@ export const DecoTest: React.FC = () => {
       </>}
       {f === 1 && <>
         {/* S-B ひび割れ（アカウント終わるから）：1行目 字の高さ163 幅873、2行目 123 */}
-        <Center y={975}><Cracked text="アカウント" w={900} h={200} font="DecoMplusBlack" size={190} seed={3} lines={12} shift={5} spacing={-4} /></Center>
-        <Center y={1180}><Cracked text="終わるから" w={660} h={150} font="DecoMplusBlack" size={140} seed={8} lines={5} shift={3} /></Center>
+        <Center y={975}><Cracked text="アカウント" w={900} h={200} font="DecoMplusBlack" size={170} seed={3} lines={12} shift={5} spacing={6} glyphs={zero} /></Center>
+        <Center y={1180}><Cracked text="終わるから" w={660} h={150} font="DecoMplusBlack" size={126} seed={8} lines={5} shift={3} spacing={2} glyphs={zero} /></Center>
       </>}
       {f === 2 && <>
         <Center y={925}><div style={plain("DecoMplusBlack", 76, {letterSpacing:-2})}>とにかくみんなの</div></Center>
-        <Center y={1000}><Cracked text="プロンプト" w={900} h={210} font="DecoMplusBlack" size={200} seed={5} lines={12} shift={5} spacing={-4} /></Center>
-        <Center y={1215}><Cracked text="ばかり集めて" w={720} h={140} font="DecoMplusBlack" size={120} seed={11} lines={6} shift={3} /></Center>
+        <Center y={1000}><Cracked text="プロンプト" w={900} h={210} font="DecoMplusBlack" size={180} seed={5} lines={12} shift={5} spacing={6} glyphs={zero} /></Center>
+        <Center y={1215}><Cracked text="ばかり集めて" w={720} h={140} font="DecoMplusBlack" size={112} seed={11} lines={6} shift={3} spacing={2} glyphs={zero} /></Center>
       </>}
       {f === 3 && <>
         {/* S-C 切り絵風（即ブロック）＝Reggae One */}
@@ -98,15 +103,17 @@ export const DecoTest: React.FC = () => {
         <Center y={1000}><div style={plain("DecoReggae", 206, { letterSpacing: -6, WebkitTextStroke: "3px #fff" })}>即ブロック</div></Center>
         <Center y={1222}><div style={plain("DecoMplusBlack", 92, {letterSpacing:-2})}>みたいな人がいる</div></Center>
       </>}
-      {f >= 4 && f <= 6 && (() => { const C = [["DecoSyuku",10,-8],["DecoSyuku",12,-6],["DecoShipAnt",10,0]][f - 4] as [string, number, number]; return <>
-        <div style={{ position: "absolute", left: 300, top: 1040, ...plain(C[0], 170, { WebkitTextStroke: `${C[1]}px #fff`, paintOrder: "stroke", transform: `skewX(${C[2]}deg)`, letterSpacing: -4, filter: "drop-shadow(0 0 6px rgba(0,0,0,.85)) drop-shadow(0 0 20px rgba(0,0,0,.75)) drop-shadow(0 0 40px rgba(0,0,0,.5))" }) }}><span style={{ filter: "url(#dry)" }}>バンバン</span></div>
+      {f === 4 && <>
+        {/* S-D 筆のバンバン＝玉ねぎ楷書「激」・少しななめ・濃い黒にじみ */}
+        <div style={{ position: "absolute", left: 300, top: 1045, transform: "skewX(-8deg)", filter: "drop-shadow(0 0 6px rgba(0,0,0,.85)) drop-shadow(0 0 20px rgba(0,0,0,.75)) drop-shadow(0 0 40px rgba(0,0,0,.5))" }}><GlyphText font={TAMANEGI} text="バンバン" size={170} spacing={-6} /></div>
         <div style={{ position: "absolute", left: 470, top: 1225, ...plain("DecoMplusBlack", 66) }}>上がります</div>
-      </>; })()}
-      {f >= 7 && f <= 9 && (() => { const C = [["DecoShipAnt",8,-3],["DecoShipAnt",11,-3],["DecoSyuku",16,-6]][f - 7] as [string, number, number]; return <>
-        <Center y={880}><div style={plain(C[0], 96, { WebkitTextStroke: `${C[1] * 0.55}px #fff`, paintOrder: "stroke" })}>あったりまえに</div></Center>
-        <Center y={1010}><div style={plain(C[0], 176, { WebkitTextStroke: `${C[1]}px #fff`, paintOrder: "stroke", transform: `skewX(${C[2]}deg)`, letterSpacing: -4 })}><span style={{ filter: "url(#dry)" }}>信頼なんて</span></div></Center>
-        <Center y={1195}><div style={plain(C[0], 176, { WebkitTextStroke: `${C[1]}px #fff`, paintOrder: "stroke", transform: `skewX(${C[2]}deg)`, letterSpacing: -4 })}><span style={{ filter: "url(#dry)" }}>されない</span></div></Center>
-      </>; })()}
+      </>}
+      {f === 5 && <>
+        {/* S-E 筆の極太（あったりまえに／信頼なんて／されない）＝玉ねぎ楷書「激」 */}
+        <Center y={893} style={{ filter: SOFT_SHADOW }}><GlyphText font={TAMANEGI} text="あったりまえに" size={84} spacing={4} /></Center>
+        <Center y={1000} style={{ filter: SOFT_SHADOW }}><GlyphText font={TAMANEGI} text="信頼なんて" size={162} spacing={-2} /></Center>
+        <Center y={1178} style={{ filter: SOFT_SHADOW }}><GlyphText font={TAMANEGI} text="されない" size={146} spacing={2} /></Center>
+      </>}
     </AbsoluteFill>
   );
 };

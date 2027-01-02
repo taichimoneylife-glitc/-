@@ -107,3 +107,4 @@
 - 使うには、たいちさんがBOOTHから無料版を落として送る（BOOTHはログインが必要なのでこちらでは落とせない）。
 - ひび割れ（アカウント／プロンプト／終わるから）の元の書体＝**零ゴシック**（flopdesign・BOOTH・商用OK）。一致度 プロンプト0.936・アカウント0.858（2位0.78）。割れ目は書体ではなく後から足した効果。
 - 即ブロック＝**Reggae One**（一致度0.957、今の試作と同じ）。2位「略字少なめトゲトゲ」0.952。
+- フォントのファイルが手に入らない時：scripts/fm_glyphs.py <id> "使う字" で、フォントマイスターの試し書きから字の形だけを取り出し（public/private/glyphs/、コミットしない）、src/telop/GlyphText.tsx の <GlyphText font={TAMANEGI} …> で描く。ひび割れは <Cracked glyphs={useGlyphs(ZERO_GOTHIC)} …>。新しい字を使う時は毎回スクリプトを先に回す。
