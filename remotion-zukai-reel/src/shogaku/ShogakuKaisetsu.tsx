@@ -23,9 +23,10 @@ const END = 4.63;
 //  ・場所＝胸の上（参考は画面の真ん中あたり y≈920〜1030。顔・口元にかからない高さ）
 // 1/2 たいちさん「顔と被ってる」→ 参考（女性）を測った：あご→字の上 約68px（1080幅）＝眉〜あごの長さの約3割。
 // たいちさんはあご≈1055・眉〜あご≈245 → 字の上を約1130にする。1行目の位置は動かさず、2行目は下に足す
+// 2行の間は字の高さの約3〜4割あける（参考の女性を測定：字76px・間26px）
 const TOP = 1130;
 const Y = TOP + 62; // 1行のときの字の中心（字の大きさ約120px）
-const XS = -90; // マイク（右）を避けて少し左へ
+const XS = 0; // 1/2 たいちさん「真ん中に寄ってない」→ 1行は必ず画面の真ん中
 const GOTH = "TkGoth";
 const gothCss = `@font-face{font-family:${GOTH};src:url(${staticFile("fonts/deco/MPLUS1p-Black.ttf")});}`;
 // 1/2：白いセーターの上で字が溶けないよう、字のすぐ周りに濃い黒のにじみを足した（のり先生まとめ①）
@@ -213,22 +214,22 @@ export const ShogakuKaisetsu: React.FC<{ telopOnly?: boolean; kimiAnim?: Anim; k
   const f = useCurrentFrame();
   const t = f / 30;
   let body: React.ReactNode = null;
-  if (f < F(T.kimi) - GAP) body = <Row y={Y} fs={100} style={stdIn(f, 0)}>ってことで</Row>; // v6 ふつうの白
+  if (f < F(T.kimi) - GAP) body = <Row y={Y} fs={120} style={stdIn(f, 0)}>ってことで</Row>; // v6 ふつうの白
   else if (f < F(T.kimi)) body = null; // A の前の空白
-  else if (t < T.shogaku) { const m = slideR(f, T.kimi); body = <><HBlur id="hb1" sd={m.hblur} /><Row y={Y} fs={130} style={{ ...m.style, ...(m.hblur ? { filter: "url(#hb1)" } : {}) }}>今回は</Row></>; }
+  else if (t < T.shogaku) { const m = slideR(f, T.kimi); body = <><HBlur id="hb1" sd={m.hblur} /><Row y={Y} fs={145} style={{ ...m.style, ...(m.hblur ? { filter: "url(#hb1)" } : {}) }}>今回は</Row></>; }
   else if (t < T.zentai) {
     const two = t >= T.kihon;
     body = <>
       <Row y={Y} fs={135} style={(() => { const d = glowD6(f, T.shogaku); return { filter: d.blur ? `blur(${d.blur}px)` : undefined, textShadow: "none" }; })()}><Glow f={f} a={T.shogaku}>奨学金</Glow><span style={{ fontSize: 108, opacity: glowD6(f, T.shogaku).hide ? 0 : 1, textShadow: joinSh(glowShadow(glowD6(f, T.shogaku).glow), glowD6(f, T.shogaku).sh > 0 ? shadowA(glowD6(f, T.shogaku).sh) : "") }}>の</span></Row>
-      {two ? <Row y={Y + 125} fs={100} style={shrinkD7(f, T.kihon)}>基本的な</Row> : null}
+      {two ? <Row y={Y + 145} fs={104} style={shrinkD7(f, T.kihon)}>基本的な</Row> : null}
     </>;
   } else if (f < F(T.kaisetsu) - GAP) {
-    body = <Row y={Y} fs={98} style={{ textShadow: "none" }}>
+    body = <Row y={Y} fs={106} style={{ textShadow: "none" }}>
       <span style={{ display: "inline-block", background: "#fff", color: "#111", padding: "0 14px", marginRight: 10, lineHeight: 1.15, boxShadow: "4px 6px 12px rgba(0,0,0,0.5)", ...boxC(f, T.zentai) }}>全体像</span>
       <span style={{ display: "inline-block", textShadow: SH, ...fadeA(f, T.zentai + 2 / 30) }}>について</span>
     </Row>;
   } else if (f < F(T.kaisetsu)) body = null;
-  else body = <Row y={Y} fs={120} style={dropD1(f, T.kaisetsu)}>解説します</Row>; // v7 最初の版の出方（D1 上から降ってくる）。光の線はやめた
+  else body = <Row y={Y} fs={142} style={dropD1(f, T.kaisetsu)}>解説します</Row>; // v7 最初の版の出方（D1 上から降ってくる）。光の線はやめた
   return <AbsoluteFill style={{ backgroundColor: telopOnly ? "transparent" : "#000" }}>
     <style>{minchoCss + penCss + gothCss}</style>
     {telopOnly ? null : <OffthreadVideo src={staticFile("private/shogaku-kaisetsu.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />}
