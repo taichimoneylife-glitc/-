@@ -106,6 +106,30 @@ const fadeA = (f: number, a: number): React.CSSProperties => {
   const p = interpolate(f, [F(a) + 1, F(a) + 4], [0, 1], cl);
   return { opacity: p, filter: `blur(${(1 - p) * 10}px)` };
 };
+
+// ── v5（1/2 たいちさん「ってことで・今回は・解説します にもっとアニメーション／テロップを変えても」）──
+// 場面×テロップ表（ref3/SCENE_TELOP.md）の役わりで見た目と出方を変える。値は参考3本を1コマずつ測ったもの（ref3/MATOME.md）
+//  ・ってことで＝つなぎ → 手書きペン＋D8 下からポヨン（dy +46 → -3 → -52 → -29 → 0、1コマ目だけ濃さ0.4）
+//  ・今回は＝前振り → 少し小さく、D3 横から（横ブレ）
+//  ・解説します＝決めぜりふ → 大きく、D17 光ワイプ（明るさ1.66倍の光で3コマ → 左から順にくっきり、約12コマで止まる）
+const D8_Y = [46, -3, -52, -29, 0];
+const poyonD8 = (f: number, a: number): React.CSSProperties => {
+  const k = f - F(a);
+  if (k < 0) return { opacity: 0 };
+  return { opacity: k === 0 ? 0.4 : 1, transform: `translateY(${D8_Y[Math.min(k, 4)]}px) rotate(-3deg)` };
+};
+const Wipe17: React.FC<{ f: number; a: number; fs: number; children: string }> = ({ f, a, fs, children }) => {
+  const k = f - (F(a) + 1);
+  if (k < 0) return null;
+  const p = k < 3 ? 0 : Math.min(1, 1 - Math.pow(1 - (k - 3) / 10, 2)); // 左から晴れる割合
+  const glow: React.CSSProperties = { filter: `brightness(1.66) blur(${k < 3 ? 7 : 5}px)`, textShadow: "0 0 30px rgba(255,255,255,0.9)" };
+  return <div style={{ position: "absolute", left: 0, width: 1080, top: Y - fs * 0.6, textAlign: "center", fontFamily: MINCHO, fontWeight: 900, fontSize: fs, lineHeight: 1.2, color: "#fff", whiteSpace: "nowrap" }}>
+    <div style={{ position: "relative", textShadow: SH, clipPath: `inset(-20% ${(1 - p) * 100}% -20% -5%)` }}>{children}</div>
+    <div style={{ position: "absolute", inset: 0, ...glow, clipPath: `inset(-20% -5% -20% ${p * 100}%)`, opacity: p >= 1 ? 0 : 1 }}>{children}</div>
+  </div>;
+};
+const PEN = "TkPen";
+const penCss = `@font-face{font-family:${PEN};src:url(${staticFile("fonts/deco/KleeOne-SemiBold.ttf")});}`;
 const GAP = 2; // D1 の前の空白：F(a)-2, F(a)-1, F(a) の3コマ
 
 // C. 白い箱：下から90pxスッと上がる（のり先生「当時歴代最高点」の箱と同じ動き）
@@ -132,13 +156,13 @@ const Row: React.FC<{ y: number; fs: number; style?: React.CSSProperties; childr
 
 export const SHOGAKU_KAISETSU_FRAMES = Math.round(END * 30);
 // telopOnly：テロップだけ（背景透明）。キャップカットで実写に重ねる用（ProRes 4444 の .mov で書き出す）
-export const ShogakuKaisetsu: React.FC<{ telopOnly?: boolean; kimiAnim?: Anim; kaisetsuAnim?: Anim }> = ({ telopOnly = false, kimiAnim = "D1", kaisetsuAnim = "D1" }) => {
+export const ShogakuKaisetsu: React.FC<{ telopOnly?: boolean; kimiAnim?: Anim; kaisetsuAnim?: Anim }> = ({ telopOnly = false, kimiAnim = "D3", kaisetsuAnim = "D1" }) => {
   const f = useCurrentFrame();
   const t = f / 30;
   let body: React.ReactNode = null;
-  if (f < F(T.kimi) - GAP) body = <Row y={Y} fs={137}>ってことで</Row>; // B パッと
+  if (f < F(T.kimi) - GAP) body = <Row y={Y} fs={128} style={{ fontFamily: PEN, fontWeight: 600, letterSpacing: "0.08em", WebkitTextStroke: "9px rgba(20,20,20,0.75)", paintOrder: "stroke fill", ...poyonD8(f, 0) }}>ってことで</Row>; // v5 つなぎ＝手書きペン＋D8
   else if (f < F(T.kimi)) body = null; // A の前の空白
-  else if (t < T.shogaku) { const m = animStyle(kimiAnim, f, T.kimi); body = <><HBlur id="hb1" sd={m.hblur} /><Row y={Y} fs={137} style={{ ...m.style, ...(m.hblur ? { filter: "url(#hb1)" } : {}) }}>今回は</Row></>; }
+  else if (t < T.shogaku) { const m = animStyle(kimiAnim, f, T.kimi); body = <><HBlur id="hb1" sd={m.hblur} /><Row y={Y} fs={118} style={{ ...m.style, ...(m.hblur ? { filter: "url(#hb1)" } : {}) }}>今回は</Row></>; }
   else if (t < T.zentai) {
     const two = t >= T.kihon;
     body = <>
@@ -151,9 +175,9 @@ export const ShogakuKaisetsu: React.FC<{ telopOnly?: boolean; kimiAnim?: Anim; k
       <span style={{ display: "inline-block", textShadow: SH, ...fadeA(f, T.zentai + 2 / 30) }}>について</span>
     </Row>;
   } else if (f < F(T.kaisetsu)) body = null;
-  else { const m = animStyle(kaisetsuAnim, f, T.kaisetsu); body = <><HBlur id="hb2" sd={m.hblur} /><Row y={Y} fs={137} style={{ ...m.style, ...(m.hblur ? { filter: "url(#hb2)" } : {}) }}>解説します</Row></>; }
+  else body = <Wipe17 f={f} a={T.kaisetsu} fs={170}>解説します</Wipe17>; // v5 決めぜりふ＝大きく＋D17 光ワイプ
   return <AbsoluteFill style={{ backgroundColor: telopOnly ? "transparent" : "#000" }}>
-    <style>{minchoCss}</style>
+    <style>{minchoCss + penCss}</style>
     {telopOnly ? null : <OffthreadVideo src={staticFile("private/shogaku-kaisetsu.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />}
     {body}
   </AbsoluteFill>;
