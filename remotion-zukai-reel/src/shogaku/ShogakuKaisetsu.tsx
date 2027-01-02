@@ -154,9 +154,10 @@ const stdIn = (f: number, a: number): React.CSSProperties => {
   const p = Math.min(1, k / 4);
   return { opacity: 0.25 + 0.75 * p, transform: `scale(${1.08 - 0.08 * p})`, filter: p < 1 ? `blur(${(1 - p) * 6}px)` : undefined };
 };
-const R_X = [420, 180, 60, -22, -8, 0];
-const R_BLUR = [70, 35, 14, 4, 0, 0];
-const R_OP = [0.5, 0.8, 0.95, 1, 1, 1];
+// v9（1/2 たいちさん「左からシュって勢いよく」）：画面の外（左）から3コマで飛び込み、少し行き過ぎて戻る。動いている間は横に強くブレる
+const R_X = [-1150, -420, -95, 24, 8, 0];
+const R_BLUR = [95, 65, 24, 4, 0, 0];
+const R_OP = [1, 1, 1, 1, 1, 1];
 const slideR = (f: number, a: number): { style: React.CSSProperties; hblur: number } => {
   const k = f - (F(a) + 1);
   if (k < 0) return { style: { opacity: 0 }, hblur: 0 };
