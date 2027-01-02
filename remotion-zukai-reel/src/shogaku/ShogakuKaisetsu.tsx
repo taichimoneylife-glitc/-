@@ -67,6 +67,32 @@ const growD4 = (f: number, a: number): React.CSSProperties => {
   const i = Math.min(k, 2);
   return { opacity: D4_OP[i], transform: `scale(${D4_SC[i]})`, filter: i < 2 ? "blur(1.5px)" : undefined };
 };
+// ★辞典 D6「光って出る」（試作 1/2：のり先生「勉強の楽しさ」を実測）
+//  出た瞬間から字は100%の濃さ。全体がぼけて強く光り、6コマで引く。影は光が消えた4コマ目から出る
+//  ぼけ(px,1080幅) 25→20→6→4→2→0（出来上がりのくっきり度をのり先生と照合して調整） ／ 光 1→0.87→0.62→0.26→0→0 ／ 影 0→0→0→0→0.5→1
+const D6_BLUR = [25, 20, 6, 4, 2, 0];
+const D6_GLOW = [1, 0.87, 0.62, 0.26, 0, 0];
+const D6_SHADOW = [0, 0, 0, 0, 0.5, 1];
+const glowD6 = (f: number, a: number) => {
+  const k = f - (F(a) + 1);
+  if (k < 0) return { hide: true, blur: 0, glow: 0, sh: 1 };
+  const i = Math.min(k, 5);
+  return { hide: false, blur: D6_BLUR[i], glow: D6_GLOW[i], sh: D6_SHADOW[i] };
+};
+const shadowA = (sa: number) => `4px 5px 10px rgba(0,0,0,${0.85 * sa}), 0 0 20px rgba(0,0,0,${0.5 * sa})`;
+const glowShadow = (g: number) => g > 0 ? `0 0 12px rgba(255,248,170,${g}), 0 0 30px rgba(255,236,110,${g}), 0 0 60px rgba(255,220,80,${0.8 * g})` : "";
+const joinSh = (...xs: string[]) => xs.filter(Boolean).join(", ") || "none";
+// ★辞典 D7「下の行が大きい字から縮んで入る」（試作 1/2：のり先生「知ってもらう しかない」を実測）
+//  その行の中心で 2.4倍 → 1.85倍 → 1.12倍 → 1倍（4コマ）、うすさ 0.5→0.8→0.92→1、ぼけ 11→7→4→0px。上の行は動かない
+const D7_SC = [2.4, 1.85, 1.12, 1.0];
+const D7_OP = [0.5, 0.8, 0.92, 1];
+const D7_BLUR = [11, 7, 4, 0];
+const shrinkD7 = (f: number, a: number): React.CSSProperties => {
+  const k = f - (F(a) + 1);
+  if (k < 0) return { opacity: 0 };
+  const i = Math.min(k, 3);
+  return { opacity: D7_OP[i], transform: `scale(${D7_SC[i]})`, filter: D7_BLUR[i] ? `blur(${D7_BLUR[i]}px)` : undefined };
+};
 type Anim = "D1" | "D3" | "D4";
 const animStyle = (kind: Anim, f: number, a: number): { style: React.CSSProperties; hblur: number } =>
   kind === "D3" ? slideD3(f, a) : kind === "D4" ? { style: growD4(f, a), hblur: 0 } : { style: dropD1(f, a), hblur: 0 };
@@ -90,12 +116,11 @@ const zoomE = (f: number, a: number): React.CSSProperties => {
   return { opacity: 0.4 + 0.6 * p, transform: `scale(${2 - p})`, filter: `blur(${(1 - p) * 9}px)` };
 };
 
-// F. 光って出る：字は1コマで出て、まわりの光が5コマで引く
+// 金の字（2層）。D6 の光・影をうける
 const Glow: React.FC<{ f: number; a: number; children: string }> = ({ f, a, children }) => {
-  const p = interpolate(f, [F(a), F(a) + 1], [0, 1], cl);
-  const g = interpolate(f, [F(a), F(a) + 5], [1, 0.12], cl);
-  return <span style={{ position: "relative", display: "inline-block", opacity: p }}>
-    <span style={{ color: "#6B4300", WebkitTextStroke: "6px #6B4300", textShadow: `0 0 ${10 + 30 * g}px rgba(255,245,170,${g}), 0 0 ${30 + 60 * g}px rgba(255,225,80,${g}), 0 0 ${60 + 80 * g}px rgba(255,210,60,${0.8 * g}), ${SH}` }}>{children}</span>
+  const d = glowD6(f, a);
+  return <span style={{ position: "relative", display: "inline-block", opacity: d.hide ? 0 : 1 }}>
+    <span style={{ color: "#6B4300", WebkitTextStroke: "6px #6B4300", textShadow: joinSh(glowShadow(d.glow), d.sh > 0 ? shadowA(d.sh) : "") }}>{children}</span>
     <span style={{ position: "absolute", left: 0, top: 0, textShadow: "none", background: "linear-gradient(180deg, #FFF8C2 10%, #FFE14A 50%, #F0B320 90%)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{children}</span>
   </span>;
 };
@@ -116,8 +141,8 @@ export const ShogakuKaisetsu: React.FC<{ telopOnly?: boolean; kimiAnim?: Anim; k
   else if (t < T.zentai) {
     const two = t >= T.kihon;
     body = <>
-      <Row y={two ? Y - 80 : Y} fs={150}><Glow f={f} a={T.shogaku}>奨学金</Glow><span style={{ fontSize: 137 }}>の</span></Row>
-      {two ? <Row y={Y + 90} fs={122} style={zoomE(f, T.kihon)}>基本的な</Row> : null}
+      <Row y={two ? Y - 80 : Y} fs={150} style={(() => { const d = glowD6(f, T.shogaku); return { filter: d.blur ? `blur(${d.blur}px)` : undefined, textShadow: "none" }; })()}><Glow f={f} a={T.shogaku}>奨学金</Glow><span style={{ fontSize: 137, opacity: glowD6(f, T.shogaku).hide ? 0 : 1, textShadow: joinSh(glowShadow(glowD6(f, T.shogaku).glow), glowD6(f, T.shogaku).sh > 0 ? shadowA(glowD6(f, T.shogaku).sh) : "") }}>の</span></Row>
+      {two ? <Row y={Y + 90} fs={122} style={shrinkD7(f, T.kihon)}>基本的な</Row> : null}
     </>;
   } else if (f < F(T.kaisetsu) - GAP) {
     body = <Row y={Y} fs={118} style={{ textShadow: "none" }}>
