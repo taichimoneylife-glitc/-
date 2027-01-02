@@ -46,6 +46,34 @@ const dropD1 = (f: number, a: number): React.CSSProperties => {
   const t = Math.min(1, k / 7);
   return { opacity: D1_OP[Math.min(k, 4)], transform: `translateY(${-104 * Math.pow(1 - t, 3)}px)` };
 };
+// ★辞典 D3「横から入ってくる」（試作 1/2：のり先生「このおかげで」を実測）
+//  左から -390 → -170 → -65 → 0（1080幅）の3コマで止まる。動いている間は横だけ強くブレる（速さに比例）
+const D3_X = [-390, -170, -65, 0];
+const D3_OP = [0.5, 0.8, 0.92, 1];
+const D3_BLUR = [70, 35, 14, 0];
+const slideD3 = (f: number, a: number): { style: React.CSSProperties; hblur: number } => {
+  const k = f - (F(a) + 1);
+  if (k < 0) return { style: { opacity: 0 }, hblur: 0 };
+  const i = Math.min(k, 3);
+  return { style: { opacity: D3_OP[i], transform: `translateX(${D3_X[i]}px)` }, hblur: D3_BLUR[i] };
+};
+// ★辞典 D4「グワーンと濃くなる」（試作 1/2：のり先生「そう思うかも」を実測）
+//  その場で 1.21倍・うすさ0.55 → 1.18倍・0.75 → 1.0倍・1（3コマ）。位置は動かない
+const D4_SC = [1.21, 1.18, 1.0];
+const D4_OP = [0.55, 0.75, 1];
+const growD4 = (f: number, a: number): React.CSSProperties => {
+  const k = f - (F(a) + 1);
+  if (k < 0) return { opacity: 0 };
+  const i = Math.min(k, 2);
+  return { opacity: D4_OP[i], transform: `scale(${D4_SC[i]})`, filter: i < 2 ? "blur(1.5px)" : undefined };
+};
+type Anim = "D1" | "D3" | "D4";
+const animStyle = (kind: Anim, f: number, a: number): { style: React.CSSProperties; hblur: number } =>
+  kind === "D3" ? slideD3(f, a) : kind === "D4" ? { style: growD4(f, a), hblur: 0 } : { style: dropD1(f, a), hblur: 0 };
+// 横ブレ用のSVGフィルター（横方向だけぼかす）
+const HBlur: React.FC<{ id: string; sd: number }> = ({ id, sd }) => (
+  <svg width={0} height={0} style={{ position: "absolute" }}><filter id={id} x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation={`${sd} 0`} /></filter></svg>
+);
 // 動かないフェード（「について」用）
 const fadeA = (f: number, a: number): React.CSSProperties => {
   const p = interpolate(f, [F(a) + 1, F(a) + 4], [0, 1], cl);
@@ -78,13 +106,13 @@ const Row: React.FC<{ y: number; fs: number; style?: React.CSSProperties; childr
 
 export const SHOGAKU_KAISETSU_FRAMES = Math.round(END * 30);
 // telopOnly：テロップだけ（背景透明）。キャップカットで実写に重ねる用（ProRes 4444 の .mov で書き出す）
-export const ShogakuKaisetsu: React.FC<{ telopOnly?: boolean }> = ({ telopOnly = false }) => {
+export const ShogakuKaisetsu: React.FC<{ telopOnly?: boolean; kimiAnim?: Anim; kaisetsuAnim?: Anim }> = ({ telopOnly = false, kimiAnim = "D1", kaisetsuAnim = "D1" }) => {
   const f = useCurrentFrame();
   const t = f / 30;
   let body: React.ReactNode = null;
   if (f < F(T.kimi) - GAP) body = <Row y={Y} fs={137}>ってことで</Row>; // B パッと
   else if (f < F(T.kimi)) body = null; // A の前の空白
-  else if (t < T.shogaku) body = <Row y={Y} fs={137} style={dropD1(f, T.kimi)}>今回は</Row>;
+  else if (t < T.shogaku) { const m = animStyle(kimiAnim, f, T.kimi); body = <><HBlur id="hb1" sd={m.hblur} /><Row y={Y} fs={137} style={{ ...m.style, ...(m.hblur ? { filter: "url(#hb1)" } : {}) }}>今回は</Row></>; }
   else if (t < T.zentai) {
     const two = t >= T.kihon;
     body = <>
@@ -97,7 +125,7 @@ export const ShogakuKaisetsu: React.FC<{ telopOnly?: boolean }> = ({ telopOnly =
       <span style={{ display: "inline-block", textShadow: SH, ...fadeA(f, T.zentai + 2 / 30) }}>について</span>
     </Row>;
   } else if (f < F(T.kaisetsu)) body = null;
-  else body = <Row y={Y} fs={137} style={dropD1(f, T.kaisetsu)}>解説します</Row>;
+  else { const m = animStyle(kaisetsuAnim, f, T.kaisetsu); body = <><HBlur id="hb2" sd={m.hblur} /><Row y={Y} fs={137} style={{ ...m.style, ...(m.hblur ? { filter: "url(#hb2)" } : {}) }}>解説します</Row></>; }
   return <AbsoluteFill style={{ backgroundColor: telopOnly ? "transparent" : "#000" }}>
     <style>{minchoCss}</style>
     {telopOnly ? null : <OffthreadVideo src={staticFile("private/shogaku-kaisetsu.mp4")} style={{ width: 1080, height: 1920, objectFit: "cover" }} />}
