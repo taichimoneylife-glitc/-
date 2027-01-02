@@ -1,3 +1,4 @@
+import { ShogakuTalk, SHOGAKU_TALK_FRAMES } from "./shogaku/ShogakuTalk";
 import { TalkTelopDemo, TALK_DEMO_FRAMES } from "./telop/TalkTelopDemo";
 import { DecoTest } from "./telop/DecoTest";
 import { Composition } from "remotion";
@@ -201,6 +202,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="CanvasStudy" component={CanvasStudy} durationInFrames={CANVAS_STUDY_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ShogakuReel" component={ShogakuReel} durationInFrames={SHOGAKU_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ShogakuHook" component={ShogakuHook} durationInFrames={SHOGAKU_HOOK_FRAMES} fps={30} width={1080} height={1920} />
+      <Composition id="ShogakuTalk" component={ShogakuTalk} durationInFrames={SHOGAKU_TALK_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ShogakuKaisetsu" component={ShogakuKaisetsu} durationInFrames={SHOGAKU_KAISETSU_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ShogakuDictTest" component={ShogakuKaisetsu} defaultProps={{ kimiAnim: "D3", kaisetsuAnim: "D4" }} durationInFrames={SHOGAKU_KAISETSU_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="ShogakuKaisetsuTelop" component={ShogakuKaisetsu} defaultProps={{ telopOnly: true }} durationInFrames={SHOGAKU_KAISETSU_FRAMES} fps={30} width={1080} height={1920} />

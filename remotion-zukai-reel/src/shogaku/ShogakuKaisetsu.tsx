@@ -18,9 +18,10 @@ import { MINCHO, minchoCss } from "../components/mincho";
 // ════════════════════════════════════════════════════════════════════
 const END = 4.63;
 const Y = 1245; // 1行のときの字の中心
-const SH = "4px 5px 10px rgba(0,0,0,0.85), 0 0 20px rgba(0,0,0,0.5)";
+// 1/2：白いセーターの上で字が溶けないよう、字のすぐ周りに濃い黒のにじみを足した（のり先生まとめ①）
+const SH = "0 0 3px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.6), 4px 5px 10px rgba(0,0,0,0.85), 0 0 20px rgba(0,0,0,0.5)";
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const T = { kimi: 0.66, shogaku: 1.27, kihon: 2.03, zentai: 2.64, kaisetsu: 3.78 };
+export const T = { kimi: 0.66, shogaku: 1.27, kihon: 2.03, zentai: 2.64, kaisetsu: 3.78 };
 const F = (t: number) => Math.round(t * 30);
 
 // 位置で測り直した出方（1/2）：のり先生は -21→-9→-3→0（上から）／+42→+24→+12→+3→0（下から）と約5コマで減速して止まる
@@ -79,7 +80,7 @@ const glowD6 = (f: number, a: number) => {
   const i = Math.min(k, 5);
   return { hide: false, blur: D6_BLUR[i], glow: D6_GLOW[i], sh: D6_SHADOW[i] };
 };
-const shadowA = (sa: number) => `4px 5px 10px rgba(0,0,0,${0.85 * sa}), 0 0 20px rgba(0,0,0,${0.5 * sa})`;
+const shadowA = (sa: number) => `0 0 3px rgba(0,0,0,${0.9 * sa}), 0 0 8px rgba(0,0,0,${0.6 * sa}), 4px 5px 10px rgba(0,0,0,${0.85 * sa}), 0 0 20px rgba(0,0,0,${0.5 * sa})`;
 const glowShadow = (g: number) => g > 0 ? `0 0 12px rgba(255,248,170,${g}), 0 0 30px rgba(255,236,110,${g}), 0 0 60px rgba(255,220,80,${0.8 * g})` : "";
 const joinSh = (...xs: string[]) => xs.filter(Boolean).join(", ") || "none";
 // ★辞典 D7「下の行が大きい字から縮んで入る」（試作 1/2：のり先生「知ってもらう しかない」を実測）

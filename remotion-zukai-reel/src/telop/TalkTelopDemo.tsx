@@ -12,7 +12,7 @@ const css = `
 @font-face{font-family:TdMin;src:url(${staticFile("fonts/noto-serif-jp-japanese-900-normal.woff2")});font-weight:900;}
 `;
 
-type Look = "goth" | "mincho" | "small" | "tama" | "crack" | "pen" | "marker" | "box" | "italic" | "pink";
+type Look = "gold" | "goth" | "mincho" | "small" | "tama" | "crack" | "pen" | "marker" | "box" | "italic" | "pink";
 type Anim = "drop" | "pa" | "gata" | "gwan" | "poyon" | "wipe" | "yoko" | "fuwa" | "blur" | "hikari" | "kaiten";
 type Seg = { t: string; look: Look; size: number };
 type Telop = { lines: Seg[][]; anim: Anim; say: string; role: string; ghost?: string; dark?: boolean };
@@ -35,12 +35,12 @@ const T: Telop[] = [
   { role: "つなぎ", anim: "poyon", say: "というのも", lines: [L(S("というのも", "pen", 96))] },
   { role: "前振り", anim: "pa", say: "株は大きく下がると", lines: [L(S("株は大きく下がると", "small", 60))] },
   { role: "強い言葉", anim: "gata", say: "元に戻るまで何年もかかることがあるんです", lines: [L(S("元に戻るまで", "goth", 80)), L(S("何年もかかる", "tama", 170))] },
-  { role: "キーワード（対比）", anim: "hikari", say: "リーマンショックでは約5年半", lines: [L(S("リーマンショック", "box", 80)), L(S("約5年半", "goth", 150))] },
-  { role: "キーワード（対比）", anim: "yoko", say: "ITバブルでは約7年", lines: [L(S("ITバブル", "box", 80)), L(S("約7年", "goth", 150))] },
+  { role: "キーワード（対比）", anim: "hikari", say: "リーマンショックでは約5年半", lines: [L(S("リーマンショック", "box", 80)), L(S("約5年半", "gold", 150))] },
+  { role: "キーワード（対比）", anim: "yoko", say: "ITバブルでは約7年", lines: [L(S("ITバブル", "box", 80)), L(S("約7年", "gold", 150))] },
   { role: "例え話", anim: "fuwa", say: "例えば子どもが中学3年の冬に暴落したら", lines: [L(S("例えば", "small", 56)), L(S("中学3年の冬に", "mincho", 96)), L(S("暴落したら", "mincho", 96))] },
-  { role: "説明", anim: "pa", say: "大学に入るまであと3年", lines: [L(S("大学に入るまで", "mincho", 80)), L(S("あと3年", "mincho", 130))] },
-  { role: "前振り", anim: "pa", say: "500万円あった株は", lines: [L(S("500万円あった株は", "small", 60))] },
-  { role: "強い言葉（山場）", anim: "drop", dark: true, say: "3年たっても約460万円までしか戻ってません", lines: [L(S("3年たっても", "goth", 76)), L(S("約460万円", "goth", 190)), L(S("までしか戻ってません", "goth", 70))] },
+  { role: "説明", anim: "pa", say: "大学に入るまであと3年", lines: [L(S("大学に入るまで", "mincho", 80)), L(S("あと3年", "gold", 130))] },
+  { role: "前振り", anim: "pa", say: "500万円あった株は", lines: [L(S("500万円", "gold", 76), S("あった株は", "small", 60))] },
+  { role: "強い言葉（山場）", anim: "drop", dark: true, say: "3年たっても約460万円までしか戻ってません", lines: [L(S("3年たっても", "goth", 76)), L(S("約460万円", "gold", 190)), L(S("までしか戻ってません", "goth", 70))] },
   { role: "前振り", anim: "yoko", say: "でも進学の時期はずらせないので", lines: [L(S("でも進学の時期は", "goth", 80)), L(S("ずらせないので", "goth", 80))] },
   { role: "強い言葉", anim: "gata", say: "下がったところで売るしかないこともあります", lines: [L(S("下がったところで", "crack", 116)), L(S("売るしかない", "crack", 150)), L(S("こともあります", "small", 56))] },
   { role: "つなぎ", anim: "pa", say: "じゃあ僕はどうしてるかっていうと", ghost: "じゃあ", lines: [L(S("僕はどうしてるかっていうと", "pen", 68))] },
@@ -96,6 +96,7 @@ const SegView: React.FC<{ s: Seg; zero: ReturnType<typeof useGlyphs> }> = ({ s, 
     case "box": return <span style={{ ...base, fontFamily: "TdGoth", fontWeight: 900, color: "#111", background: "rgba(255,255,255,0.93)", padding: "0 18px", boxShadow: "0 8px 22px rgba(0,0,0,0.45)" }}>{s.t}</span>;
     case "italic": return <span style={{ ...base, fontFamily: "TdGoth", fontWeight: 900, transform: "skewX(-10deg)", filter: SOFT_SHADOW }}>{s.t}</span>;
     case "pink": return <span style={{ ...base, fontFamily: "TdMin", fontWeight: 900, WebkitTextStroke: "3px #C0156B", paintOrder: "stroke", filter: "drop-shadow(0 0 10px rgba(255,80,170,0.9)) drop-shadow(0 0 28px rgba(255,60,150,0.6))" }}>{s.t}</span>;
+    case "gold": return <span style={{ ...base, fontFamily: "TdGoth", fontWeight: 900, color: "#FFD600", WebkitTextStroke: "2px #6B4300", paintOrder: "stroke", filter: SOFT_SHADOW }}>{s.t}</span>;
     case "small": return <span style={{ ...base, fontFamily: "TdGoth", fontWeight: 900, filter: SOFT_SHADOW }}>{s.t}</span>;
     default: return <span style={{ ...base, fontFamily: "TdGoth", fontWeight: 900, filter: SOFT_SHADOW }}>{s.t}</span>;
   }
