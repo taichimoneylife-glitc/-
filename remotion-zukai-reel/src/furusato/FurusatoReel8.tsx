@@ -400,6 +400,7 @@ const Intro: React.FC<{ t: number }> = ({ t }) => {
 // ── 冒頭 → 図解：ピッピッ ──
 const WH0 = TR - 0.12, WHD = 0.3;
 const SW = 27.9; // しくみ（前回の図解）→ 新しいカード
+const TREE = 63.8; // 確定申告とワンストップ特例：カードなしで前回のツリーだけ
 const whip = (t: number) => IO(Math.max(0, Math.min(1, (t - WH0) / WHD)));
 const Speed: React.FC<{ t: number }> = ({ t }) => {
   const el: React.ReactNode[] = [];
@@ -563,8 +564,6 @@ const Point4: React.FC<{ t: number }> = ({ t }) => {
       <Who t={t} at={62.05} x={540} bottom={FLOOR} h={460} seq={[["fs_man_forget", 0]]} />
       <Slam t={t} at={62.7} x={540} y={560} rot={-4}><BigTxt c={RED} fs={90}>一番忘れやすい</BigTxt></Slam>
     </div>
-    {/* 確定申告とワンストップ特例は前回のツリー */}
-    {t >= 63.9 ? <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 1920, transform: "translateY(100px) scale(0.86)", transformOrigin: "540px 800px", opacity: ez(t, 63.9, 64.15, 0, 1) }}><TreeBranch t={t} /></div> : null}
   </>;
 };
 
@@ -595,12 +594,13 @@ const FLASHES = [39.08, 61.32];
 
 const World: React.FC = () => {
   const t = useT();
-  if (t < SW || t > CL + 0.4) return null;
+  if (t < SW || t > TREE + 0.3) return null;
   const c = camAt(t);
   const sh = shakeAt(t);
   const drift = Math.sin(t * 0.7) * 4;
   const w = IO(Math.max(0, Math.min(1, (t - SW) / 0.2)));
-  return <div style={{ position: "absolute", inset: 0, transform: `translateY(${1920 * (1 - w)}px)` }}>
+  const lv = IO(Math.max(0, Math.min(1, (t - TREE) / 0.25)));
+  return <div style={{ position: "absolute", inset: 0, transform: `translateY(${1920 * (1 - w) - 1920 * lv}px)` }}>
     <Paper bg="#FBF6D8" />
     <div style={{ position: "absolute", left: 0, top: 0, width: W, height: 1920, transformOrigin: "0 0", transform: `translate(${c.fx}px, ${c.fy}px) scale(${c.z * (1 + 0.006 * Math.sin(t * 0.5))}) translate(${-c.fx + sh}px, ${-c.fy - c.y + drift + sh * 0.4}px)` }}>
       <Link t={t} at={T("l15") - 0.45} y0={S1} />
@@ -685,6 +685,8 @@ export const FurusatoReel8: React.FC = () => {
     {t >= WH0 && t < SW + 0.2 ? <ShikumiWorld t={t} /> : null}
     {t >= SW - 0.1 && t < SW + 0.35 ? <Paper bg="#FBF6D8" /> : null}
     <World />
+    {t >= TREE && t < CL + 0.3 ? (() => { const k = IO(Math.max(0, Math.min(1, (t - TREE) / 0.25)));
+      return <div style={{ position: "absolute", inset: 0, transform: `translateY(${1920 * (1 - k)}px)` }}><Paper bg="#FBF6D8" /><TreeBranch t={t} /></div>; })() : null}
     <Closing t={t} />
     <Speed t={t} />
     <Flash />
