@@ -50,7 +50,7 @@
 | correct.mp3 | 1.49s | 1112Hz | 高 | 強調チェック(=up1) |
 ※重複：up2=swipe／up3=pop／up4=count／up1=correct／up5=up8=finish。
 
-## ③ 合成音（以前の試作）※原則不使用
+## ③ 合成音（以前の試作）⛔使わない（1/2 たいちさん「お前が作った音源なんていらない」。一覧・試聴にも出さない）
 `dadan/thud/endwarm/whoo/whoosh2/popw/pop1-4/pop2x/coin/bell/tap/thunk`。
 低音ダダン系はユーザーがNG。**使わない**（必要時のみ相談のうえ）。
 
