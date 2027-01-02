@@ -712,16 +712,10 @@ const Bookmark: React.FC<{ t: number; at: number }> = ({ t, at }) => {
     <svg width={200} height={254} viewBox="0 0 220 280"><path d="M 30 20 Q 30 6 44 6 L 176 6 Q 190 6 190 20 L 190 266 L 110 204 L 30 266 Z" fill={GOLD} stroke={INK} strokeWidth={12} strokeLinejoin="round" /></svg>
   </div>;
 };
-const FollowBtn: React.FC<{ t: number }> = ({ t }) => {
-  const at = FOL - 0.2; if (t < at) return null;
-  const k = popK(t, at, 10, 170), done = t >= FOL + 0.75;
-  const press = t >= FOL + 0.6 && t < FOL + 0.75 ? 0.9 : 1;
-  return <div style={{ position: "absolute", left: 400, top: 800, width: 560, height: 130, transform: `scale(${k * press})`, borderRadius: 30, background: done ? "#fff" : "#3B82F6", border: `7px solid ${INK}`, boxShadow: `0 10px 0 ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", ...K, fontSize: 64, color: done ? INK : "#fff" }}>{done ? "フォロー中 ✓" : "フォローする"}</div>;
-};
 const TaichiEnd: React.FC<{ t: number; amp: number }> = ({ t, amp }) => {
   if (t < 70.7) return null;
   const en = eo((t - 70.7) / 0.35);
-  const cheer = t >= FOL + 0.75;
+  const cheer = false;
   const pose = cheer ? "full_thumbs_up" : amp > 0.45 ? "full_talk_open" : amp > 0.18 ? "full_talk_mid" : "full_talk_closed";
   const p = spr(F(t), cheer ? FOL + 0.75 : 70.7, 7, 260);
   return <div style={{ position: "absolute", left: 210, top: 1345 + (1 - en) * 700 - amp * 14, transform: `translate(-50%,-100%) scaleY(${0.85 + 0.15 * p}) scaleX(${1.1 - 0.1 * p})`, transformOrigin: "50% 100%" }}>
@@ -744,13 +738,12 @@ const End: React.FC<{ amp: number }> = ({ amp }) => {
     {prof > 0 ? <div style={{ position: "absolute", left: 90, top: 380, width: 900, transform: `translateY(${(1 - prof) * 120}px) rotate(-1deg)`, opacity: prof }}>
       <div style={{ width: 900, height: 330, borderRadius: 16, overflow: "hidden", background: "#fff", border: `6px solid ${INK}`, boxShadow: `8px 10px 0 ${INK}` }}><img src={staticFile("cta_common/igprofile.jpg")} style={{ width: 888, display: "block" }} /></div>
     </div> : null}
-    <FollowBtn t={t} />
-    {t >= FOL ? (() => { const q = eo(lin01(t, FOL, FOL + 0.35)); const d = t < tap ? (1 - q) * 120 + Math.sin((t - FOL) * 14) * 6 : Math.max(0, 1 - (t - tap) / 0.15) * 0;
-      const gone = t > tap + 0.5 ? eo((t - tap - 0.5) / 0.3) : 0;
-      return <div style={{ position: "absolute", left: 780, top: 900 + d + gone * 400, opacity: q * (1 - gone) }}>
-        <svg width={120} height={160} viewBox="0 0 90 120" style={{ overflow: "visible" }}><path d="M 18 8 Q 18 0 26 0 Q 34 0 34 8 L 34 50 L 62 54 Q 76 58 74 72 L 68 108 L 22 108 L 6 70 Q 2 60 12 58 L 18 62 Z" fill="#FCE3C8" stroke={INK} strokeWidth={6} strokeLinejoin="round" /></svg></div>; })() : null}
-    <Sparks t={t} at={FOL + 0.75} x={680} y={865} c={GOLD} n={14} r={330} />
-    {t >= FOL + 1.0 ? <Pop t={t} at={FOL + 1.0} x={680} y={1160}><div style={{ ...K, fontSize: 50, color: "#fff", background: GRN, border: `6px solid ${INK}`, borderRadius: 20, padding: "4px 26px", whiteSpace: "nowrap", boxShadow: `0 8px 0 ${INK}` }}>下のボタンから フォロー</div></Pop> : null}
+    {t >= FOL ? (() => { const q = eo(lin01(t, FOL, FOL + 0.4)), bob = Math.sin((t - FOL) * Math.PI * 2 * 1.2) * 16;
+      return <>
+        <div style={{ position: "absolute", left: 360, top: 1400 - (1 - q) * 30, transform: "translate(-50%,-50%)", opacity: q, ...K, fontSize: 54, color: "#fff", background: GRN, border: `6px solid ${INK}`, borderRadius: 20, padding: "4px 26px", whiteSpace: "nowrap", boxShadow: `0 8px 0 ${INK}` }}>ここからフォロー</div>
+        <div style={{ position: "absolute", left: 660, top: 1500 + bob * 0.6 - (1 - q) * 60, opacity: q, transform: "rotate(180deg) scale(1.15)", transformOrigin: "0 0" }}>
+          <svg width={90} height={120} viewBox="0 0 90 120" style={{ position: "absolute", left: -18, top: -6, overflow: "visible" }}><path d="M 18 8 Q 18 0 26 0 Q 34 0 34 8 L 34 50 L 62 54 Q 76 58 74 72 L 68 108 L 22 108 L 6 70 Q 2 60 12 58 L 18 62 Z" fill="#FCE3C8" stroke={INK} strokeWidth={6} strokeLinejoin="round" /></svg></div>
+      </>; })() : null}
     <TaichiEnd t={t} amp={amp} />
   </>;
 };
